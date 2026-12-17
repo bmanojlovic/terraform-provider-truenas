@@ -131,6 +131,7 @@ func (p *TrueNASProvider) Resources(ctx context.Context) []func() resource.Resou
 		NewNvmetHostResource,
 		NewNvmetHostSubsysResource,
 		NewNvmetNamespaceResource,
+		NewNvmetPortResource,
 		NewNvmetPortSubsysResource,
 		NewNvmetSubsysResource,
 		NewPoolResource,
@@ -165,6 +166,7 @@ func (p *TrueNASProvider) Resources(ctx context.Context) []func() resource.Resou
 		NewSnmpConfigResource,
 		NewUpsConfigResource,
 		NewMailConfigResource,
+		NewNvmet_GlobalConfigResource,
 		NewIscsi_GlobalConfigResource,
 		NewSystem_AdvancedConfigResource,
 		NewSystem_GeneralConfigResource,
@@ -292,6 +294,7 @@ func (p *TrueNASProvider) Resources(ctx context.Context) []func() resource.Resou
 		NewVmResumeResource,
 		NewVmSuspendResource,
 		NewVmDeviceConvertResource,
+		NewServiceResource,
 	}
 }
 

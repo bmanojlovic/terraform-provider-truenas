@@ -2,19 +2,24 @@
 page_title: "truenas_service Resource - terraform-provider-truenas"
 subcategory: ""
 description: |-
-  Updated configuration for the service.
+  Start-on-boot and running state of a TrueNAS service.
 ---
 
 # truenas_service (Resource)
 
-Updated configuration for the service.
+Start-on-boot and running state of a TrueNAS service (`nfs`, `cifs`, `ssh`, `nvmet`, `iscsitarget`, ...).
+A service always exists on TrueNAS, so creating this resource only sets its state, and destroying it only
+stops and disables the service when `stop_on_delete` is true.
+
+Hand-written (not generated): `enable` maps to `service.update`, `running` to `service.control` START/STOP.
 
 ## Example Usage
 
 ```terraform
-resource "truenas_service" "example" {
-  enable = false
-  start_on_create = true
+resource "truenas_service" "nvmet" {
+  service = "nvmet"
+  enable  = true
+  running = true
 }
 ```
 
@@ -22,20 +27,21 @@ resource "truenas_service" "example" {
 
 ### Required
 
-- `enable` (Required) - Whether the service should start on boot.. Type: `boolean`
+- `service` (String) - Service name as in `service.query` (e.g. `nvmet`). Changing it replaces the resource.
+- `enable` (Bool) - Start the service on boot.
+- `running` (Bool) - Keep the service running.
 
 ### Optional
 
-- `start_on_create` (Optional) - Start the resource immediately after creation. Default behavior: starts if not specified. Type: `boolean`
+- `stop_on_delete` (Bool) - On destroy, stop the service and disable it on boot. Default `false`: destroy only forgets it.
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
+- `id` (String) - Service name.
+- `state` (String) - State reported by TrueNAS (`RUNNING`, `STOPPED`, ...).
 
 ## Import
 
-Import is supported using the following syntax:
-
 ```shell
-terraform import truenas_service.example <id>
+terraform import truenas_service.nvmet nvmet
 ```

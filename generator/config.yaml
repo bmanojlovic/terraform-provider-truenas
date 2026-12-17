@@ -251,6 +251,10 @@ actions:
           })
         }
 
+# Hand-written resources (internal/provider/*.go, not generated) to register in provider.go
+manual_resources:
+  - NewServiceResource
+
 # Singleton configs: services with only config/update (no create/delete)
 singletons:
   nfs:
@@ -281,6 +285,10 @@ singletons:
     read: mail.config
     update: mail.update
     description: "Mail/SMTP configuration"
+  nvmet_global:
+    read: nvmet.global.config
+    update: nvmet.global.update
+    description: "NVMe-oF global configuration"
   iscsi_global:
     read: iscsi.global.config
     update: iscsi.global.update

@@ -65,12 +65,22 @@ def get_array_item_schema(prop):
 
 def merge_anyof_schema(schema):
     """Merge anyOf variants into single schema."""
-    if "anyOf" not in schema:
+    if "anyOf" not in schema and "oneOf" not in schema:
         return schema.get("properties", {}), schema.get("required", [])
     props = {}
-    for v in schema["anyOf"]:
-        props.update(v.get("properties", {}))
-    all_req = [set(v.get("required", [])) for v in schema["anyOf"]]
+    if "anyOf" in schema:
+        variants = schema["anyOf"]
+        for v in variants:
+            props.update(v.get("properties", {}))
+    else:
+        # Discriminated oneOf (e.g. nvmet.port: TCP/RDMA vs FC): union of the
+        # variants' fields, the first variant's definition wins for a shared
+        # field; the API validates the chosen variant.
+        variants = schema["oneOf"]
+        for v in variants:
+            for k, d in v.get("properties", {}).items():
+                props.setdefault(k, d)
+    all_req = [set(v.get("required", [])) for v in variants]
     req = list(set.intersection(*all_req)) if all_req else []
     return props, req
 

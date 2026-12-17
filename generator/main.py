@@ -807,7 +807,8 @@ def gen_provider(resources, datasources, actions, flat_actions, uploadables, sin
         else:
             flat_action_funcs.append(f"New{''.join(p.title() for p in parts)}Resource")
 
-    all_funcs = resource_funcs + uploadable_funcs + singleton_funcs + action_funcs + flat_action_funcs
+    manual_funcs = list(load_config().get("manual_resources", []))
+    all_funcs = resource_funcs + uploadable_funcs + singleton_funcs + action_funcs + flat_action_funcs + manual_funcs
     ds_funcs = [f"New{d.replace('.', '_').title().replace('_', '')}DataSource" for d in datasources]
 
     code = template.replace("{{resource_list}}", ",\n\t\t".join(all_funcs))
@@ -830,7 +831,7 @@ def main():
     print(f"Methods: {len(methods)}", file=sys.stderr)
 
     output_dir = Path("internal/provider")
-    skip = {"nvmet.port"}
+    skip = set()
 
     # Get config values
     ds_candidates = config.get("datasources", ["vm", "pool", "pool.dataset", "disk", "user", "group", "interface", "service"])
@@ -854,7 +855,7 @@ def main():
                 schema = spec["accepts"][0] if isinstance(spec["accepts"], list) else spec["accepts"]
                 props, req = merge_anyof_schema(schema)
                 desc = (spec.get("description") or f"Manages {base}").split("\n")[0][:200]
-                gen_resource_docs(base, props, req, desc, methods, schema.get("anyOf"), templates)
+                gen_resource_docs(base, props, req, desc, methods, schema.get("anyOf") or schema.get("oneOf"), templates)
 
     print(f"✅ Generated {len(generated_resources)} resources", file=sys.stderr)
 
