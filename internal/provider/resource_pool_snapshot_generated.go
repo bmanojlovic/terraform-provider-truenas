@@ -33,6 +33,79 @@ type PoolSnapshotResourceModel struct {
 	UserPropertiesRemove types.List   `tfsdk:"user_properties_remove"`
 }
 
+func buildPoolSnapshotCreateParams(ctx context.Context, data *PoolSnapshotResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Dataset.IsNull() && !data.Dataset.IsUnknown() {
+		params["dataset"] = data.Dataset.ValueString()
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		params["recursive"] = data.Recursive.ValueBool()
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		var excludeList []string
+		data.Exclude.ElementsAs(ctx, &excludeList, false)
+		params["exclude"] = excludeList
+	}
+	if !data.VmwareSync.IsNull() && !data.VmwareSync.IsUnknown() {
+		params["vmware_sync"] = data.VmwareSync.ValueBool()
+	}
+	if !data.Properties.IsNull() && !data.Properties.IsUnknown() {
+		var propertiesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Properties.ValueString()), &propertiesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse properties: %s", err)
+		}
+		params["properties"] = propertiesObj
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
+		params["naming_schema"] = data.NamingSchema.ValueString()
+	}
+	if !data.UserPropertiesUpdate.IsNull() && !data.UserPropertiesUpdate.IsUnknown() {
+		var user_properties_updateList []string
+		data.UserPropertiesUpdate.ElementsAs(ctx, &user_properties_updateList, false)
+		var user_properties_updateObjs []map[string]interface{}
+		for _, jsonStr := range user_properties_updateList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse user_properties_update item: %s", err)
+			}
+			user_properties_updateObjs = append(user_properties_updateObjs, obj)
+		}
+		params["user_properties_update"] = user_properties_updateObjs
+	}
+	if !data.UserPropertiesRemove.IsNull() && !data.UserPropertiesRemove.IsUnknown() {
+		var user_properties_removeList []string
+		data.UserPropertiesRemove.ElementsAs(ctx, &user_properties_removeList, false)
+		params["user_properties_remove"] = user_properties_removeList
+	}
+	return params, nil
+}
+
+func buildPoolSnapshotUpdateParams(ctx context.Context, data *PoolSnapshotResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.UserPropertiesUpdate.IsNull() && !data.UserPropertiesUpdate.IsUnknown() {
+		var user_properties_updateList []string
+		data.UserPropertiesUpdate.ElementsAs(ctx, &user_properties_updateList, false)
+		var user_properties_updateObjs []map[string]interface{}
+		for _, jsonStr := range user_properties_updateList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse user_properties_update item: %s", err)
+			}
+			user_properties_updateObjs = append(user_properties_updateObjs, obj)
+		}
+		params["user_properties_update"] = user_properties_updateObjs
+	}
+	if !data.UserPropertiesRemove.IsNull() && !data.UserPropertiesRemove.IsUnknown() {
+		var user_properties_removeList []string
+		data.UserPropertiesRemove.ElementsAs(ctx, &user_properties_removeList, false)
+		params["user_properties_remove"] = user_properties_removeList
+	}
+	return params, nil
+}
+
 func NewPoolSnapshotResource() resource.Resource {
 	return &PoolSnapshotResource{}
 }
@@ -126,53 +199,10 @@ func (r *PoolSnapshotResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Dataset.IsNull() && !data.Dataset.IsUnknown() {
-		params["dataset"] = data.Dataset.ValueString()
-	}
-	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
-		params["recursive"] = data.Recursive.ValueBool()
-	}
-	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
-		var excludeList []string
-		data.Exclude.ElementsAs(ctx, &excludeList, false)
-		params["exclude"] = excludeList
-	}
-	if !data.VmwareSync.IsNull() && !data.VmwareSync.IsUnknown() {
-		params["vmware_sync"] = data.VmwareSync.ValueBool()
-	}
-	if !data.Properties.IsNull() && !data.Properties.IsUnknown() {
-		var propertiesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Properties.ValueString()), &propertiesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse properties: %s", err))
-			return
-		}
-		params["properties"] = propertiesObj
-	}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
-		params["naming_schema"] = data.NamingSchema.ValueString()
-	}
-	if !data.UserPropertiesUpdate.IsNull() && !data.UserPropertiesUpdate.IsUnknown() {
-		var user_properties_updateList []string
-		data.UserPropertiesUpdate.ElementsAs(ctx, &user_properties_updateList, false)
-		var user_properties_updateObjs []map[string]interface{}
-		for _, jsonStr := range user_properties_updateList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse user_properties_update item: %s", err))
-				return
-			}
-			user_properties_updateObjs = append(user_properties_updateObjs, obj)
-		}
-		params["user_properties_update"] = user_properties_updateObjs
-	}
-	if !data.UserPropertiesRemove.IsNull() && !data.UserPropertiesRemove.IsUnknown() {
-		var user_properties_removeList []string
-		data.UserPropertiesRemove.ElementsAs(ctx, &user_properties_removeList, false)
-		params["user_properties_remove"] = user_properties_removeList
+	params, err := buildPoolSnapshotCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("pool.snapshot.create", params)
@@ -223,16 +253,7 @@ func (r *PoolSnapshotResource) Create(ctx context.Context, req resource.CreateRe
 		}
 	}
 	if v, ok := resultMap["properties"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Properties = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Properties = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Properties = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Properties = jsonKeepPriorIfSubset(data.Properties, v)
 	}
 	if v, ok := resultMap["snapshot_name"]; ok {
 		switch val := v.(type) {
@@ -313,16 +334,7 @@ func (r *PoolSnapshotResource) Read(ctx context.Context, req resource.ReadReques
 		}
 	}
 	if v, ok := resultMap["properties"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Properties = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Properties = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Properties = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Properties = jsonKeepPriorIfSubset(data.Properties, v)
 	}
 	if v, ok := resultMap["snapshot_name"]; ok {
 		switch val := v.(type) {
@@ -375,25 +387,10 @@ func (r *PoolSnapshotResource) Update(ctx context.Context, req resource.UpdateRe
 	var err error
 	id = state.ID.ValueString()
 
-	params := map[string]interface{}{}
-	if !data.UserPropertiesUpdate.IsNull() && !data.UserPropertiesUpdate.IsUnknown() {
-		var user_properties_updateList []string
-		data.UserPropertiesUpdate.ElementsAs(ctx, &user_properties_updateList, false)
-		var user_properties_updateObjs []map[string]interface{}
-		for _, jsonStr := range user_properties_updateList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse user_properties_update item: %s", err))
-				return
-			}
-			user_properties_updateObjs = append(user_properties_updateObjs, obj)
-		}
-		params["user_properties_update"] = user_properties_updateObjs
-	}
-	if !data.UserPropertiesRemove.IsNull() && !data.UserPropertiesRemove.IsUnknown() {
-		var user_properties_removeList []string
-		data.UserPropertiesRemove.ElementsAs(ctx, &user_properties_removeList, false)
-		params["user_properties_remove"] = user_properties_removeList
+	params, err := buildPoolSnapshotUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("pool.snapshot.update", []interface{}{id, params})
@@ -432,16 +429,7 @@ func (r *PoolSnapshotResource) Update(ctx context.Context, req resource.UpdateRe
 		}
 	}
 	if v, ok := resultMap["properties"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Properties = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Properties = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Properties = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Properties = jsonKeepPriorIfSubset(data.Properties, v)
 	}
 	if v, ok := resultMap["snapshot_name"]; ok {
 		switch val := v.(type) {

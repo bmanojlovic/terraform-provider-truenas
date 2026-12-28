@@ -29,6 +29,58 @@ type NvmetPortResourceModel struct {
 	Enabled        types.Bool   `tfsdk:"enabled"`
 }
 
+func buildNvmetPortCreateParams(ctx context.Context, data *NvmetPortResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.AddrTrtype.IsNull() && !data.AddrTrtype.IsUnknown() {
+		params["addr_trtype"] = data.AddrTrtype.ValueString()
+	}
+	if !data.AddrTrsvcid.IsNull() && !data.AddrTrsvcid.IsUnknown() {
+		params["addr_trsvcid"] = data.AddrTrsvcid.ValueInt64()
+	}
+	if !data.AddrTraddr.IsNull() && !data.AddrTraddr.IsUnknown() {
+		params["addr_traddr"] = data.AddrTraddr.ValueString()
+	}
+	if !data.InlineDataSize.IsNull() && !data.InlineDataSize.IsUnknown() {
+		params["inline_data_size"] = data.InlineDataSize.ValueInt64()
+	}
+	if !data.MaxQueueSize.IsNull() && !data.MaxQueueSize.IsUnknown() {
+		params["max_queue_size"] = data.MaxQueueSize.ValueInt64()
+	}
+	if !data.PiEnable.IsNull() && !data.PiEnable.IsUnknown() {
+		params["pi_enable"] = data.PiEnable.ValueBool()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	return params, nil
+}
+
+func buildNvmetPortUpdateParams(ctx context.Context, data *NvmetPortResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.AddrTrtype.IsNull() && !data.AddrTrtype.IsUnknown() {
+		params["addr_trtype"] = data.AddrTrtype.ValueString()
+	}
+	if !data.AddrTrsvcid.IsNull() && !data.AddrTrsvcid.IsUnknown() {
+		params["addr_trsvcid"] = data.AddrTrsvcid.ValueInt64()
+	}
+	if !data.AddrTraddr.IsNull() && !data.AddrTraddr.IsUnknown() {
+		params["addr_traddr"] = data.AddrTraddr.ValueString()
+	}
+	if !data.InlineDataSize.IsNull() && !data.InlineDataSize.IsUnknown() {
+		params["inline_data_size"] = data.InlineDataSize.ValueInt64()
+	}
+	if !data.MaxQueueSize.IsNull() && !data.MaxQueueSize.IsUnknown() {
+		params["max_queue_size"] = data.MaxQueueSize.ValueInt64()
+	}
+	if !data.PiEnable.IsNull() && !data.PiEnable.IsUnknown() {
+		params["pi_enable"] = data.PiEnable.ValueBool()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	return params, nil
+}
+
 func NewNvmetPortResource() resource.Resource {
 	return &NvmetPortResource{}
 }
@@ -104,27 +156,10 @@ func (r *NvmetPortResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.AddrTrtype.IsNull() && !data.AddrTrtype.IsUnknown() {
-		params["addr_trtype"] = data.AddrTrtype.ValueString()
-	}
-	if !data.AddrTrsvcid.IsNull() && !data.AddrTrsvcid.IsUnknown() {
-		params["addr_trsvcid"] = data.AddrTrsvcid.ValueInt64()
-	}
-	if !data.AddrTraddr.IsNull() && !data.AddrTraddr.IsUnknown() {
-		params["addr_traddr"] = data.AddrTraddr.ValueString()
-	}
-	if !data.InlineDataSize.IsNull() && !data.InlineDataSize.IsUnknown() {
-		params["inline_data_size"] = data.InlineDataSize.ValueInt64()
-	}
-	if !data.MaxQueueSize.IsNull() && !data.MaxQueueSize.IsUnknown() {
-		params["max_queue_size"] = data.MaxQueueSize.ValueInt64()
-	}
-	if !data.PiEnable.IsNull() && !data.PiEnable.IsUnknown() {
-		params["pi_enable"] = data.PiEnable.ValueBool()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
+	params, err := buildNvmetPortCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("nvmet.port.create", params)
@@ -231,6 +266,27 @@ func (r *NvmetPortResource) Create(ctx context.Context, req resource.CreateReque
 			}
 		}
 	}
+	if !data.AddrTrsvcid.IsNull() && !data.AddrTrsvcid.IsUnknown() {
+		if v, ok := resultMap["addr_trsvcid"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.AddrTrsvcid = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.AddrTrsvcid = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.AddrTrsvcid.IsUnknown() {
 		data.AddrTrsvcid = types.Int64Null()
 	}
@@ -286,6 +342,7 @@ func (r *NvmetPortResource) Read(ctx context.Context, req resource.ReadRequest, 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.AddrTrtype.IsNull() && data.AddrTrsvcid.IsNull() && data.AddrTraddr.IsNull() && data.InlineDataSize.IsNull() && data.MaxQueueSize.IsNull() && data.PiEnable.IsNull() && data.Enabled.IsNull()
 	if v, ok := resultMap["addr_trtype"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -351,6 +408,27 @@ func (r *NvmetPortResource) Read(ctx context.Context, req resource.ReadRequest, 
 			}
 		}
 	}
+	if (!data.AddrTrsvcid.IsNull() && !data.AddrTrsvcid.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["addr_trsvcid"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.AddrTrsvcid = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.AddrTrsvcid = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.AddrTrsvcid.IsUnknown() {
 		data.AddrTrsvcid = types.Int64Null()
 	}
@@ -391,27 +469,10 @@ func (r *NvmetPortResource) Update(ctx context.Context, req resource.UpdateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.AddrTrtype.IsNull() && !data.AddrTrtype.IsUnknown() {
-		params["addr_trtype"] = data.AddrTrtype.ValueString()
-	}
-	if !data.AddrTrsvcid.IsNull() && !data.AddrTrsvcid.IsUnknown() {
-		params["addr_trsvcid"] = data.AddrTrsvcid.ValueInt64()
-	}
-	if !data.AddrTraddr.IsNull() && !data.AddrTraddr.IsUnknown() {
-		params["addr_traddr"] = data.AddrTraddr.ValueString()
-	}
-	if !data.InlineDataSize.IsNull() && !data.InlineDataSize.IsUnknown() {
-		params["inline_data_size"] = data.InlineDataSize.ValueInt64()
-	}
-	if !data.MaxQueueSize.IsNull() && !data.MaxQueueSize.IsUnknown() {
-		params["max_queue_size"] = data.MaxQueueSize.ValueInt64()
-	}
-	if !data.PiEnable.IsNull() && !data.PiEnable.IsUnknown() {
-		params["pi_enable"] = data.PiEnable.ValueBool()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
+	params, err := buildNvmetPortUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("nvmet.port.update", []interface{}{id, params})
@@ -499,6 +560,27 @@ func (r *NvmetPortResource) Update(ctx context.Context, req resource.UpdateReque
 		} else {
 			if bv, ok := v.(bool); ok {
 				data.PiEnable = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.AddrTrsvcid.IsNull() && !data.AddrTrsvcid.IsUnknown() {
+		if v, ok := resultMap["addr_trsvcid"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.AddrTrsvcid = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.AddrTrsvcid = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
 			}
 		}
 	}

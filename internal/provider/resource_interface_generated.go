@@ -45,6 +45,213 @@ type InterfaceResourceModel struct {
 	Mtu                    types.Int64  `tfsdk:"mtu"`
 }
 
+func buildInterfaceCreateParams(ctx context.Context, data *InterfaceResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.Type.IsNull() && !data.Type.IsUnknown() {
+		params["type"] = data.Type.ValueString()
+	}
+	if !data.Ipv4Dhcp.IsNull() && !data.Ipv4Dhcp.IsUnknown() {
+		params["ipv4_dhcp"] = data.Ipv4Dhcp.ValueBool()
+	}
+	if !data.Ipv6Auto.IsNull() && !data.Ipv6Auto.IsUnknown() {
+		params["ipv6_auto"] = data.Ipv6Auto.ValueBool()
+	}
+	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
+		var aliasesList []string
+		data.Aliases.ElementsAs(ctx, &aliasesList, false)
+		var aliasesObjs []map[string]interface{}
+		for _, jsonStr := range aliasesList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse aliases item: %s", err)
+			}
+			aliasesObjs = append(aliasesObjs, obj)
+		}
+		params["aliases"] = aliasesObjs
+	}
+	if !data.FailoverCritical.IsNull() && !data.FailoverCritical.IsUnknown() {
+		params["failover_critical"] = data.FailoverCritical.ValueBool()
+	}
+	if !data.FailoverGroup.IsNull() && !data.FailoverGroup.IsUnknown() {
+		params["failover_group"] = data.FailoverGroup.ValueInt64()
+	}
+	if !data.FailoverVhid.IsNull() && !data.FailoverVhid.IsUnknown() {
+		params["failover_vhid"] = data.FailoverVhid.ValueInt64()
+	}
+	if !data.FailoverAliases.IsNull() && !data.FailoverAliases.IsUnknown() {
+		var failover_aliasesList []string
+		data.FailoverAliases.ElementsAs(ctx, &failover_aliasesList, false)
+		var failover_aliasesObjs []map[string]interface{}
+		for _, jsonStr := range failover_aliasesList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse failover_aliases item: %s", err)
+			}
+			failover_aliasesObjs = append(failover_aliasesObjs, obj)
+		}
+		params["failover_aliases"] = failover_aliasesObjs
+	}
+	if !data.FailoverVirtualAliases.IsNull() && !data.FailoverVirtualAliases.IsUnknown() {
+		var failover_virtual_aliasesList []string
+		data.FailoverVirtualAliases.ElementsAs(ctx, &failover_virtual_aliasesList, false)
+		var failover_virtual_aliasesObjs []map[string]interface{}
+		for _, jsonStr := range failover_virtual_aliasesList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse failover_virtual_aliases item: %s", err)
+			}
+			failover_virtual_aliasesObjs = append(failover_virtual_aliasesObjs, obj)
+		}
+		params["failover_virtual_aliases"] = failover_virtual_aliasesObjs
+	}
+	if !data.BridgeMembers.IsNull() && !data.BridgeMembers.IsUnknown() {
+		var bridge_membersList []string
+		data.BridgeMembers.ElementsAs(ctx, &bridge_membersList, false)
+		params["bridge_members"] = bridge_membersList
+	}
+	if !data.EnableLearning.IsNull() && !data.EnableLearning.IsUnknown() {
+		params["enable_learning"] = data.EnableLearning.ValueBool()
+	}
+	if !data.Stp.IsNull() && !data.Stp.IsUnknown() {
+		params["stp"] = data.Stp.ValueBool()
+	}
+	if !data.LagProtocol.IsNull() && !data.LagProtocol.IsUnknown() {
+		params["lag_protocol"] = data.LagProtocol.ValueString()
+	}
+	if !data.XmitHashPolicy.IsNull() && !data.XmitHashPolicy.IsUnknown() {
+		params["xmit_hash_policy"] = data.XmitHashPolicy.ValueString()
+	}
+	if !data.LacpduRate.IsNull() && !data.LacpduRate.IsUnknown() {
+		params["lacpdu_rate"] = data.LacpduRate.ValueString()
+	}
+	if !data.LagPorts.IsNull() && !data.LagPorts.IsUnknown() {
+		var lag_portsList []string
+		data.LagPorts.ElementsAs(ctx, &lag_portsList, false)
+		params["lag_ports"] = lag_portsList
+	}
+	if !data.VlanParentInterface.IsNull() && !data.VlanParentInterface.IsUnknown() {
+		params["vlan_parent_interface"] = data.VlanParentInterface.ValueString()
+	}
+	if !data.VlanTag.IsNull() && !data.VlanTag.IsUnknown() {
+		params["vlan_tag"] = data.VlanTag.ValueInt64()
+	}
+	if !data.VlanPcp.IsNull() && !data.VlanPcp.IsUnknown() {
+		params["vlan_pcp"] = data.VlanPcp.ValueInt64()
+	}
+	if !data.Mtu.IsNull() && !data.Mtu.IsUnknown() {
+		params["mtu"] = data.Mtu.ValueInt64()
+	}
+	return params, nil
+}
+
+func buildInterfaceUpdateParams(ctx context.Context, data *InterfaceResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.Ipv4Dhcp.IsNull() && !data.Ipv4Dhcp.IsUnknown() {
+		params["ipv4_dhcp"] = data.Ipv4Dhcp.ValueBool()
+	}
+	if !data.Ipv6Auto.IsNull() && !data.Ipv6Auto.IsUnknown() {
+		params["ipv6_auto"] = data.Ipv6Auto.ValueBool()
+	}
+	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
+		var aliasesList []string
+		data.Aliases.ElementsAs(ctx, &aliasesList, false)
+		var aliasesObjs []map[string]interface{}
+		for _, jsonStr := range aliasesList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse aliases item: %s", err)
+			}
+			aliasesObjs = append(aliasesObjs, obj)
+		}
+		params["aliases"] = aliasesObjs
+	}
+	if !data.FailoverCritical.IsNull() && !data.FailoverCritical.IsUnknown() {
+		params["failover_critical"] = data.FailoverCritical.ValueBool()
+	}
+	if !data.FailoverGroup.IsNull() && !data.FailoverGroup.IsUnknown() {
+		params["failover_group"] = data.FailoverGroup.ValueInt64()
+	}
+	if !data.FailoverVhid.IsNull() && !data.FailoverVhid.IsUnknown() {
+		params["failover_vhid"] = data.FailoverVhid.ValueInt64()
+	}
+	if !data.FailoverAliases.IsNull() && !data.FailoverAliases.IsUnknown() {
+		var failover_aliasesList []string
+		data.FailoverAliases.ElementsAs(ctx, &failover_aliasesList, false)
+		var failover_aliasesObjs []map[string]interface{}
+		for _, jsonStr := range failover_aliasesList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse failover_aliases item: %s", err)
+			}
+			failover_aliasesObjs = append(failover_aliasesObjs, obj)
+		}
+		params["failover_aliases"] = failover_aliasesObjs
+	}
+	if !data.FailoverVirtualAliases.IsNull() && !data.FailoverVirtualAliases.IsUnknown() {
+		var failover_virtual_aliasesList []string
+		data.FailoverVirtualAliases.ElementsAs(ctx, &failover_virtual_aliasesList, false)
+		var failover_virtual_aliasesObjs []map[string]interface{}
+		for _, jsonStr := range failover_virtual_aliasesList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse failover_virtual_aliases item: %s", err)
+			}
+			failover_virtual_aliasesObjs = append(failover_virtual_aliasesObjs, obj)
+		}
+		params["failover_virtual_aliases"] = failover_virtual_aliasesObjs
+	}
+	if !data.BridgeMembers.IsNull() && !data.BridgeMembers.IsUnknown() {
+		var bridge_membersList []string
+		data.BridgeMembers.ElementsAs(ctx, &bridge_membersList, false)
+		params["bridge_members"] = bridge_membersList
+	}
+	if !data.EnableLearning.IsNull() && !data.EnableLearning.IsUnknown() {
+		params["enable_learning"] = data.EnableLearning.ValueBool()
+	}
+	if !data.Stp.IsNull() && !data.Stp.IsUnknown() {
+		params["stp"] = data.Stp.ValueBool()
+	}
+	if !data.LagProtocol.IsNull() && !data.LagProtocol.IsUnknown() {
+		params["lag_protocol"] = data.LagProtocol.ValueString()
+	}
+	if !data.XmitHashPolicy.IsNull() && !data.XmitHashPolicy.IsUnknown() {
+		params["xmit_hash_policy"] = data.XmitHashPolicy.ValueString()
+	}
+	if !data.LacpduRate.IsNull() && !data.LacpduRate.IsUnknown() {
+		params["lacpdu_rate"] = data.LacpduRate.ValueString()
+	}
+	if !data.LagPorts.IsNull() && !data.LagPorts.IsUnknown() {
+		var lag_portsList []string
+		data.LagPorts.ElementsAs(ctx, &lag_portsList, false)
+		params["lag_ports"] = lag_portsList
+	}
+	if !data.VlanParentInterface.IsNull() && !data.VlanParentInterface.IsUnknown() {
+		params["vlan_parent_interface"] = data.VlanParentInterface.ValueString()
+	}
+	if !data.VlanTag.IsNull() && !data.VlanTag.IsUnknown() {
+		params["vlan_tag"] = data.VlanTag.ValueInt64()
+	}
+	if !data.VlanPcp.IsNull() && !data.VlanPcp.IsUnknown() {
+		params["vlan_pcp"] = data.VlanPcp.ValueInt64()
+	}
+	if !data.Mtu.IsNull() && !data.Mtu.IsUnknown() {
+		params["mtu"] = data.Mtu.ValueInt64()
+	}
+	return params, nil
+}
+
 func NewInterfaceResource() resource.Resource {
 	return &InterfaceResource{}
 }
@@ -201,109 +408,10 @@ func (r *InterfaceResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.Type.IsNull() && !data.Type.IsUnknown() {
-		params["type"] = data.Type.ValueString()
-	}
-	if !data.Ipv4Dhcp.IsNull() && !data.Ipv4Dhcp.IsUnknown() {
-		params["ipv4_dhcp"] = data.Ipv4Dhcp.ValueBool()
-	}
-	if !data.Ipv6Auto.IsNull() && !data.Ipv6Auto.IsUnknown() {
-		params["ipv6_auto"] = data.Ipv6Auto.ValueBool()
-	}
-	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
-		var aliasesList []string
-		data.Aliases.ElementsAs(ctx, &aliasesList, false)
-		var aliasesObjs []map[string]interface{}
-		for _, jsonStr := range aliasesList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse aliases item: %s", err))
-				return
-			}
-			aliasesObjs = append(aliasesObjs, obj)
-		}
-		params["aliases"] = aliasesObjs
-	}
-	if !data.FailoverCritical.IsNull() && !data.FailoverCritical.IsUnknown() {
-		params["failover_critical"] = data.FailoverCritical.ValueBool()
-	}
-	if !data.FailoverGroup.IsNull() && !data.FailoverGroup.IsUnknown() {
-		params["failover_group"] = data.FailoverGroup.ValueInt64()
-	}
-	if !data.FailoverVhid.IsNull() && !data.FailoverVhid.IsUnknown() {
-		params["failover_vhid"] = data.FailoverVhid.ValueInt64()
-	}
-	if !data.FailoverAliases.IsNull() && !data.FailoverAliases.IsUnknown() {
-		var failover_aliasesList []string
-		data.FailoverAliases.ElementsAs(ctx, &failover_aliasesList, false)
-		var failover_aliasesObjs []map[string]interface{}
-		for _, jsonStr := range failover_aliasesList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse failover_aliases item: %s", err))
-				return
-			}
-			failover_aliasesObjs = append(failover_aliasesObjs, obj)
-		}
-		params["failover_aliases"] = failover_aliasesObjs
-	}
-	if !data.FailoverVirtualAliases.IsNull() && !data.FailoverVirtualAliases.IsUnknown() {
-		var failover_virtual_aliasesList []string
-		data.FailoverVirtualAliases.ElementsAs(ctx, &failover_virtual_aliasesList, false)
-		var failover_virtual_aliasesObjs []map[string]interface{}
-		for _, jsonStr := range failover_virtual_aliasesList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse failover_virtual_aliases item: %s", err))
-				return
-			}
-			failover_virtual_aliasesObjs = append(failover_virtual_aliasesObjs, obj)
-		}
-		params["failover_virtual_aliases"] = failover_virtual_aliasesObjs
-	}
-	if !data.BridgeMembers.IsNull() && !data.BridgeMembers.IsUnknown() {
-		var bridge_membersList []string
-		data.BridgeMembers.ElementsAs(ctx, &bridge_membersList, false)
-		params["bridge_members"] = bridge_membersList
-	}
-	if !data.EnableLearning.IsNull() && !data.EnableLearning.IsUnknown() {
-		params["enable_learning"] = data.EnableLearning.ValueBool()
-	}
-	if !data.Stp.IsNull() && !data.Stp.IsUnknown() {
-		params["stp"] = data.Stp.ValueBool()
-	}
-	if !data.LagProtocol.IsNull() && !data.LagProtocol.IsUnknown() {
-		params["lag_protocol"] = data.LagProtocol.ValueString()
-	}
-	if !data.XmitHashPolicy.IsNull() && !data.XmitHashPolicy.IsUnknown() {
-		params["xmit_hash_policy"] = data.XmitHashPolicy.ValueString()
-	}
-	if !data.LacpduRate.IsNull() && !data.LacpduRate.IsUnknown() {
-		params["lacpdu_rate"] = data.LacpduRate.ValueString()
-	}
-	if !data.LagPorts.IsNull() && !data.LagPorts.IsUnknown() {
-		var lag_portsList []string
-		data.LagPorts.ElementsAs(ctx, &lag_portsList, false)
-		params["lag_ports"] = lag_portsList
-	}
-	if !data.VlanParentInterface.IsNull() && !data.VlanParentInterface.IsUnknown() {
-		params["vlan_parent_interface"] = data.VlanParentInterface.ValueString()
-	}
-	if !data.VlanTag.IsNull() && !data.VlanTag.IsUnknown() {
-		params["vlan_tag"] = data.VlanTag.ValueInt64()
-	}
-	if !data.VlanPcp.IsNull() && !data.VlanPcp.IsUnknown() {
-		params["vlan_pcp"] = data.VlanPcp.ValueInt64()
-	}
-	if !data.Mtu.IsNull() && !data.Mtu.IsUnknown() {
-		params["mtu"] = data.Mtu.ValueInt64()
+	params, err := buildInterfaceCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("interface.create", params)
@@ -388,6 +496,220 @@ func (r *InterfaceResource) Create(ctx context.Context, req resource.CreateReque
 				if parsed, ok := val["parsed"]; ok && parsed != nil {
 					if fv, ok := parsed.(float64); ok {
 						data.Mtu = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		if v, ok := resultMap["name"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Name = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Name = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Name = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Ipv4Dhcp.IsNull() && !data.Ipv4Dhcp.IsUnknown() {
+		if v, ok := resultMap["ipv4_dhcp"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ipv4Dhcp = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Ipv6Auto.IsNull() && !data.Ipv6Auto.IsUnknown() {
+		if v, ok := resultMap["ipv6_auto"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ipv6Auto = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
+		if v, ok := resultMap["aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Aliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.FailoverCritical.IsNull() && !data.FailoverCritical.IsUnknown() {
+		if v, ok := resultMap["failover_critical"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.FailoverCritical = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.FailoverGroup.IsNull() && !data.FailoverGroup.IsUnknown() {
+		if v, ok := resultMap["failover_group"]; ok {
+			if v == nil {
+				data.FailoverGroup = types.Int64Null()
+			} else {
+				switch val := v.(type) {
+				case float64:
+					data.FailoverGroup = types.Int64Value(int64(val))
+				case map[string]interface{}:
+					if parsed, ok := val["parsed"]; ok && parsed != nil {
+						if fv, ok := parsed.(float64); ok {
+							data.FailoverGroup = types.Int64Value(int64(fv))
+						}
+					}
+				}
+			}
+		}
+	}
+	if !data.FailoverVhid.IsNull() && !data.FailoverVhid.IsUnknown() {
+		if v, ok := resultMap["failover_vhid"]; ok {
+			if v == nil {
+				data.FailoverVhid = types.Int64Null()
+			} else {
+				switch val := v.(type) {
+				case float64:
+					data.FailoverVhid = types.Int64Value(int64(val))
+				case map[string]interface{}:
+					if parsed, ok := val["parsed"]; ok && parsed != nil {
+						if fv, ok := parsed.(float64); ok {
+							data.FailoverVhid = types.Int64Value(int64(fv))
+						}
+					}
+				}
+			}
+		}
+	}
+	if !data.FailoverAliases.IsNull() && !data.FailoverAliases.IsUnknown() {
+		if v, ok := resultMap["failover_aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.FailoverAliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.FailoverVirtualAliases.IsNull() && !data.FailoverVirtualAliases.IsUnknown() {
+		if v, ok := resultMap["failover_virtual_aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.FailoverVirtualAliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.BridgeMembers.IsNull() && !data.BridgeMembers.IsUnknown() {
+		if v, ok := resultMap["bridge_members"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.BridgeMembers, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.EnableLearning.IsNull() && !data.EnableLearning.IsUnknown() {
+		if v, ok := resultMap["enable_learning"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.EnableLearning = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Stp.IsNull() && !data.Stp.IsUnknown() {
+		if v, ok := resultMap["stp"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Stp = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.LagProtocol.IsNull() && !data.LagProtocol.IsUnknown() {
+		if v, ok := resultMap["lag_protocol"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.LagProtocol = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.LagProtocol = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.LagProtocol = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.LagPorts.IsNull() && !data.LagPorts.IsUnknown() {
+		if v, ok := resultMap["lag_ports"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.LagPorts, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.VlanParentInterface.IsNull() && !data.VlanParentInterface.IsUnknown() {
+		if v, ok := resultMap["vlan_parent_interface"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.VlanParentInterface = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.VlanParentInterface = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.VlanParentInterface = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.VlanTag.IsNull() && !data.VlanTag.IsUnknown() {
+		if v, ok := resultMap["vlan_tag"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.VlanTag = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.VlanTag = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.VlanPcp.IsNull() && !data.VlanPcp.IsUnknown() {
+		if v, ok := resultMap["vlan_pcp"]; ok {
+			if v == nil {
+				data.VlanPcp = types.Int64Null()
+			} else {
+				switch val := v.(type) {
+				case float64:
+					data.VlanPcp = types.Int64Value(int64(val))
+				case map[string]interface{}:
+					if parsed, ok := val["parsed"]; ok && parsed != nil {
+						if fv, ok := parsed.(float64); ok {
+							data.VlanPcp = types.Int64Value(int64(fv))
+						}
 					}
 				}
 			}
@@ -492,6 +814,7 @@ func (r *InterfaceResource) Read(ctx context.Context, req resource.ReadRequest, 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Description.IsNull() && data.Type.IsNull() && data.Ipv4Dhcp.IsNull() && data.Ipv6Auto.IsNull() && data.Aliases.IsNull() && data.FailoverCritical.IsNull() && data.FailoverGroup.IsNull() && data.FailoverVhid.IsNull() && data.FailoverAliases.IsNull() && data.FailoverVirtualAliases.IsNull() && data.BridgeMembers.IsNull() && data.EnableLearning.IsNull() && data.Stp.IsNull() && data.LagProtocol.IsNull() && data.XmitHashPolicy.IsNull() && data.LacpduRate.IsNull() && data.LagPorts.IsNull() && data.VlanParentInterface.IsNull() && data.VlanTag.IsNull() && data.VlanPcp.IsNull() && data.Mtu.IsNull()
 	if v, ok := resultMap["type"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -539,6 +862,220 @@ func (r *InterfaceResource) Read(ctx context.Context, req resource.ReadRequest, 
 				if parsed, ok := val["parsed"]; ok && parsed != nil {
 					if fv, ok := parsed.(float64); ok {
 						data.Mtu = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Name.IsNull() && !data.Name.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["name"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Name = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Name = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Name = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Description.IsNull() && !data.Description.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Ipv4Dhcp.IsNull() && !data.Ipv4Dhcp.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["ipv4_dhcp"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ipv4Dhcp = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Ipv6Auto.IsNull() && !data.Ipv6Auto.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["ipv6_auto"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ipv6Auto = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Aliases.IsNull() && !data.Aliases.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Aliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.FailoverCritical.IsNull() && !data.FailoverCritical.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["failover_critical"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.FailoverCritical = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.FailoverGroup.IsNull() && !data.FailoverGroup.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["failover_group"]; ok {
+			if v == nil {
+				data.FailoverGroup = types.Int64Null()
+			} else {
+				switch val := v.(type) {
+				case float64:
+					data.FailoverGroup = types.Int64Value(int64(val))
+				case map[string]interface{}:
+					if parsed, ok := val["parsed"]; ok && parsed != nil {
+						if fv, ok := parsed.(float64); ok {
+							data.FailoverGroup = types.Int64Value(int64(fv))
+						}
+					}
+				}
+			}
+		}
+	}
+	if (!data.FailoverVhid.IsNull() && !data.FailoverVhid.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["failover_vhid"]; ok {
+			if v == nil {
+				data.FailoverVhid = types.Int64Null()
+			} else {
+				switch val := v.(type) {
+				case float64:
+					data.FailoverVhid = types.Int64Value(int64(val))
+				case map[string]interface{}:
+					if parsed, ok := val["parsed"]; ok && parsed != nil {
+						if fv, ok := parsed.(float64); ok {
+							data.FailoverVhid = types.Int64Value(int64(fv))
+						}
+					}
+				}
+			}
+		}
+	}
+	if (!data.FailoverAliases.IsNull() && !data.FailoverAliases.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["failover_aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.FailoverAliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.FailoverVirtualAliases.IsNull() && !data.FailoverVirtualAliases.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["failover_virtual_aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.FailoverVirtualAliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.BridgeMembers.IsNull() && !data.BridgeMembers.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["bridge_members"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.BridgeMembers, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.EnableLearning.IsNull() && !data.EnableLearning.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enable_learning"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.EnableLearning = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Stp.IsNull() && !data.Stp.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["stp"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Stp = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.LagProtocol.IsNull() && !data.LagProtocol.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["lag_protocol"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.LagProtocol = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.LagProtocol = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.LagProtocol = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.LagPorts.IsNull() && !data.LagPorts.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["lag_ports"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.LagPorts, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.VlanParentInterface.IsNull() && !data.VlanParentInterface.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["vlan_parent_interface"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.VlanParentInterface = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.VlanParentInterface = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.VlanParentInterface = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.VlanTag.IsNull() && !data.VlanTag.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["vlan_tag"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.VlanTag = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.VlanTag = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.VlanPcp.IsNull() && !data.VlanPcp.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["vlan_pcp"]; ok {
+			if v == nil {
+				data.VlanPcp = types.Int64Null()
+			} else {
+				switch val := v.(type) {
+				case float64:
+					data.VlanPcp = types.Int64Value(int64(val))
+				case map[string]interface{}:
+					if parsed, ok := val["parsed"]; ok && parsed != nil {
+						if fv, ok := parsed.(float64); ok {
+							data.VlanPcp = types.Int64Value(int64(fv))
+						}
 					}
 				}
 			}
@@ -628,106 +1165,10 @@ func (r *InterfaceResource) Update(ctx context.Context, req resource.UpdateReque
 	var err error
 	id = state.ID.ValueString()
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.Ipv4Dhcp.IsNull() && !data.Ipv4Dhcp.IsUnknown() {
-		params["ipv4_dhcp"] = data.Ipv4Dhcp.ValueBool()
-	}
-	if !data.Ipv6Auto.IsNull() && !data.Ipv6Auto.IsUnknown() {
-		params["ipv6_auto"] = data.Ipv6Auto.ValueBool()
-	}
-	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
-		var aliasesList []string
-		data.Aliases.ElementsAs(ctx, &aliasesList, false)
-		var aliasesObjs []map[string]interface{}
-		for _, jsonStr := range aliasesList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse aliases item: %s", err))
-				return
-			}
-			aliasesObjs = append(aliasesObjs, obj)
-		}
-		params["aliases"] = aliasesObjs
-	}
-	if !data.FailoverCritical.IsNull() && !data.FailoverCritical.IsUnknown() {
-		params["failover_critical"] = data.FailoverCritical.ValueBool()
-	}
-	if !data.FailoverGroup.IsNull() && !data.FailoverGroup.IsUnknown() {
-		params["failover_group"] = data.FailoverGroup.ValueInt64()
-	}
-	if !data.FailoverVhid.IsNull() && !data.FailoverVhid.IsUnknown() {
-		params["failover_vhid"] = data.FailoverVhid.ValueInt64()
-	}
-	if !data.FailoverAliases.IsNull() && !data.FailoverAliases.IsUnknown() {
-		var failover_aliasesList []string
-		data.FailoverAliases.ElementsAs(ctx, &failover_aliasesList, false)
-		var failover_aliasesObjs []map[string]interface{}
-		for _, jsonStr := range failover_aliasesList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse failover_aliases item: %s", err))
-				return
-			}
-			failover_aliasesObjs = append(failover_aliasesObjs, obj)
-		}
-		params["failover_aliases"] = failover_aliasesObjs
-	}
-	if !data.FailoverVirtualAliases.IsNull() && !data.FailoverVirtualAliases.IsUnknown() {
-		var failover_virtual_aliasesList []string
-		data.FailoverVirtualAliases.ElementsAs(ctx, &failover_virtual_aliasesList, false)
-		var failover_virtual_aliasesObjs []map[string]interface{}
-		for _, jsonStr := range failover_virtual_aliasesList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse failover_virtual_aliases item: %s", err))
-				return
-			}
-			failover_virtual_aliasesObjs = append(failover_virtual_aliasesObjs, obj)
-		}
-		params["failover_virtual_aliases"] = failover_virtual_aliasesObjs
-	}
-	if !data.BridgeMembers.IsNull() && !data.BridgeMembers.IsUnknown() {
-		var bridge_membersList []string
-		data.BridgeMembers.ElementsAs(ctx, &bridge_membersList, false)
-		params["bridge_members"] = bridge_membersList
-	}
-	if !data.EnableLearning.IsNull() && !data.EnableLearning.IsUnknown() {
-		params["enable_learning"] = data.EnableLearning.ValueBool()
-	}
-	if !data.Stp.IsNull() && !data.Stp.IsUnknown() {
-		params["stp"] = data.Stp.ValueBool()
-	}
-	if !data.LagProtocol.IsNull() && !data.LagProtocol.IsUnknown() {
-		params["lag_protocol"] = data.LagProtocol.ValueString()
-	}
-	if !data.XmitHashPolicy.IsNull() && !data.XmitHashPolicy.IsUnknown() {
-		params["xmit_hash_policy"] = data.XmitHashPolicy.ValueString()
-	}
-	if !data.LacpduRate.IsNull() && !data.LacpduRate.IsUnknown() {
-		params["lacpdu_rate"] = data.LacpduRate.ValueString()
-	}
-	if !data.LagPorts.IsNull() && !data.LagPorts.IsUnknown() {
-		var lag_portsList []string
-		data.LagPorts.ElementsAs(ctx, &lag_portsList, false)
-		params["lag_ports"] = lag_portsList
-	}
-	if !data.VlanParentInterface.IsNull() && !data.VlanParentInterface.IsUnknown() {
-		params["vlan_parent_interface"] = data.VlanParentInterface.ValueString()
-	}
-	if !data.VlanTag.IsNull() && !data.VlanTag.IsUnknown() {
-		params["vlan_tag"] = data.VlanTag.ValueInt64()
-	}
-	if !data.VlanPcp.IsNull() && !data.VlanPcp.IsUnknown() {
-		params["vlan_pcp"] = data.VlanPcp.ValueInt64()
-	}
-	if !data.Mtu.IsNull() && !data.Mtu.IsUnknown() {
-		params["mtu"] = data.Mtu.ValueInt64()
+	params, err := buildInterfaceUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("interface.update", []interface{}{id, params})
@@ -800,6 +1241,220 @@ func (r *InterfaceResource) Update(ctx context.Context, req resource.UpdateReque
 				if parsed, ok := val["parsed"]; ok && parsed != nil {
 					if fv, ok := parsed.(float64); ok {
 						data.Mtu = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		if v, ok := resultMap["name"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Name = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Name = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Name = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Ipv4Dhcp.IsNull() && !data.Ipv4Dhcp.IsUnknown() {
+		if v, ok := resultMap["ipv4_dhcp"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ipv4Dhcp = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Ipv6Auto.IsNull() && !data.Ipv6Auto.IsUnknown() {
+		if v, ok := resultMap["ipv6_auto"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ipv6Auto = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
+		if v, ok := resultMap["aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Aliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.FailoverCritical.IsNull() && !data.FailoverCritical.IsUnknown() {
+		if v, ok := resultMap["failover_critical"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.FailoverCritical = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.FailoverGroup.IsNull() && !data.FailoverGroup.IsUnknown() {
+		if v, ok := resultMap["failover_group"]; ok {
+			if v == nil {
+				data.FailoverGroup = types.Int64Null()
+			} else {
+				switch val := v.(type) {
+				case float64:
+					data.FailoverGroup = types.Int64Value(int64(val))
+				case map[string]interface{}:
+					if parsed, ok := val["parsed"]; ok && parsed != nil {
+						if fv, ok := parsed.(float64); ok {
+							data.FailoverGroup = types.Int64Value(int64(fv))
+						}
+					}
+				}
+			}
+		}
+	}
+	if !data.FailoverVhid.IsNull() && !data.FailoverVhid.IsUnknown() {
+		if v, ok := resultMap["failover_vhid"]; ok {
+			if v == nil {
+				data.FailoverVhid = types.Int64Null()
+			} else {
+				switch val := v.(type) {
+				case float64:
+					data.FailoverVhid = types.Int64Value(int64(val))
+				case map[string]interface{}:
+					if parsed, ok := val["parsed"]; ok && parsed != nil {
+						if fv, ok := parsed.(float64); ok {
+							data.FailoverVhid = types.Int64Value(int64(fv))
+						}
+					}
+				}
+			}
+		}
+	}
+	if !data.FailoverAliases.IsNull() && !data.FailoverAliases.IsUnknown() {
+		if v, ok := resultMap["failover_aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.FailoverAliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.FailoverVirtualAliases.IsNull() && !data.FailoverVirtualAliases.IsUnknown() {
+		if v, ok := resultMap["failover_virtual_aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.FailoverVirtualAliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.BridgeMembers.IsNull() && !data.BridgeMembers.IsUnknown() {
+		if v, ok := resultMap["bridge_members"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.BridgeMembers, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.EnableLearning.IsNull() && !data.EnableLearning.IsUnknown() {
+		if v, ok := resultMap["enable_learning"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.EnableLearning = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Stp.IsNull() && !data.Stp.IsUnknown() {
+		if v, ok := resultMap["stp"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Stp = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.LagProtocol.IsNull() && !data.LagProtocol.IsUnknown() {
+		if v, ok := resultMap["lag_protocol"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.LagProtocol = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.LagProtocol = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.LagProtocol = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.LagPorts.IsNull() && !data.LagPorts.IsUnknown() {
+		if v, ok := resultMap["lag_ports"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.LagPorts, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.VlanParentInterface.IsNull() && !data.VlanParentInterface.IsUnknown() {
+		if v, ok := resultMap["vlan_parent_interface"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.VlanParentInterface = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.VlanParentInterface = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.VlanParentInterface = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.VlanTag.IsNull() && !data.VlanTag.IsUnknown() {
+		if v, ok := resultMap["vlan_tag"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.VlanTag = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.VlanTag = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.VlanPcp.IsNull() && !data.VlanPcp.IsUnknown() {
+		if v, ok := resultMap["vlan_pcp"]; ok {
+			if v == nil {
+				data.VlanPcp = types.Int64Null()
+			} else {
+				switch val := v.(type) {
+				case float64:
+					data.VlanPcp = types.Int64Value(int64(val))
+				case map[string]interface{}:
+					if parsed, ok := val["parsed"]; ok && parsed != nil {
+						if fv, ok := parsed.(float64); ok {
+							data.VlanPcp = types.Int64Value(int64(fv))
+						}
 					}
 				}
 			}

@@ -132,7 +132,7 @@ func (d *PoolScrubsDataSource) Read(ctx context.Context, req datasource.ReadRequ
 			itemModel.Description = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["schedule"]; ok && v != nil {
-			itemModel.Schedule = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Schedule = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["enabled"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {

@@ -26,6 +26,48 @@ type IscsiPortalResourceModel struct {
 	Comment types.String `tfsdk:"comment"`
 }
 
+func buildIscsiPortalCreateParams(ctx context.Context, data *IscsiPortalResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Listen.IsNull() && !data.Listen.IsUnknown() {
+		var listenList []string
+		data.Listen.ElementsAs(ctx, &listenList, false)
+		var listenObjs []map[string]interface{}
+		for _, jsonStr := range listenList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse listen item: %s", err)
+			}
+			listenObjs = append(listenObjs, obj)
+		}
+		params["listen"] = listenObjs
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	return params, nil
+}
+
+func buildIscsiPortalUpdateParams(ctx context.Context, data *IscsiPortalResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Listen.IsNull() && !data.Listen.IsUnknown() {
+		var listenList []string
+		data.Listen.ElementsAs(ctx, &listenList, false)
+		var listenObjs []map[string]interface{}
+		for _, jsonStr := range listenList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse listen item: %s", err)
+			}
+			listenObjs = append(listenObjs, obj)
+		}
+		params["listen"] = listenObjs
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	return params, nil
+}
+
 func NewIscsiPortalResource() resource.Resource {
 	return &IscsiPortalResource{}
 }
@@ -77,23 +119,10 @@ func (r *IscsiPortalResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Listen.IsNull() && !data.Listen.IsUnknown() {
-		var listenList []string
-		data.Listen.ElementsAs(ctx, &listenList, false)
-		var listenObjs []map[string]interface{}
-		for _, jsonStr := range listenList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse listen item: %s", err))
-				return
-			}
-			listenObjs = append(listenObjs, obj)
-		}
-		params["listen"] = listenObjs
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
+	params, err := buildIscsiPortalCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("iscsi.portal.create", params)
@@ -144,6 +173,20 @@ func (r *IscsiPortalResource) Create(ctx context.Context, req resource.CreateReq
 			data.Listen, _ = types.ListValue(types.StringType, strVals)
 		}
 	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Comment.IsUnknown() {
 		data.Comment = types.StringNull()
 	}
@@ -187,6 +230,7 @@ func (r *IscsiPortalResource) Read(ctx context.Context, req resource.ReadRequest
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Listen.IsNull() && data.Comment.IsNull()
 	if v, ok := resultMap["listen"]; ok {
 		if arr, ok := v.([]interface{}); ok {
 			strVals := make([]attr.Value, len(arr))
@@ -194,6 +238,20 @@ func (r *IscsiPortalResource) Read(ctx context.Context, req resource.ReadRequest
 				strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
 			}
 			data.Listen, _ = types.ListValue(types.StringType, strVals)
+		}
+	}
+	if (!data.Comment.IsNull() && !data.Comment.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Comment.IsUnknown() {
@@ -224,23 +282,10 @@ func (r *IscsiPortalResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Listen.IsNull() && !data.Listen.IsUnknown() {
-		var listenList []string
-		data.Listen.ElementsAs(ctx, &listenList, false)
-		var listenObjs []map[string]interface{}
-		for _, jsonStr := range listenList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse listen item: %s", err))
-				return
-			}
-			listenObjs = append(listenObjs, obj)
-		}
-		params["listen"] = listenObjs
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
+	params, err := buildIscsiPortalUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("iscsi.portal.update", []interface{}{id, params})
@@ -273,6 +318,20 @@ func (r *IscsiPortalResource) Update(ctx context.Context, req resource.UpdateReq
 				strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
 			}
 			data.Listen, _ = types.ListValue(types.StringType, strVals)
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Comment.IsUnknown() {

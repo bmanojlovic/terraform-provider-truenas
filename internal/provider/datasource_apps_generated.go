@@ -202,22 +202,22 @@ func (d *AppsDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 			itemModel.Version = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["metadata"]; ok && v != nil {
-			itemModel.Metadata = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Metadata = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["active_workloads"]; ok && v != nil {
-			itemModel.ActiveWorkloads = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.ActiveWorkloads = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["notes"]; ok && v != nil {
 			itemModel.Notes = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["portals"]; ok && v != nil {
-			itemModel.Portals = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Portals = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["version_details"]; ok && v != nil {
-			itemModel.VersionDetails = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.VersionDetails = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["config"]; ok && v != nil {
-			itemModel.Config = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Config = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

@@ -245,7 +245,7 @@ func (d *UsersDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 			}
 		}
 		if v, ok := resultMap["group"]; ok && v != nil {
-			itemModel.Group = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Group = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["password_disabled"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {

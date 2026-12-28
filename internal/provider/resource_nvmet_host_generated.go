@@ -27,6 +27,46 @@ type NvmetHostResourceModel struct {
 	DhchapHash    types.String `tfsdk:"dhchap_hash"`
 }
 
+func buildNvmetHostCreateParams(ctx context.Context, data *NvmetHostResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Hostnqn.IsNull() && !data.Hostnqn.IsUnknown() {
+		params["hostnqn"] = data.Hostnqn.ValueString()
+	}
+	if !data.DhchapKey.IsNull() && !data.DhchapKey.IsUnknown() {
+		params["dhchap_key"] = data.DhchapKey.ValueString()
+	}
+	if !data.DhchapCtrlKey.IsNull() && !data.DhchapCtrlKey.IsUnknown() {
+		params["dhchap_ctrl_key"] = data.DhchapCtrlKey.ValueString()
+	}
+	if !data.DhchapDhgroup.IsNull() && !data.DhchapDhgroup.IsUnknown() {
+		params["dhchap_dhgroup"] = data.DhchapDhgroup.ValueString()
+	}
+	if !data.DhchapHash.IsNull() && !data.DhchapHash.IsUnknown() {
+		params["dhchap_hash"] = data.DhchapHash.ValueString()
+	}
+	return params, nil
+}
+
+func buildNvmetHostUpdateParams(ctx context.Context, data *NvmetHostResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Hostnqn.IsNull() && !data.Hostnqn.IsUnknown() {
+		params["hostnqn"] = data.Hostnqn.ValueString()
+	}
+	if !data.DhchapKey.IsNull() && !data.DhchapKey.IsUnknown() {
+		params["dhchap_key"] = data.DhchapKey.ValueString()
+	}
+	if !data.DhchapCtrlKey.IsNull() && !data.DhchapCtrlKey.IsUnknown() {
+		params["dhchap_ctrl_key"] = data.DhchapCtrlKey.ValueString()
+	}
+	if !data.DhchapDhgroup.IsNull() && !data.DhchapDhgroup.IsUnknown() {
+		params["dhchap_dhgroup"] = data.DhchapDhgroup.ValueString()
+	}
+	if !data.DhchapHash.IsNull() && !data.DhchapHash.IsUnknown() {
+		params["dhchap_hash"] = data.DhchapHash.ValueString()
+	}
+	return params, nil
+}
+
 func NewNvmetHostResource() resource.Resource {
 	return &NvmetHostResource{}
 }
@@ -92,21 +132,10 @@ func (r *NvmetHostResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Hostnqn.IsNull() && !data.Hostnqn.IsUnknown() {
-		params["hostnqn"] = data.Hostnqn.ValueString()
-	}
-	if !data.DhchapKey.IsNull() && !data.DhchapKey.IsUnknown() {
-		params["dhchap_key"] = data.DhchapKey.ValueString()
-	}
-	if !data.DhchapCtrlKey.IsNull() && !data.DhchapCtrlKey.IsUnknown() {
-		params["dhchap_ctrl_key"] = data.DhchapCtrlKey.ValueString()
-	}
-	if !data.DhchapDhgroup.IsNull() && !data.DhchapDhgroup.IsUnknown() {
-		params["dhchap_dhgroup"] = data.DhchapDhgroup.ValueString()
-	}
-	if !data.DhchapHash.IsNull() && !data.DhchapHash.IsUnknown() {
-		params["dhchap_hash"] = data.DhchapHash.ValueString()
+	params, err := buildNvmetHostCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("nvmet.host.create", params)
@@ -208,6 +237,20 @@ func (r *NvmetHostResource) Create(ctx context.Context, req resource.CreateReque
 			}
 		}
 	}
+	if !data.DhchapHash.IsNull() && !data.DhchapHash.IsUnknown() {
+		if v, ok := resultMap["dhchap_hash"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.DhchapHash = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.DhchapHash = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.DhchapHash = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.DhchapKey.IsUnknown() {
 		data.DhchapKey = types.StringNull()
 	}
@@ -260,6 +303,7 @@ func (r *NvmetHostResource) Read(ctx context.Context, req resource.ReadRequest, 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Hostnqn.IsNull() && data.DhchapKey.IsNull() && data.DhchapCtrlKey.IsNull() && data.DhchapDhgroup.IsNull() && data.DhchapHash.IsNull()
 	if v, ok := resultMap["hostnqn"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -320,6 +364,20 @@ func (r *NvmetHostResource) Read(ctx context.Context, req resource.ReadRequest, 
 			}
 		}
 	}
+	if (!data.DhchapHash.IsNull() && !data.DhchapHash.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["dhchap_hash"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.DhchapHash = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.DhchapHash = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.DhchapHash = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.DhchapKey.IsUnknown() {
 		data.DhchapKey = types.StringNull()
 	}
@@ -357,21 +415,10 @@ func (r *NvmetHostResource) Update(ctx context.Context, req resource.UpdateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Hostnqn.IsNull() && !data.Hostnqn.IsUnknown() {
-		params["hostnqn"] = data.Hostnqn.ValueString()
-	}
-	if !data.DhchapKey.IsNull() && !data.DhchapKey.IsUnknown() {
-		params["dhchap_key"] = data.DhchapKey.ValueString()
-	}
-	if !data.DhchapCtrlKey.IsNull() && !data.DhchapCtrlKey.IsUnknown() {
-		params["dhchap_ctrl_key"] = data.DhchapCtrlKey.ValueString()
-	}
-	if !data.DhchapDhgroup.IsNull() && !data.DhchapDhgroup.IsUnknown() {
-		params["dhchap_dhgroup"] = data.DhchapDhgroup.ValueString()
-	}
-	if !data.DhchapHash.IsNull() && !data.DhchapHash.IsUnknown() {
-		params["dhchap_hash"] = data.DhchapHash.ValueString()
+	params, err := buildNvmetHostUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("nvmet.host.update", []interface{}{id, params})
@@ -454,6 +501,20 @@ func (r *NvmetHostResource) Update(ctx context.Context, req resource.UpdateReque
 				}
 			default:
 				data.DhchapDhgroup = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.DhchapHash.IsNull() && !data.DhchapHash.IsUnknown() {
+		if v, ok := resultMap["dhchap_hash"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.DhchapHash = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.DhchapHash = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.DhchapHash = types.StringValue(fmt.Sprintf("%v", v))
 			}
 		}
 	}

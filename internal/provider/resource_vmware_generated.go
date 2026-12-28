@@ -27,6 +27,46 @@ type VmwareResourceModel struct {
 	Password   types.String `tfsdk:"password"`
 }
 
+func buildVmwareCreateParams(ctx context.Context, data *VmwareResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Datastore.IsNull() && !data.Datastore.IsUnknown() {
+		params["datastore"] = data.Datastore.ValueString()
+	}
+	if !data.Filesystem.IsNull() && !data.Filesystem.IsUnknown() {
+		params["filesystem"] = data.Filesystem.ValueString()
+	}
+	if !data.Hostname.IsNull() && !data.Hostname.IsUnknown() {
+		params["hostname"] = data.Hostname.ValueString()
+	}
+	if !data.Username.IsNull() && !data.Username.IsUnknown() {
+		params["username"] = data.Username.ValueString()
+	}
+	if !data.Password.IsNull() && !data.Password.IsUnknown() {
+		params["password"] = data.Password.ValueString()
+	}
+	return params, nil
+}
+
+func buildVmwareUpdateParams(ctx context.Context, data *VmwareResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Datastore.IsNull() && !data.Datastore.IsUnknown() {
+		params["datastore"] = data.Datastore.ValueString()
+	}
+	if !data.Filesystem.IsNull() && !data.Filesystem.IsUnknown() {
+		params["filesystem"] = data.Filesystem.ValueString()
+	}
+	if !data.Hostname.IsNull() && !data.Hostname.IsUnknown() {
+		params["hostname"] = data.Hostname.ValueString()
+	}
+	if !data.Username.IsNull() && !data.Username.IsUnknown() {
+		params["username"] = data.Username.ValueString()
+	}
+	if !data.Password.IsNull() && !data.Password.IsUnknown() {
+		params["password"] = data.Password.ValueString()
+	}
+	return params, nil
+}
+
 func NewVmwareResource() resource.Resource {
 	return &VmwareResource{}
 }
@@ -92,21 +132,10 @@ func (r *VmwareResource) Create(ctx context.Context, req resource.CreateRequest,
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Datastore.IsNull() && !data.Datastore.IsUnknown() {
-		params["datastore"] = data.Datastore.ValueString()
-	}
-	if !data.Filesystem.IsNull() && !data.Filesystem.IsUnknown() {
-		params["filesystem"] = data.Filesystem.ValueString()
-	}
-	if !data.Hostname.IsNull() && !data.Hostname.IsUnknown() {
-		params["hostname"] = data.Hostname.ValueString()
-	}
-	if !data.Username.IsNull() && !data.Username.IsUnknown() {
-		params["username"] = data.Username.ValueString()
-	}
-	if !data.Password.IsNull() && !data.Password.IsUnknown() {
-		params["password"] = data.Password.ValueString()
+	params, err := buildVmwareCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("vmware.create", params)
@@ -333,21 +362,10 @@ func (r *VmwareResource) Update(ctx context.Context, req resource.UpdateRequest,
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Datastore.IsNull() && !data.Datastore.IsUnknown() {
-		params["datastore"] = data.Datastore.ValueString()
-	}
-	if !data.Filesystem.IsNull() && !data.Filesystem.IsUnknown() {
-		params["filesystem"] = data.Filesystem.ValueString()
-	}
-	if !data.Hostname.IsNull() && !data.Hostname.IsUnknown() {
-		params["hostname"] = data.Hostname.ValueString()
-	}
-	if !data.Username.IsNull() && !data.Username.IsUnknown() {
-		params["username"] = data.Username.ValueString()
-	}
-	if !data.Password.IsNull() && !data.Password.IsUnknown() {
-		params["password"] = data.Password.ValueString()
+	params, err := buildVmwareUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("vmware.update", []interface{}{id, params})

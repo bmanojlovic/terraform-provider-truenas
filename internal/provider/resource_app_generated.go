@@ -32,6 +32,65 @@ type AppResourceModel struct {
 	Version                   types.String `tfsdk:"version"`
 }
 
+func buildAppCreateParams(ctx context.Context, data *AppResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.CustomApp.IsNull() && !data.CustomApp.IsUnknown() {
+		params["custom_app"] = data.CustomApp.ValueBool()
+	}
+	if !data.Values.IsNull() && !data.Values.IsUnknown() {
+		var valuesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Values.ValueString()), &valuesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse values: %s", err)
+		}
+		params["values"] = valuesObj
+	}
+	if !data.CustomComposeConfig.IsNull() && !data.CustomComposeConfig.IsUnknown() {
+		var custom_compose_configObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.CustomComposeConfig.ValueString()), &custom_compose_configObj); err != nil {
+			return nil, fmt.Errorf("failed to parse custom_compose_config: %s", err)
+		}
+		params["custom_compose_config"] = custom_compose_configObj
+	}
+	if !data.CustomComposeConfigString.IsNull() && !data.CustomComposeConfigString.IsUnknown() {
+		params["custom_compose_config_string"] = data.CustomComposeConfigString.ValueString()
+	}
+	if !data.CatalogApp.IsNull() && !data.CatalogApp.IsUnknown() {
+		params["catalog_app"] = data.CatalogApp.ValueString()
+	}
+	if !data.AppName.IsNull() && !data.AppName.IsUnknown() {
+		params["app_name"] = data.AppName.ValueString()
+	}
+	if !data.Train.IsNull() && !data.Train.IsUnknown() {
+		params["train"] = data.Train.ValueString()
+	}
+	if !data.Version.IsNull() && !data.Version.IsUnknown() {
+		params["version"] = data.Version.ValueString()
+	}
+	return params, nil
+}
+
+func buildAppUpdateParams(ctx context.Context, data *AppResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Values.IsNull() && !data.Values.IsUnknown() {
+		var valuesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Values.ValueString()), &valuesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse values: %s", err)
+		}
+		params["values"] = valuesObj
+	}
+	if !data.CustomComposeConfig.IsNull() && !data.CustomComposeConfig.IsUnknown() {
+		var custom_compose_configObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.CustomComposeConfig.ValueString()), &custom_compose_configObj); err != nil {
+			return nil, fmt.Errorf("failed to parse custom_compose_config: %s", err)
+		}
+		params["custom_compose_config"] = custom_compose_configObj
+	}
+	if !data.CustomComposeConfigString.IsNull() && !data.CustomComposeConfigString.IsUnknown() {
+		params["custom_compose_config_string"] = data.CustomComposeConfigString.ValueString()
+	}
+	return params, nil
+}
+
 func NewAppResource() resource.Resource {
 	return &AppResource{}
 }
@@ -117,40 +176,10 @@ func (r *AppResource) Create(ctx context.Context, req resource.CreateRequest, re
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.CustomApp.IsNull() && !data.CustomApp.IsUnknown() {
-		params["custom_app"] = data.CustomApp.ValueBool()
-	}
-	if !data.Values.IsNull() && !data.Values.IsUnknown() {
-		var valuesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Values.ValueString()), &valuesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse values: %s", err))
-			return
-		}
-		params["values"] = valuesObj
-	}
-	if !data.CustomComposeConfig.IsNull() && !data.CustomComposeConfig.IsUnknown() {
-		var custom_compose_configObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.CustomComposeConfig.ValueString()), &custom_compose_configObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse custom_compose_config: %s", err))
-			return
-		}
-		params["custom_compose_config"] = custom_compose_configObj
-	}
-	if !data.CustomComposeConfigString.IsNull() && !data.CustomComposeConfigString.IsUnknown() {
-		params["custom_compose_config_string"] = data.CustomComposeConfigString.ValueString()
-	}
-	if !data.CatalogApp.IsNull() && !data.CatalogApp.IsUnknown() {
-		params["catalog_app"] = data.CatalogApp.ValueString()
-	}
-	if !data.AppName.IsNull() && !data.AppName.IsUnknown() {
-		params["app_name"] = data.AppName.ValueString()
-	}
-	if !data.Train.IsNull() && !data.Train.IsUnknown() {
-		params["train"] = data.Train.ValueString()
-	}
-	if !data.Version.IsNull() && !data.Version.IsUnknown() {
-		params["version"] = data.Version.ValueString()
+	params, err := buildAppCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.CallWithJob("app.create", params)
@@ -203,6 +232,30 @@ func (r *AppResource) Create(ctx context.Context, req resource.CreateRequest, re
 			}
 		default:
 			data.Version = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Values.IsNull() && !data.Values.IsUnknown() {
+		if v, ok := resultMap["values"]; ok {
+			data.Values = jsonKeepPriorIfSubset(data.Values, v)
+		}
+	}
+	if !data.CustomComposeConfig.IsNull() && !data.CustomComposeConfig.IsUnknown() {
+		if v, ok := resultMap["custom_compose_config"]; ok {
+			data.CustomComposeConfig = jsonKeepPriorIfSubset(data.CustomComposeConfig, v)
+		}
+	}
+	if !data.CustomComposeConfigString.IsNull() && !data.CustomComposeConfigString.IsUnknown() {
+		if v, ok := resultMap["custom_compose_config_string"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.CustomComposeConfigString = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.CustomComposeConfigString = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.CustomComposeConfigString = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.CustomApp.IsUnknown() {
@@ -262,6 +315,7 @@ func (r *AppResource) Read(ctx context.Context, req resource.ReadRequest, resp *
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.CustomApp.IsNull() && data.Values.IsNull() && data.CustomComposeConfig.IsNull() && data.CustomComposeConfigString.IsNull() && data.CatalogApp.IsNull() && data.AppName.IsNull() && data.Train.IsNull() && data.Version.IsNull()
 	if v, ok := resultMap["custom_app"]; ok {
 		if bv, ok := v.(bool); ok {
 			data.CustomApp = types.BoolValue(bv)
@@ -277,6 +331,30 @@ func (r *AppResource) Read(ctx context.Context, req resource.ReadRequest, resp *
 			}
 		default:
 			data.Version = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.Values.IsNull() && !data.Values.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["values"]; ok {
+			data.Values = jsonKeepPriorIfSubset(data.Values, v)
+		}
+	}
+	if (!data.CustomComposeConfig.IsNull() && !data.CustomComposeConfig.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["custom_compose_config"]; ok {
+			data.CustomComposeConfig = jsonKeepPriorIfSubset(data.CustomComposeConfig, v)
+		}
+	}
+	if (!data.CustomComposeConfigString.IsNull() && !data.CustomComposeConfigString.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["custom_compose_config_string"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.CustomComposeConfigString = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.CustomComposeConfigString = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.CustomComposeConfigString = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.CustomApp.IsUnknown() {
@@ -321,25 +399,10 @@ func (r *AppResource) Update(ctx context.Context, req resource.UpdateRequest, re
 	var err error
 	id = state.ID.ValueString()
 
-	params := map[string]interface{}{}
-	if !data.Values.IsNull() && !data.Values.IsUnknown() {
-		var valuesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Values.ValueString()), &valuesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse values: %s", err))
-			return
-		}
-		params["values"] = valuesObj
-	}
-	if !data.CustomComposeConfig.IsNull() && !data.CustomComposeConfig.IsUnknown() {
-		var custom_compose_configObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.CustomComposeConfig.ValueString()), &custom_compose_configObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse custom_compose_config: %s", err))
-			return
-		}
-		params["custom_compose_config"] = custom_compose_configObj
-	}
-	if !data.CustomComposeConfigString.IsNull() && !data.CustomComposeConfigString.IsUnknown() {
-		params["custom_compose_config_string"] = data.CustomComposeConfigString.ValueString()
+	params, err := buildAppUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.CallWithJob("app.update", []interface{}{id, params})
@@ -380,6 +443,30 @@ func (r *AppResource) Update(ctx context.Context, req resource.UpdateRequest, re
 			}
 		default:
 			data.Version = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Values.IsNull() && !data.Values.IsUnknown() {
+		if v, ok := resultMap["values"]; ok {
+			data.Values = jsonKeepPriorIfSubset(data.Values, v)
+		}
+	}
+	if !data.CustomComposeConfig.IsNull() && !data.CustomComposeConfig.IsUnknown() {
+		if v, ok := resultMap["custom_compose_config"]; ok {
+			data.CustomComposeConfig = jsonKeepPriorIfSubset(data.CustomComposeConfig, v)
+		}
+	}
+	if !data.CustomComposeConfigString.IsNull() && !data.CustomComposeConfigString.IsUnknown() {
+		if v, ok := resultMap["custom_compose_config_string"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.CustomComposeConfigString = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.CustomComposeConfigString = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.CustomComposeConfigString = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.CustomApp.IsUnknown() {

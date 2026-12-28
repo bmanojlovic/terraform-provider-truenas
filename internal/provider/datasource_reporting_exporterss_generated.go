@@ -112,7 +112,7 @@ func (d *ReportingExporterssDataSource) Read(ctx context.Context, req datasource
 			}
 		}
 		if v, ok := resultMap["attributes"]; ok && v != nil {
-			itemModel.Attributes = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Attributes = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["name"]; ok && v != nil {
 			itemModel.Name = types.StringValue(fmt.Sprintf("%v", v))

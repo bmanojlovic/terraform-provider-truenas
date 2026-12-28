@@ -36,6 +36,110 @@ type SharingNfsResourceModel struct {
 	ExposeSnapshots types.Bool   `tfsdk:"expose_snapshots"`
 }
 
+func buildSharingNfsCreateParams(ctx context.Context, data *SharingNfsResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Path.IsNull() && !data.Path.IsUnknown() {
+		params["path"] = data.Path.ValueString()
+	}
+	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
+		var aliasesList []string
+		data.Aliases.ElementsAs(ctx, &aliasesList, false)
+		params["aliases"] = aliasesList
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	if !data.Networks.IsNull() && !data.Networks.IsUnknown() {
+		var networksList []string
+		data.Networks.ElementsAs(ctx, &networksList, false)
+		params["networks"] = networksList
+	}
+	if !data.Hosts.IsNull() && !data.Hosts.IsUnknown() {
+		var hostsList []string
+		data.Hosts.ElementsAs(ctx, &hostsList, false)
+		params["hosts"] = hostsList
+	}
+	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
+		params["ro"] = data.Ro.ValueBool()
+	}
+	if !data.MaprootUser.IsNull() && !data.MaprootUser.IsUnknown() {
+		params["maproot_user"] = data.MaprootUser.ValueString()
+	}
+	if !data.MaprootGroup.IsNull() && !data.MaprootGroup.IsUnknown() {
+		params["maproot_group"] = data.MaprootGroup.ValueString()
+	}
+	if !data.MapallUser.IsNull() && !data.MapallUser.IsUnknown() {
+		params["mapall_user"] = data.MapallUser.ValueString()
+	}
+	if !data.MapallGroup.IsNull() && !data.MapallGroup.IsUnknown() {
+		params["mapall_group"] = data.MapallGroup.ValueString()
+	}
+	if !data.Security.IsNull() && !data.Security.IsUnknown() {
+		var securityList []string
+		data.Security.ElementsAs(ctx, &securityList, false)
+		params["security"] = securityList
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.ExposeSnapshots.IsNull() && !data.ExposeSnapshots.IsUnknown() {
+		params["expose_snapshots"] = data.ExposeSnapshots.ValueBool()
+	}
+	return params, nil
+}
+
+func buildSharingNfsUpdateParams(ctx context.Context, data *SharingNfsResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Path.IsNull() && !data.Path.IsUnknown() {
+		params["path"] = data.Path.ValueString()
+	}
+	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
+		var aliasesList []string
+		data.Aliases.ElementsAs(ctx, &aliasesList, false)
+		params["aliases"] = aliasesList
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	if !data.Networks.IsNull() && !data.Networks.IsUnknown() {
+		var networksList []string
+		data.Networks.ElementsAs(ctx, &networksList, false)
+		params["networks"] = networksList
+	}
+	if !data.Hosts.IsNull() && !data.Hosts.IsUnknown() {
+		var hostsList []string
+		data.Hosts.ElementsAs(ctx, &hostsList, false)
+		params["hosts"] = hostsList
+	}
+	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
+		params["ro"] = data.Ro.ValueBool()
+	}
+	if !data.MaprootUser.IsNull() && !data.MaprootUser.IsUnknown() {
+		params["maproot_user"] = data.MaprootUser.ValueString()
+	}
+	if !data.MaprootGroup.IsNull() && !data.MaprootGroup.IsUnknown() {
+		params["maproot_group"] = data.MaprootGroup.ValueString()
+	}
+	if !data.MapallUser.IsNull() && !data.MapallUser.IsUnknown() {
+		params["mapall_user"] = data.MapallUser.ValueString()
+	}
+	if !data.MapallGroup.IsNull() && !data.MapallGroup.IsUnknown() {
+		params["mapall_group"] = data.MapallGroup.ValueString()
+	}
+	if !data.Security.IsNull() && !data.Security.IsUnknown() {
+		var securityList []string
+		data.Security.ElementsAs(ctx, &securityList, false)
+		params["security"] = securityList
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.ExposeSnapshots.IsNull() && !data.ExposeSnapshots.IsUnknown() {
+		params["expose_snapshots"] = data.ExposeSnapshots.ValueBool()
+	}
+	return params, nil
+}
+
 func NewSharingNfsResource() resource.Resource {
 	return &SharingNfsResource{}
 }
@@ -145,53 +249,10 @@ func (r *SharingNfsResource) Create(ctx context.Context, req resource.CreateRequ
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Path.IsNull() && !data.Path.IsUnknown() {
-		params["path"] = data.Path.ValueString()
-	}
-	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
-		var aliasesList []string
-		data.Aliases.ElementsAs(ctx, &aliasesList, false)
-		params["aliases"] = aliasesList
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
-	}
-	if !data.Networks.IsNull() && !data.Networks.IsUnknown() {
-		var networksList []string
-		data.Networks.ElementsAs(ctx, &networksList, false)
-		params["networks"] = networksList
-	}
-	if !data.Hosts.IsNull() && !data.Hosts.IsUnknown() {
-		var hostsList []string
-		data.Hosts.ElementsAs(ctx, &hostsList, false)
-		params["hosts"] = hostsList
-	}
-	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
-		params["ro"] = data.Ro.ValueBool()
-	}
-	if !data.MaprootUser.IsNull() && !data.MaprootUser.IsUnknown() {
-		params["maproot_user"] = data.MaprootUser.ValueString()
-	}
-	if !data.MaprootGroup.IsNull() && !data.MaprootGroup.IsUnknown() {
-		params["maproot_group"] = data.MaprootGroup.ValueString()
-	}
-	if !data.MapallUser.IsNull() && !data.MapallUser.IsUnknown() {
-		params["mapall_user"] = data.MapallUser.ValueString()
-	}
-	if !data.MapallGroup.IsNull() && !data.MapallGroup.IsUnknown() {
-		params["mapall_group"] = data.MapallGroup.ValueString()
-	}
-	if !data.Security.IsNull() && !data.Security.IsUnknown() {
-		var securityList []string
-		data.Security.ElementsAs(ctx, &securityList, false)
-		params["security"] = securityList
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.ExposeSnapshots.IsNull() && !data.ExposeSnapshots.IsUnknown() {
-		params["expose_snapshots"] = data.ExposeSnapshots.ValueBool()
+	params, err := buildSharingNfsCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("sharing.nfs.create", params)
@@ -309,6 +370,85 @@ func (r *SharingNfsResource) Create(ctx context.Context, req resource.CreateRequ
 			}
 		}
 	}
+	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
+		if v, ok := resultMap["aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Aliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Networks.IsNull() && !data.Networks.IsUnknown() {
+		if v, ok := resultMap["networks"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Networks, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Hosts.IsNull() && !data.Hosts.IsUnknown() {
+		if v, ok := resultMap["hosts"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Hosts, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
+		if v, ok := resultMap["ro"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ro = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Security.IsNull() && !data.Security.IsUnknown() {
+		if v, ok := resultMap["security"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Security, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.ExposeSnapshots.IsNull() && !data.ExposeSnapshots.IsUnknown() {
+		if v, ok := resultMap["expose_snapshots"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.ExposeSnapshots = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Aliases.IsUnknown() {
 		data.Aliases, _ = types.ListValue(types.StringType, []attr.Value{})
 	}
@@ -385,6 +525,7 @@ func (r *SharingNfsResource) Read(ctx context.Context, req resource.ReadRequest,
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Path.IsNull() && data.Aliases.IsNull() && data.Comment.IsNull() && data.Networks.IsNull() && data.Hosts.IsNull() && data.Ro.IsNull() && data.MaprootUser.IsNull() && data.MaprootGroup.IsNull() && data.MapallUser.IsNull() && data.MapallGroup.IsNull() && data.Security.IsNull() && data.Enabled.IsNull() && data.ExposeSnapshots.IsNull()
 	if v, ok := resultMap["path"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -461,6 +602,85 @@ func (r *SharingNfsResource) Read(ctx context.Context, req resource.ReadRequest,
 			}
 		}
 	}
+	if (!data.Aliases.IsNull() && !data.Aliases.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Aliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Comment.IsNull() && !data.Comment.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Networks.IsNull() && !data.Networks.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["networks"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Networks, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Hosts.IsNull() && !data.Hosts.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["hosts"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Hosts, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Ro.IsNull() && !data.Ro.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["ro"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ro = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Security.IsNull() && !data.Security.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["security"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Security, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.ExposeSnapshots.IsNull() && !data.ExposeSnapshots.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["expose_snapshots"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.ExposeSnapshots = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Aliases.IsUnknown() {
 		data.Aliases, _ = types.ListValue(types.StringType, []attr.Value{})
 	}
@@ -522,53 +742,10 @@ func (r *SharingNfsResource) Update(ctx context.Context, req resource.UpdateRequ
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Path.IsNull() && !data.Path.IsUnknown() {
-		params["path"] = data.Path.ValueString()
-	}
-	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
-		var aliasesList []string
-		data.Aliases.ElementsAs(ctx, &aliasesList, false)
-		params["aliases"] = aliasesList
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
-	}
-	if !data.Networks.IsNull() && !data.Networks.IsUnknown() {
-		var networksList []string
-		data.Networks.ElementsAs(ctx, &networksList, false)
-		params["networks"] = networksList
-	}
-	if !data.Hosts.IsNull() && !data.Hosts.IsUnknown() {
-		var hostsList []string
-		data.Hosts.ElementsAs(ctx, &hostsList, false)
-		params["hosts"] = hostsList
-	}
-	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
-		params["ro"] = data.Ro.ValueBool()
-	}
-	if !data.MaprootUser.IsNull() && !data.MaprootUser.IsUnknown() {
-		params["maproot_user"] = data.MaprootUser.ValueString()
-	}
-	if !data.MaprootGroup.IsNull() && !data.MaprootGroup.IsUnknown() {
-		params["maproot_group"] = data.MaprootGroup.ValueString()
-	}
-	if !data.MapallUser.IsNull() && !data.MapallUser.IsUnknown() {
-		params["mapall_user"] = data.MapallUser.ValueString()
-	}
-	if !data.MapallGroup.IsNull() && !data.MapallGroup.IsUnknown() {
-		params["mapall_group"] = data.MapallGroup.ValueString()
-	}
-	if !data.Security.IsNull() && !data.Security.IsUnknown() {
-		var securityList []string
-		data.Security.ElementsAs(ctx, &securityList, false)
-		params["security"] = securityList
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.ExposeSnapshots.IsNull() && !data.ExposeSnapshots.IsUnknown() {
-		params["expose_snapshots"] = data.ExposeSnapshots.ValueBool()
+	params, err := buildSharingNfsUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("sharing.nfs.update", []interface{}{id, params})
@@ -667,6 +844,85 @@ func (r *SharingNfsResource) Update(ctx context.Context, req resource.UpdateRequ
 				}
 			default:
 				data.MapallGroup = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Aliases.IsNull() && !data.Aliases.IsUnknown() {
+		if v, ok := resultMap["aliases"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Aliases, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Networks.IsNull() && !data.Networks.IsUnknown() {
+		if v, ok := resultMap["networks"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Networks, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Hosts.IsNull() && !data.Hosts.IsUnknown() {
+		if v, ok := resultMap["hosts"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Hosts, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
+		if v, ok := resultMap["ro"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ro = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Security.IsNull() && !data.Security.IsUnknown() {
+		if v, ok := resultMap["security"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Security, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.ExposeSnapshots.IsNull() && !data.ExposeSnapshots.IsUnknown() {
+		if v, ok := resultMap["expose_snapshots"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.ExposeSnapshots = types.BoolValue(bv)
 			}
 		}
 	}

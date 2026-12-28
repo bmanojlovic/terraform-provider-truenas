@@ -26,6 +26,42 @@ type ReportingExportersResourceModel struct {
 	Name       types.String `tfsdk:"name"`
 }
 
+func buildReportingExportersCreateParams(ctx context.Context, data *ReportingExportersResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	return params, nil
+}
+
+func buildReportingExportersUpdateParams(ctx context.Context, data *ReportingExportersResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	return params, nil
+}
+
 func NewReportingExportersResource() resource.Resource {
 	return &ReportingExportersResource{}
 }
@@ -81,20 +117,10 @@ func (r *ReportingExportersResource) Create(ctx context.Context, req resource.Cr
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
-	}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
+	params, err := buildReportingExportersCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("reporting.exporters.create", params)
@@ -142,16 +168,7 @@ func (r *ReportingExportersResource) Create(ctx context.Context, req resource.Cr
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v, "exporter_type")
 	}
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
@@ -211,16 +228,7 @@ func (r *ReportingExportersResource) Read(ctx context.Context, req resource.Read
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v, "exporter_type")
 	}
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
@@ -259,20 +267,10 @@ func (r *ReportingExportersResource) Update(ctx context.Context, req resource.Up
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
-	}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
+	params, err := buildReportingExportersUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("reporting.exporters.update", []interface{}{id, params})
@@ -304,16 +302,7 @@ func (r *ReportingExportersResource) Update(ctx context.Context, req resource.Up
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v, "exporter_type")
 	}
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {

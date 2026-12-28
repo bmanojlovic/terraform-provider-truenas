@@ -28,6 +28,54 @@ type PoolScrubResourceModel struct {
 	Enabled     types.Bool   `tfsdk:"enabled"`
 }
 
+func buildPoolScrubCreateParams(ctx context.Context, data *PoolScrubResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Pool.IsNull() && !data.Pool.IsUnknown() {
+		params["pool"] = data.Pool.ValueInt64()
+	}
+	if !data.Threshold.IsNull() && !data.Threshold.IsUnknown() {
+		params["threshold"] = data.Threshold.ValueInt64()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	return params, nil
+}
+
+func buildPoolScrubUpdateParams(ctx context.Context, data *PoolScrubResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Pool.IsNull() && !data.Pool.IsUnknown() {
+		params["pool"] = data.Pool.ValueInt64()
+	}
+	if !data.Threshold.IsNull() && !data.Threshold.IsUnknown() {
+		params["threshold"] = data.Threshold.ValueInt64()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	return params, nil
+}
+
 func NewPoolScrubResource() resource.Resource {
 	return &PoolScrubResource{}
 }
@@ -93,26 +141,10 @@ func (r *PoolScrubResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Pool.IsNull() && !data.Pool.IsUnknown() {
-		params["pool"] = data.Pool.ValueInt64()
-	}
-	if !data.Threshold.IsNull() && !data.Threshold.IsUnknown() {
-		params["threshold"] = data.Threshold.ValueInt64()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
+	params, err := buildPoolScrubCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("pool.scrub.create", params)
@@ -163,6 +195,46 @@ func (r *PoolScrubResource) Create(ctx context.Context, req resource.CreateReque
 				if fv, ok := parsed.(float64); ok {
 					data.Pool = types.Int64Value(int64(fv))
 				}
+			}
+		}
+	}
+	if !data.Threshold.IsNull() && !data.Threshold.IsUnknown() {
+		if v, ok := resultMap["threshold"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Threshold = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Threshold = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
 			}
 		}
 	}
@@ -218,6 +290,7 @@ func (r *PoolScrubResource) Read(ctx context.Context, req resource.ReadRequest, 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Pool.IsNull() && data.Threshold.IsNull() && data.Description.IsNull() && data.Schedule.IsNull() && data.Enabled.IsNull()
 	if v, ok := resultMap["pool"]; ok {
 		switch val := v.(type) {
 		case float64:
@@ -227,6 +300,46 @@ func (r *PoolScrubResource) Read(ctx context.Context, req resource.ReadRequest, 
 				if fv, ok := parsed.(float64); ok {
 					data.Pool = types.Int64Value(int64(fv))
 				}
+			}
+		}
+	}
+	if (!data.Threshold.IsNull() && !data.Threshold.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["threshold"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Threshold = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Threshold = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Description.IsNull() && !data.Description.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Schedule.IsNull() && !data.Schedule.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
 			}
 		}
 	}
@@ -267,26 +380,10 @@ func (r *PoolScrubResource) Update(ctx context.Context, req resource.UpdateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Pool.IsNull() && !data.Pool.IsUnknown() {
-		params["pool"] = data.Pool.ValueInt64()
-	}
-	if !data.Threshold.IsNull() && !data.Threshold.IsUnknown() {
-		params["threshold"] = data.Threshold.ValueInt64()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
+	params, err := buildPoolScrubUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("pool.scrub.update", []interface{}{id, params})
@@ -321,6 +418,46 @@ func (r *PoolScrubResource) Update(ctx context.Context, req resource.UpdateReque
 				if fv, ok := parsed.(float64); ok {
 					data.Pool = types.Int64Value(int64(fv))
 				}
+			}
+		}
+	}
+	if !data.Threshold.IsNull() && !data.Threshold.IsUnknown() {
+		if v, ok := resultMap["threshold"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Threshold = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Threshold = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
 			}
 		}
 	}

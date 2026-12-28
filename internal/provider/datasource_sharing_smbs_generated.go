@@ -184,10 +184,10 @@ func (d *SharingSmbsDataSource) Read(ctx context.Context, req datasource.ReadReq
 			}
 		}
 		if v, ok := resultMap["audit"]; ok && v != nil {
-			itemModel.Audit = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Audit = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["options"]; ok && v != nil {
-			itemModel.Options = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Options = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

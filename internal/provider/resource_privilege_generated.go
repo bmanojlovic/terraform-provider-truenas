@@ -28,6 +28,58 @@ type PrivilegeResourceModel struct {
 	WebShell    types.Bool   `tfsdk:"web_shell"`
 }
 
+func buildPrivilegeCreateParams(ctx context.Context, data *PrivilegeResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.LocalGroups.IsNull() && !data.LocalGroups.IsUnknown() {
+		var local_groupsList []string
+		data.LocalGroups.ElementsAs(ctx, &local_groupsList, false)
+		params["local_groups"] = local_groupsList
+	}
+	if !data.DsGroups.IsNull() && !data.DsGroups.IsUnknown() {
+		var ds_groupsList []string
+		data.DsGroups.ElementsAs(ctx, &ds_groupsList, false)
+		params["ds_groups"] = ds_groupsList
+	}
+	if !data.Roles.IsNull() && !data.Roles.IsUnknown() {
+		var rolesList []string
+		data.Roles.ElementsAs(ctx, &rolesList, false)
+		params["roles"] = rolesList
+	}
+	if !data.WebShell.IsNull() && !data.WebShell.IsUnknown() {
+		params["web_shell"] = data.WebShell.ValueBool()
+	}
+	return params, nil
+}
+
+func buildPrivilegeUpdateParams(ctx context.Context, data *PrivilegeResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.LocalGroups.IsNull() && !data.LocalGroups.IsUnknown() {
+		var local_groupsList []string
+		data.LocalGroups.ElementsAs(ctx, &local_groupsList, false)
+		params["local_groups"] = local_groupsList
+	}
+	if !data.DsGroups.IsNull() && !data.DsGroups.IsUnknown() {
+		var ds_groupsList []string
+		data.DsGroups.ElementsAs(ctx, &ds_groupsList, false)
+		params["ds_groups"] = ds_groupsList
+	}
+	if !data.Roles.IsNull() && !data.Roles.IsUnknown() {
+		var rolesList []string
+		data.Roles.ElementsAs(ctx, &rolesList, false)
+		params["roles"] = rolesList
+	}
+	if !data.WebShell.IsNull() && !data.WebShell.IsUnknown() {
+		params["web_shell"] = data.WebShell.ValueBool()
+	}
+	return params, nil
+}
+
 func NewPrivilegeResource() resource.Resource {
 	return &PrivilegeResource{}
 }
@@ -96,27 +148,10 @@ func (r *PrivilegeResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.LocalGroups.IsNull() && !data.LocalGroups.IsUnknown() {
-		var local_groupsList []string
-		data.LocalGroups.ElementsAs(ctx, &local_groupsList, false)
-		params["local_groups"] = local_groupsList
-	}
-	if !data.DsGroups.IsNull() && !data.DsGroups.IsUnknown() {
-		var ds_groupsList []string
-		data.DsGroups.ElementsAs(ctx, &ds_groupsList, false)
-		params["ds_groups"] = ds_groupsList
-	}
-	if !data.Roles.IsNull() && !data.Roles.IsUnknown() {
-		var rolesList []string
-		data.Roles.ElementsAs(ctx, &rolesList, false)
-		params["roles"] = rolesList
-	}
-	if !data.WebShell.IsNull() && !data.WebShell.IsUnknown() {
-		params["web_shell"] = data.WebShell.ValueBool()
+	params, err := buildPrivilegeCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("privilege.create", params)
@@ -175,6 +210,39 @@ func (r *PrivilegeResource) Create(ctx context.Context, req resource.CreateReque
 			data.WebShell = types.BoolValue(bv)
 		}
 	}
+	if !data.LocalGroups.IsNull() && !data.LocalGroups.IsUnknown() {
+		if v, ok := resultMap["local_groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.LocalGroups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.DsGroups.IsNull() && !data.DsGroups.IsUnknown() {
+		if v, ok := resultMap["ds_groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.DsGroups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Roles.IsNull() && !data.Roles.IsUnknown() {
+		if v, ok := resultMap["roles"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Roles, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
 	if data.LocalGroups.IsUnknown() {
 		data.LocalGroups, _ = types.ListValue(types.StringType, []attr.Value{})
 	}
@@ -224,6 +292,7 @@ func (r *PrivilegeResource) Read(ctx context.Context, req resource.ReadRequest, 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.LocalGroups.IsNull() && data.DsGroups.IsNull() && data.Roles.IsNull() && data.WebShell.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -239,6 +308,39 @@ func (r *PrivilegeResource) Read(ctx context.Context, req resource.ReadRequest, 
 	if v, ok := resultMap["web_shell"]; ok {
 		if bv, ok := v.(bool); ok {
 			data.WebShell = types.BoolValue(bv)
+		}
+	}
+	if (!data.LocalGroups.IsNull() && !data.LocalGroups.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["local_groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.LocalGroups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.DsGroups.IsNull() && !data.DsGroups.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["ds_groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.DsGroups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Roles.IsNull() && !data.Roles.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["roles"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Roles, _ = types.ListValue(types.StringType, strVals)
+			}
 		}
 	}
 	if data.LocalGroups.IsUnknown() {
@@ -275,27 +377,10 @@ func (r *PrivilegeResource) Update(ctx context.Context, req resource.UpdateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.LocalGroups.IsNull() && !data.LocalGroups.IsUnknown() {
-		var local_groupsList []string
-		data.LocalGroups.ElementsAs(ctx, &local_groupsList, false)
-		params["local_groups"] = local_groupsList
-	}
-	if !data.DsGroups.IsNull() && !data.DsGroups.IsUnknown() {
-		var ds_groupsList []string
-		data.DsGroups.ElementsAs(ctx, &ds_groupsList, false)
-		params["ds_groups"] = ds_groupsList
-	}
-	if !data.Roles.IsNull() && !data.Roles.IsUnknown() {
-		var rolesList []string
-		data.Roles.ElementsAs(ctx, &rolesList, false)
-		params["roles"] = rolesList
-	}
-	if !data.WebShell.IsNull() && !data.WebShell.IsUnknown() {
-		params["web_shell"] = data.WebShell.ValueBool()
+	params, err := buildPrivilegeUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("privilege.update", []interface{}{id, params})
@@ -336,6 +421,39 @@ func (r *PrivilegeResource) Update(ctx context.Context, req resource.UpdateReque
 	if v, ok := resultMap["web_shell"]; ok {
 		if bv, ok := v.(bool); ok {
 			data.WebShell = types.BoolValue(bv)
+		}
+	}
+	if !data.LocalGroups.IsNull() && !data.LocalGroups.IsUnknown() {
+		if v, ok := resultMap["local_groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.LocalGroups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.DsGroups.IsNull() && !data.DsGroups.IsUnknown() {
+		if v, ok := resultMap["ds_groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.DsGroups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Roles.IsNull() && !data.Roles.IsUnknown() {
+		if v, ok := resultMap["roles"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Roles, _ = types.ListValue(types.StringType, strVals)
+			}
 		}
 	}
 	if data.LocalGroups.IsUnknown() {

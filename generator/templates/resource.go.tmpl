@@ -20,6 +20,8 @@ type {resource_name}ResourceModel struct {{
 {fields}
 }}
 
+{params_helpers}
+
 func New{resource_name}Resource() resource.Resource {{
 	return &{resource_name}Resource{{}}
 }}
@@ -60,7 +62,6 @@ func (r *{resource_name}Resource) Create(ctx context.Context, req resource.Creat
 		return
 	}}
 
-	params := map[string]interface{{}}{{}}
 {create_params}
 
 	result, err := r.client.{create_call}("{api_name}.create", params)
@@ -118,7 +119,7 @@ func (r *{resource_name}Resource) Read(ctx context.Context, req resource.ReadReq
 	}}
 
 	// Map result back to state
-{read_mapping}
+{read_mapping_read}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }}
@@ -140,7 +141,6 @@ func (r *{resource_name}Resource) Update(ctx context.Context, req resource.Updat
 	var err error
 {id_update_code}
 
-	params := map[string]interface{{}}{{}}
 {update_params}
 
 	_, err = r.client.{update_call}("{api_name}.update", []interface{{}}{{id, params}})

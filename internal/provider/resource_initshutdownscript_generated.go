@@ -29,6 +29,58 @@ type InitshutdownscriptResourceModel struct {
 	Comment types.String `tfsdk:"comment"`
 }
 
+func buildInitshutdownscriptCreateParams(ctx context.Context, data *InitshutdownscriptResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Type.IsNull() && !data.Type.IsUnknown() {
+		params["type"] = data.Type.ValueString()
+	}
+	if !data.Command.IsNull() && !data.Command.IsUnknown() {
+		params["command"] = data.Command.ValueString()
+	}
+	if !data.Script.IsNull() && !data.Script.IsUnknown() {
+		params["script"] = data.Script.ValueString()
+	}
+	if !data.When.IsNull() && !data.When.IsUnknown() {
+		params["when"] = data.When.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Timeout.IsNull() && !data.Timeout.IsUnknown() {
+		params["timeout"] = data.Timeout.ValueInt64()
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	return params, nil
+}
+
+func buildInitshutdownscriptUpdateParams(ctx context.Context, data *InitshutdownscriptResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Type.IsNull() && !data.Type.IsUnknown() {
+		params["type"] = data.Type.ValueString()
+	}
+	if !data.Command.IsNull() && !data.Command.IsUnknown() {
+		params["command"] = data.Command.ValueString()
+	}
+	if !data.Script.IsNull() && !data.Script.IsUnknown() {
+		params["script"] = data.Script.ValueString()
+	}
+	if !data.When.IsNull() && !data.When.IsUnknown() {
+		params["when"] = data.When.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Timeout.IsNull() && !data.Timeout.IsUnknown() {
+		params["timeout"] = data.Timeout.ValueInt64()
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	return params, nil
+}
+
 func NewInitshutdownscriptResource() resource.Resource {
 	return &InitshutdownscriptResource{}
 }
@@ -104,27 +156,10 @@ func (r *InitshutdownscriptResource) Create(ctx context.Context, req resource.Cr
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Type.IsNull() && !data.Type.IsUnknown() {
-		params["type"] = data.Type.ValueString()
-	}
-	if !data.Command.IsNull() && !data.Command.IsUnknown() {
-		params["command"] = data.Command.ValueString()
-	}
-	if !data.Script.IsNull() && !data.Script.IsUnknown() {
-		params["script"] = data.Script.ValueString()
-	}
-	if !data.When.IsNull() && !data.When.IsUnknown() {
-		params["when"] = data.When.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Timeout.IsNull() && !data.Timeout.IsUnknown() {
-		params["timeout"] = data.Timeout.ValueInt64()
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
+	params, err := buildInitshutdownscriptCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("initshutdownscript.create", params)
@@ -190,6 +225,77 @@ func (r *InitshutdownscriptResource) Create(ctx context.Context, req resource.Cr
 			data.When = types.StringValue(fmt.Sprintf("%v", v))
 		}
 	}
+	if !data.Command.IsNull() && !data.Command.IsUnknown() {
+		if v, ok := resultMap["command"]; ok {
+			if v == nil {
+				data.Command = types.StringNull()
+			} else {
+				switch val := v.(type) {
+				case string:
+					data.Command = types.StringValue(val)
+				case map[string]interface{}:
+					if strVal, ok := val["value"]; ok && strVal != nil {
+						data.Command = types.StringValue(fmt.Sprintf("%v", strVal))
+					}
+				default:
+					data.Command = types.StringValue(fmt.Sprintf("%v", v))
+				}
+			}
+		}
+	}
+	if !data.Script.IsNull() && !data.Script.IsUnknown() {
+		if v, ok := resultMap["script"]; ok {
+			if v == nil {
+				data.Script = types.StringNull()
+			} else {
+				switch val := v.(type) {
+				case string:
+					data.Script = types.StringValue(val)
+				case map[string]interface{}:
+					if strVal, ok := val["value"]; ok && strVal != nil {
+						data.Script = types.StringValue(fmt.Sprintf("%v", strVal))
+					}
+				default:
+					data.Script = types.StringValue(fmt.Sprintf("%v", v))
+				}
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Timeout.IsNull() && !data.Timeout.IsUnknown() {
+		if v, ok := resultMap["timeout"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Timeout = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Timeout = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Command.IsUnknown() {
 		data.Command = types.StringNull()
 	}
@@ -245,6 +351,7 @@ func (r *InitshutdownscriptResource) Read(ctx context.Context, req resource.Read
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Type.IsNull() && data.Command.IsNull() && data.Script.IsNull() && data.When.IsNull() && data.Enabled.IsNull() && data.Timeout.IsNull() && data.Comment.IsNull()
 	if v, ok := resultMap["type"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -267,6 +374,77 @@ func (r *InitshutdownscriptResource) Read(ctx context.Context, req resource.Read
 			}
 		default:
 			data.When = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.Command.IsNull() && !data.Command.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["command"]; ok {
+			if v == nil {
+				data.Command = types.StringNull()
+			} else {
+				switch val := v.(type) {
+				case string:
+					data.Command = types.StringValue(val)
+				case map[string]interface{}:
+					if strVal, ok := val["value"]; ok && strVal != nil {
+						data.Command = types.StringValue(fmt.Sprintf("%v", strVal))
+					}
+				default:
+					data.Command = types.StringValue(fmt.Sprintf("%v", v))
+				}
+			}
+		}
+	}
+	if (!data.Script.IsNull() && !data.Script.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["script"]; ok {
+			if v == nil {
+				data.Script = types.StringNull()
+			} else {
+				switch val := v.(type) {
+				case string:
+					data.Script = types.StringValue(val)
+				case map[string]interface{}:
+					if strVal, ok := val["value"]; ok && strVal != nil {
+						data.Script = types.StringValue(fmt.Sprintf("%v", strVal))
+					}
+				default:
+					data.Script = types.StringValue(fmt.Sprintf("%v", v))
+				}
+			}
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Timeout.IsNull() && !data.Timeout.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["timeout"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Timeout = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Timeout = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Comment.IsNull() && !data.Comment.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Command.IsUnknown() {
@@ -309,27 +487,10 @@ func (r *InitshutdownscriptResource) Update(ctx context.Context, req resource.Up
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Type.IsNull() && !data.Type.IsUnknown() {
-		params["type"] = data.Type.ValueString()
-	}
-	if !data.Command.IsNull() && !data.Command.IsUnknown() {
-		params["command"] = data.Command.ValueString()
-	}
-	if !data.Script.IsNull() && !data.Script.IsUnknown() {
-		params["script"] = data.Script.ValueString()
-	}
-	if !data.When.IsNull() && !data.When.IsUnknown() {
-		params["when"] = data.When.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Timeout.IsNull() && !data.Timeout.IsUnknown() {
-		params["timeout"] = data.Timeout.ValueInt64()
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
+	params, err := buildInitshutdownscriptUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("initshutdownscript.update", []interface{}{id, params})
@@ -377,6 +538,77 @@ func (r *InitshutdownscriptResource) Update(ctx context.Context, req resource.Up
 			}
 		default:
 			data.When = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Command.IsNull() && !data.Command.IsUnknown() {
+		if v, ok := resultMap["command"]; ok {
+			if v == nil {
+				data.Command = types.StringNull()
+			} else {
+				switch val := v.(type) {
+				case string:
+					data.Command = types.StringValue(val)
+				case map[string]interface{}:
+					if strVal, ok := val["value"]; ok && strVal != nil {
+						data.Command = types.StringValue(fmt.Sprintf("%v", strVal))
+					}
+				default:
+					data.Command = types.StringValue(fmt.Sprintf("%v", v))
+				}
+			}
+		}
+	}
+	if !data.Script.IsNull() && !data.Script.IsUnknown() {
+		if v, ok := resultMap["script"]; ok {
+			if v == nil {
+				data.Script = types.StringNull()
+			} else {
+				switch val := v.(type) {
+				case string:
+					data.Script = types.StringValue(val)
+				case map[string]interface{}:
+					if strVal, ok := val["value"]; ok && strVal != nil {
+						data.Script = types.StringValue(fmt.Sprintf("%v", strVal))
+					}
+				default:
+					data.Script = types.StringValue(fmt.Sprintf("%v", v))
+				}
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Timeout.IsNull() && !data.Timeout.IsUnknown() {
+		if v, ok := resultMap["timeout"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Timeout = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Timeout = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Command.IsUnknown() {

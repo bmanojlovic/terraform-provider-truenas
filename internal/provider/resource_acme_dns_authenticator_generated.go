@@ -25,6 +25,36 @@ type AcmeDnsAuthenticatorResourceModel struct {
 	Name       types.String `tfsdk:"name"`
 }
 
+func buildAcmeDnsAuthenticatorCreateParams(ctx context.Context, data *AcmeDnsAuthenticatorResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	return params, nil
+}
+
+func buildAcmeDnsAuthenticatorUpdateParams(ctx context.Context, data *AcmeDnsAuthenticatorResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	return params, nil
+}
+
 func NewAcmeDnsAuthenticatorResource() resource.Resource {
 	return &AcmeDnsAuthenticatorResource{}
 }
@@ -75,17 +105,10 @@ func (r *AcmeDnsAuthenticatorResource) Create(ctx context.Context, req resource.
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
-	}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
+	params, err := buildAcmeDnsAuthenticatorCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("acme.dns.authenticator.create", params)
@@ -128,16 +151,7 @@ func (r *AcmeDnsAuthenticatorResource) Create(ctx context.Context, req resource.
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v, "authenticator")
 	}
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
@@ -192,16 +206,7 @@ func (r *AcmeDnsAuthenticatorResource) Read(ctx context.Context, req resource.Re
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v, "authenticator")
 	}
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
@@ -240,17 +245,10 @@ func (r *AcmeDnsAuthenticatorResource) Update(ctx context.Context, req resource.
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
-	}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
+	params, err := buildAcmeDnsAuthenticatorUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("acme.dns.authenticator.update", []interface{}{id, params})
@@ -277,16 +275,7 @@ func (r *AcmeDnsAuthenticatorResource) Update(ctx context.Context, req resource.
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v, "authenticator")
 	}
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {

@@ -26,6 +26,39 @@ type KeychaincredentialResourceModel struct {
 	Attributes types.String `tfsdk:"attributes"`
 }
 
+func buildKeychaincredentialCreateParams(ctx context.Context, data *KeychaincredentialResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Type.IsNull() && !data.Type.IsUnknown() {
+		params["type"] = data.Type.ValueString()
+	}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	return params, nil
+}
+
+func buildKeychaincredentialUpdateParams(ctx context.Context, data *KeychaincredentialResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	return params, nil
+}
+
 func NewKeychaincredentialResource() resource.Resource {
 	return &KeychaincredentialResource{}
 }
@@ -82,20 +115,10 @@ func (r *KeychaincredentialResource) Create(ctx context.Context, req resource.Cr
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Type.IsNull() && !data.Type.IsUnknown() {
-		params["type"] = data.Type.ValueString()
-	}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
+	params, err := buildKeychaincredentialCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("keychaincredential.create", params)
@@ -162,16 +185,7 @@ func (r *KeychaincredentialResource) Create(ctx context.Context, req resource.Cr
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v)
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -238,16 +252,7 @@ func (r *KeychaincredentialResource) Read(ctx context.Context, req resource.Read
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v)
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -274,17 +279,10 @@ func (r *KeychaincredentialResource) Update(ctx context.Context, req resource.Up
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
+	params, err := buildKeychaincredentialUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("keychaincredential.update", []interface{}{id, params})
@@ -335,16 +333,7 @@ func (r *KeychaincredentialResource) Update(ctx context.Context, req resource.Up
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v)
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

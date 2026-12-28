@@ -34,6 +34,88 @@ type PoolSnapshottaskResourceModel struct {
 	FixateRemovalDate types.Bool   `tfsdk:"fixate_removal_date"`
 }
 
+func buildPoolSnapshottaskCreateParams(ctx context.Context, data *PoolSnapshottaskResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Dataset.IsNull() && !data.Dataset.IsUnknown() {
+		params["dataset"] = data.Dataset.ValueString()
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		params["recursive"] = data.Recursive.ValueBool()
+	}
+	if !data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown() {
+		params["lifetime_value"] = data.LifetimeValue.ValueInt64()
+	}
+	if !data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown() {
+		params["lifetime_unit"] = data.LifetimeUnit.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		var excludeList []string
+		data.Exclude.ElementsAs(ctx, &excludeList, false)
+		params["exclude"] = excludeList
+	}
+	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
+		params["naming_schema"] = data.NamingSchema.ValueString()
+	}
+	if !data.AllowEmpty.IsNull() && !data.AllowEmpty.IsUnknown() {
+		params["allow_empty"] = data.AllowEmpty.ValueBool()
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.FixateRemovalDate.IsNull() && !data.FixateRemovalDate.IsUnknown() {
+		params["fixate_removal_date"] = data.FixateRemovalDate.ValueBool()
+	}
+	return params, nil
+}
+
+func buildPoolSnapshottaskUpdateParams(ctx context.Context, data *PoolSnapshottaskResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Dataset.IsNull() && !data.Dataset.IsUnknown() {
+		params["dataset"] = data.Dataset.ValueString()
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		params["recursive"] = data.Recursive.ValueBool()
+	}
+	if !data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown() {
+		params["lifetime_value"] = data.LifetimeValue.ValueInt64()
+	}
+	if !data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown() {
+		params["lifetime_unit"] = data.LifetimeUnit.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		var excludeList []string
+		data.Exclude.ElementsAs(ctx, &excludeList, false)
+		params["exclude"] = excludeList
+	}
+	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
+		params["naming_schema"] = data.NamingSchema.ValueString()
+	}
+	if !data.AllowEmpty.IsNull() && !data.AllowEmpty.IsUnknown() {
+		params["allow_empty"] = data.AllowEmpty.ValueBool()
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.FixateRemovalDate.IsNull() && !data.FixateRemovalDate.IsUnknown() {
+		params["fixate_removal_date"] = data.FixateRemovalDate.ValueBool()
+	}
+	return params, nil
+}
+
 func NewPoolSnapshottaskResource() resource.Resource {
 	return &PoolSnapshottaskResource{}
 }
@@ -125,43 +207,10 @@ func (r *PoolSnapshottaskResource) Create(ctx context.Context, req resource.Crea
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Dataset.IsNull() && !data.Dataset.IsUnknown() {
-		params["dataset"] = data.Dataset.ValueString()
-	}
-	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
-		params["recursive"] = data.Recursive.ValueBool()
-	}
-	if !data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown() {
-		params["lifetime_value"] = data.LifetimeValue.ValueInt64()
-	}
-	if !data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown() {
-		params["lifetime_unit"] = data.LifetimeUnit.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
-		var excludeList []string
-		data.Exclude.ElementsAs(ctx, &excludeList, false)
-		params["exclude"] = excludeList
-	}
-	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
-		params["naming_schema"] = data.NamingSchema.ValueString()
-	}
-	if !data.AllowEmpty.IsNull() && !data.AllowEmpty.IsUnknown() {
-		params["allow_empty"] = data.AllowEmpty.ValueBool()
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.FixateRemovalDate.IsNull() && !data.FixateRemovalDate.IsUnknown() {
-		params["fixate_removal_date"] = data.FixateRemovalDate.ValueBool()
+	params, err := buildPoolSnapshottaskCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("pool.snapshottask.create", params)
@@ -213,6 +262,85 @@ func (r *PoolSnapshottaskResource) Create(ctx context.Context, req resource.Crea
 			}
 		default:
 			data.Dataset = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		if v, ok := resultMap["recursive"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Recursive = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown() {
+		if v, ok := resultMap["lifetime_value"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.LifetimeValue = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.LifetimeValue = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown() {
+		if v, ok := resultMap["lifetime_unit"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.LifetimeUnit = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.LifetimeUnit = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.LifetimeUnit = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		if v, ok := resultMap["exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Exclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
+		if v, ok := resultMap["naming_schema"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.NamingSchema = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.NamingSchema = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.NamingSchema = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.AllowEmpty.IsNull() && !data.AllowEmpty.IsUnknown() {
+		if v, ok := resultMap["allow_empty"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowEmpty = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
 		}
 	}
 	if data.Recursive.IsUnknown() {
@@ -279,6 +407,7 @@ func (r *PoolSnapshottaskResource) Read(ctx context.Context, req resource.ReadRe
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Dataset.IsNull() && data.Recursive.IsNull() && data.LifetimeValue.IsNull() && data.LifetimeUnit.IsNull() && data.Enabled.IsNull() && data.Exclude.IsNull() && data.NamingSchema.IsNull() && data.AllowEmpty.IsNull() && data.Schedule.IsNull()
 	if v, ok := resultMap["dataset"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -289,6 +418,85 @@ func (r *PoolSnapshottaskResource) Read(ctx context.Context, req resource.ReadRe
 			}
 		default:
 			data.Dataset = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.Recursive.IsNull() && !data.Recursive.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["recursive"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Recursive = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["lifetime_value"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.LifetimeValue = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.LifetimeValue = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["lifetime_unit"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.LifetimeUnit = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.LifetimeUnit = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.LifetimeUnit = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Exclude.IsNull() && !data.Exclude.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Exclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["naming_schema"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.NamingSchema = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.NamingSchema = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.NamingSchema = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.AllowEmpty.IsNull() && !data.AllowEmpty.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["allow_empty"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowEmpty = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Schedule.IsNull() && !data.Schedule.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
 		}
 	}
 	if data.Recursive.IsUnknown() {
@@ -340,43 +548,10 @@ func (r *PoolSnapshottaskResource) Update(ctx context.Context, req resource.Upda
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Dataset.IsNull() && !data.Dataset.IsUnknown() {
-		params["dataset"] = data.Dataset.ValueString()
-	}
-	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
-		params["recursive"] = data.Recursive.ValueBool()
-	}
-	if !data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown() {
-		params["lifetime_value"] = data.LifetimeValue.ValueInt64()
-	}
-	if !data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown() {
-		params["lifetime_unit"] = data.LifetimeUnit.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
-		var excludeList []string
-		data.Exclude.ElementsAs(ctx, &excludeList, false)
-		params["exclude"] = excludeList
-	}
-	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
-		params["naming_schema"] = data.NamingSchema.ValueString()
-	}
-	if !data.AllowEmpty.IsNull() && !data.AllowEmpty.IsUnknown() {
-		params["allow_empty"] = data.AllowEmpty.ValueBool()
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.FixateRemovalDate.IsNull() && !data.FixateRemovalDate.IsUnknown() {
-		params["fixate_removal_date"] = data.FixateRemovalDate.ValueBool()
+	params, err := buildPoolSnapshottaskUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("pool.snapshottask.update", []interface{}{id, params})
@@ -412,6 +587,85 @@ func (r *PoolSnapshottaskResource) Update(ctx context.Context, req resource.Upda
 			}
 		default:
 			data.Dataset = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		if v, ok := resultMap["recursive"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Recursive = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown() {
+		if v, ok := resultMap["lifetime_value"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.LifetimeValue = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.LifetimeValue = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown() {
+		if v, ok := resultMap["lifetime_unit"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.LifetimeUnit = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.LifetimeUnit = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.LifetimeUnit = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		if v, ok := resultMap["exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Exclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
+		if v, ok := resultMap["naming_schema"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.NamingSchema = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.NamingSchema = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.NamingSchema = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.AllowEmpty.IsNull() && !data.AllowEmpty.IsUnknown() {
+		if v, ok := resultMap["allow_empty"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowEmpty = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
 		}
 	}
 	if data.Recursive.IsUnknown() {

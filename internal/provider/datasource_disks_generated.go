@@ -259,7 +259,7 @@ func (d *DisksDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 			itemModel.Devname = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["enclosure"]; ok && v != nil {
-			itemModel.Enclosure = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Enclosure = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["pool"]; ok && v != nil {
 			itemModel.Pool = types.StringValue(fmt.Sprintf("%v", v))

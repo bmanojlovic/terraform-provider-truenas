@@ -25,6 +25,34 @@ type StaticrouteResourceModel struct {
 	Description types.String `tfsdk:"description"`
 }
 
+func buildStaticrouteCreateParams(ctx context.Context, data *StaticrouteResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Destination.IsNull() && !data.Destination.IsUnknown() {
+		params["destination"] = data.Destination.ValueString()
+	}
+	if !data.Gateway.IsNull() && !data.Gateway.IsUnknown() {
+		params["gateway"] = data.Gateway.ValueString()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	return params, nil
+}
+
+func buildStaticrouteUpdateParams(ctx context.Context, data *StaticrouteResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Destination.IsNull() && !data.Destination.IsUnknown() {
+		params["destination"] = data.Destination.ValueString()
+	}
+	if !data.Gateway.IsNull() && !data.Gateway.IsUnknown() {
+		params["gateway"] = data.Gateway.ValueString()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	return params, nil
+}
+
 func NewStaticrouteResource() resource.Resource {
 	return &StaticrouteResource{}
 }
@@ -80,15 +108,10 @@ func (r *StaticrouteResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Destination.IsNull() && !data.Destination.IsUnknown() {
-		params["destination"] = data.Destination.ValueString()
-	}
-	if !data.Gateway.IsNull() && !data.Gateway.IsUnknown() {
-		params["gateway"] = data.Gateway.ValueString()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
+	params, err := buildStaticrouteCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("staticroute.create", params)
@@ -154,6 +177,20 @@ func (r *StaticrouteResource) Create(ctx context.Context, req resource.CreateReq
 			data.Gateway = types.StringValue(fmt.Sprintf("%v", v))
 		}
 	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Description.IsUnknown() {
 		data.Description = types.StringNull()
 	}
@@ -197,6 +234,7 @@ func (r *StaticrouteResource) Read(ctx context.Context, req resource.ReadRequest
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Destination.IsNull() && data.Gateway.IsNull() && data.Description.IsNull()
 	if v, ok := resultMap["destination"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -219,6 +257,20 @@ func (r *StaticrouteResource) Read(ctx context.Context, req resource.ReadRequest
 			}
 		default:
 			data.Gateway = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.Description.IsNull() && !data.Description.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Description.IsUnknown() {
@@ -249,15 +301,10 @@ func (r *StaticrouteResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Destination.IsNull() && !data.Destination.IsUnknown() {
-		params["destination"] = data.Destination.ValueString()
-	}
-	if !data.Gateway.IsNull() && !data.Gateway.IsUnknown() {
-		params["gateway"] = data.Gateway.ValueString()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
+	params, err := buildStaticrouteUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("staticroute.update", []interface{}{id, params})
@@ -305,6 +352,20 @@ func (r *StaticrouteResource) Update(ctx context.Context, req resource.UpdateReq
 			}
 		default:
 			data.Gateway = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Description.IsUnknown() {

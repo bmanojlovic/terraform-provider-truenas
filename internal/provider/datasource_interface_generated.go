@@ -183,16 +183,7 @@ func (d *InterfaceDataSource) Read(ctx context.Context, req datasource.ReadReque
 		}
 	}
 	if v, ok := resultMap["state"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.State = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.State = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.State = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.State = jsonKeepPriorIfSubset(data.State, v)
 	}
 	if v, ok := resultMap["aliases"]; ok {
 		if arr, ok := v.([]interface{}); ok {

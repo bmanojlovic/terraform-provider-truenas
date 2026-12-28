@@ -107,7 +107,7 @@ func (d *VmDevicesDataSource) Read(ctx context.Context, req datasource.ReadReque
 			itemModel.ID = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["attributes"]; ok && v != nil {
-			itemModel.Attributes = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Attributes = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["vm"]; ok && v != nil {
 			if fv, ok := v.(float64); ok {

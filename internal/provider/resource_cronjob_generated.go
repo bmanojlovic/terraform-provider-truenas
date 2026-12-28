@@ -30,6 +30,66 @@ type CronjobResourceModel struct {
 	User        types.String `tfsdk:"user"`
 }
 
+func buildCronjobCreateParams(ctx context.Context, data *CronjobResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Stderr.IsNull() && !data.Stderr.IsUnknown() {
+		params["stderr"] = data.Stderr.ValueBool()
+	}
+	if !data.Stdout.IsNull() && !data.Stdout.IsUnknown() {
+		params["stdout"] = data.Stdout.ValueBool()
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.Command.IsNull() && !data.Command.IsUnknown() {
+		params["command"] = data.Command.ValueString()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.User.IsNull() && !data.User.IsUnknown() {
+		params["user"] = data.User.ValueString()
+	}
+	return params, nil
+}
+
+func buildCronjobUpdateParams(ctx context.Context, data *CronjobResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Stderr.IsNull() && !data.Stderr.IsUnknown() {
+		params["stderr"] = data.Stderr.ValueBool()
+	}
+	if !data.Stdout.IsNull() && !data.Stdout.IsUnknown() {
+		params["stdout"] = data.Stdout.ValueBool()
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.Command.IsNull() && !data.Command.IsUnknown() {
+		params["command"] = data.Command.ValueString()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.User.IsNull() && !data.User.IsUnknown() {
+		params["user"] = data.User.ValueString()
+	}
+	return params, nil
+}
+
 func NewCronjobResource() resource.Resource {
 	return &CronjobResource{}
 }
@@ -105,32 +165,10 @@ func (r *CronjobResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Stderr.IsNull() && !data.Stderr.IsUnknown() {
-		params["stderr"] = data.Stderr.ValueBool()
-	}
-	if !data.Stdout.IsNull() && !data.Stdout.IsUnknown() {
-		params["stdout"] = data.Stdout.ValueBool()
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.Command.IsNull() && !data.Command.IsUnknown() {
-		params["command"] = data.Command.ValueString()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.User.IsNull() && !data.User.IsUnknown() {
-		params["user"] = data.User.ValueString()
+	params, err := buildCronjobCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("cronjob.create", params)
@@ -196,6 +234,46 @@ func (r *CronjobResource) Create(ctx context.Context, req resource.CreateRequest
 			data.User = types.StringValue(fmt.Sprintf("%v", v))
 		}
 	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Stderr.IsNull() && !data.Stderr.IsUnknown() {
+		if v, ok := resultMap["stderr"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Stderr = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Stdout.IsNull() && !data.Stdout.IsUnknown() {
+		if v, ok := resultMap["stdout"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Stdout = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Enabled.IsUnknown() {
 		data.Enabled = types.BoolNull()
 	}
@@ -251,6 +329,7 @@ func (r *CronjobResource) Read(ctx context.Context, req resource.ReadRequest, re
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Enabled.IsNull() && data.Stderr.IsNull() && data.Stdout.IsNull() && data.Schedule.IsNull() && data.Command.IsNull() && data.Description.IsNull() && data.User.IsNull()
 	if v, ok := resultMap["command"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -273,6 +352,46 @@ func (r *CronjobResource) Read(ctx context.Context, req resource.ReadRequest, re
 			}
 		default:
 			data.User = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Stderr.IsNull() && !data.Stderr.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["stderr"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Stderr = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Stdout.IsNull() && !data.Stdout.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["stdout"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Stdout = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Schedule.IsNull() && !data.Schedule.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if (!data.Description.IsNull() && !data.Description.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Enabled.IsUnknown() {
@@ -315,32 +434,10 @@ func (r *CronjobResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Stderr.IsNull() && !data.Stderr.IsUnknown() {
-		params["stderr"] = data.Stderr.ValueBool()
-	}
-	if !data.Stdout.IsNull() && !data.Stdout.IsUnknown() {
-		params["stdout"] = data.Stdout.ValueBool()
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.Command.IsNull() && !data.Command.IsUnknown() {
-		params["command"] = data.Command.ValueString()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.User.IsNull() && !data.User.IsUnknown() {
-		params["user"] = data.User.ValueString()
+	params, err := buildCronjobUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("cronjob.update", []interface{}{id, params})
@@ -388,6 +485,46 @@ func (r *CronjobResource) Update(ctx context.Context, req resource.UpdateRequest
 			}
 		default:
 			data.User = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Stderr.IsNull() && !data.Stderr.IsUnknown() {
+		if v, ok := resultMap["stderr"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Stderr = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Stdout.IsNull() && !data.Stdout.IsUnknown() {
+		if v, ok := resultMap["stdout"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Stdout = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Enabled.IsUnknown() {

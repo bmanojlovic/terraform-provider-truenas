@@ -356,7 +356,7 @@ func (d *VmsDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 			itemModel.ID = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["status"]; ok && v != nil {
-			itemModel.Status = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Status = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["enable_secure_boot"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {

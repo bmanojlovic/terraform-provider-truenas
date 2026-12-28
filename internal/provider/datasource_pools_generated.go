@@ -224,10 +224,10 @@ func (d *PoolsDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 			itemModel.Path = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["scan"]; ok && v != nil {
-			itemModel.Scan = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Scan = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["expand"]; ok && v != nil {
-			itemModel.Expand = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Expand = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["is_upgraded"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {
@@ -294,10 +294,10 @@ func (d *PoolsDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 			itemModel.FreeingStr = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["autotrim"]; ok && v != nil {
-			itemModel.Autotrim = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Autotrim = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["topology"]; ok && v != nil {
-			itemModel.Topology = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Topology = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

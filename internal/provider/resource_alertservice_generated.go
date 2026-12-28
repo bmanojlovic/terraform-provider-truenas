@@ -27,6 +27,48 @@ type AlertserviceResourceModel struct {
 	Enabled    types.Bool   `tfsdk:"enabled"`
 }
 
+func buildAlertserviceCreateParams(ctx context.Context, data *AlertserviceResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	if !data.Level.IsNull() && !data.Level.IsUnknown() {
+		params["level"] = data.Level.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	return params, nil
+}
+
+func buildAlertserviceUpdateParams(ctx context.Context, data *AlertserviceResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	if !data.Level.IsNull() && !data.Level.IsUnknown() {
+		params["level"] = data.Level.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	return params, nil
+}
+
 func NewAlertserviceResource() resource.Resource {
 	return &AlertserviceResource{}
 }
@@ -87,23 +129,10 @@ func (r *AlertserviceResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
-	}
-	if !data.Level.IsNull() && !data.Level.IsUnknown() {
-		params["level"] = data.Level.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
+	params, err := buildAlertserviceCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("alertservice.create", params)
@@ -158,16 +187,7 @@ func (r *AlertserviceResource) Create(ctx context.Context, req resource.CreateRe
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v, "type")
 	}
 	if v, ok := resultMap["level"]; ok {
 		switch val := v.(type) {
@@ -179,6 +199,13 @@ func (r *AlertserviceResource) Create(ctx context.Context, req resource.CreateRe
 			}
 		default:
 			data.Level = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Enabled.IsUnknown() {
@@ -224,6 +251,7 @@ func (r *AlertserviceResource) Read(ctx context.Context, req resource.ReadReques
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Attributes.IsNull() && data.Level.IsNull() && data.Enabled.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -237,16 +265,7 @@ func (r *AlertserviceResource) Read(ctx context.Context, req resource.ReadReques
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v, "type")
 	}
 	if v, ok := resultMap["level"]; ok {
 		switch val := v.(type) {
@@ -258,6 +277,13 @@ func (r *AlertserviceResource) Read(ctx context.Context, req resource.ReadReques
 			}
 		default:
 			data.Level = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Enabled.IsUnknown() {
@@ -288,23 +314,10 @@ func (r *AlertserviceResource) Update(ctx context.Context, req resource.UpdateRe
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
-	}
-	if !data.Level.IsNull() && !data.Level.IsUnknown() {
-		params["level"] = data.Level.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
+	params, err := buildAlertserviceUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("alertservice.update", []interface{}{id, params})
@@ -343,16 +356,7 @@ func (r *AlertserviceResource) Update(ctx context.Context, req resource.UpdateRe
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v, "type")
 	}
 	if v, ok := resultMap["level"]; ok {
 		switch val := v.(type) {
@@ -364,6 +368,13 @@ func (r *AlertserviceResource) Update(ctx context.Context, req resource.UpdateRe
 			}
 		default:
 			data.Level = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Enabled.IsUnknown() {

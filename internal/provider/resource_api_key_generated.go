@@ -26,6 +26,37 @@ type ApiKeyResourceModel struct {
 	Reset     types.Bool   `tfsdk:"reset"`
 }
 
+func buildApiKeyCreateParams(ctx context.Context, data *ApiKeyResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Username.IsNull() && !data.Username.IsUnknown() {
+		params["username"] = data.Username.ValueString()
+	}
+	if !data.ExpiresAt.IsNull() && !data.ExpiresAt.IsUnknown() {
+		params["expires_at"] = data.ExpiresAt.ValueString()
+	}
+	if !data.Reset.IsNull() && !data.Reset.IsUnknown() {
+		params["reset"] = data.Reset.ValueBool()
+	}
+	return params, nil
+}
+
+func buildApiKeyUpdateParams(ctx context.Context, data *ApiKeyResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.ExpiresAt.IsNull() && !data.ExpiresAt.IsUnknown() {
+		params["expires_at"] = data.ExpiresAt.ValueString()
+	}
+	if !data.Reset.IsNull() && !data.Reset.IsUnknown() {
+		params["reset"] = data.Reset.ValueBool()
+	}
+	return params, nil
+}
+
 func NewApiKeyResource() resource.Resource {
 	return &ApiKeyResource{}
 }
@@ -87,18 +118,10 @@ func (r *ApiKeyResource) Create(ctx context.Context, req resource.CreateRequest,
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Username.IsNull() && !data.Username.IsUnknown() {
-		params["username"] = data.Username.ValueString()
-	}
-	if !data.ExpiresAt.IsNull() && !data.ExpiresAt.IsUnknown() {
-		params["expires_at"] = data.ExpiresAt.ValueString()
-	}
-	if !data.Reset.IsNull() && !data.Reset.IsUnknown() {
-		params["reset"] = data.Reset.ValueBool()
+	params, err := buildApiKeyCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("api_key.create", params)
@@ -168,6 +191,20 @@ func (r *ApiKeyResource) Create(ctx context.Context, req resource.CreateRequest,
 			}
 		}
 	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		if v, ok := resultMap["name"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Name = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Name = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Name = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Name.IsUnknown() {
 		data.Name = types.StringNull()
 	}
@@ -214,6 +251,7 @@ func (r *ApiKeyResource) Read(ctx context.Context, req resource.ReadRequest, res
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Username.IsNull() && data.ExpiresAt.IsNull()
 	if v, ok := resultMap["username"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -239,6 +277,20 @@ func (r *ApiKeyResource) Read(ctx context.Context, req resource.ReadRequest, res
 				}
 			default:
 				data.ExpiresAt = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Name.IsNull() && !data.Name.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["name"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Name = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Name = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Name = types.StringValue(fmt.Sprintf("%v", v))
 			}
 		}
 	}
@@ -273,15 +325,10 @@ func (r *ApiKeyResource) Update(ctx context.Context, req resource.UpdateRequest,
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.ExpiresAt.IsNull() && !data.ExpiresAt.IsUnknown() {
-		params["expires_at"] = data.ExpiresAt.ValueString()
-	}
-	if !data.Reset.IsNull() && !data.Reset.IsUnknown() {
-		params["reset"] = data.Reset.ValueBool()
+	params, err := buildApiKeyUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("api_key.update", []interface{}{id, params})
@@ -332,6 +379,20 @@ func (r *ApiKeyResource) Update(ctx context.Context, req resource.UpdateRequest,
 				}
 			default:
 				data.ExpiresAt = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		if v, ok := resultMap["name"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Name = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Name = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Name = types.StringValue(fmt.Sprintf("%v", v))
 			}
 		}
 	}

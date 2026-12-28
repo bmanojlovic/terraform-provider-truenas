@@ -137,7 +137,7 @@ func (d *VmwaresDataSource) Read(ctx context.Context, req datasource.ReadRequest
 			itemModel.Password = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["state"]; ok && v != nil {
-			itemModel.State = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.State = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

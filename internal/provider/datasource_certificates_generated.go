@@ -307,7 +307,7 @@ func (d *CertificatesDataSource) Read(ctx context.Context, req datasource.ReadRe
 			itemModel.AcmeUri = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["domains_authenticators"]; ok && v != nil {
-			itemModel.DomainsAuthenticators = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.DomainsAuthenticators = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["renew_days"]; ok && v != nil {
 			if fv, ok := v.(float64); ok {
@@ -315,7 +315,7 @@ func (d *CertificatesDataSource) Read(ctx context.Context, req datasource.ReadRe
 			}
 		}
 		if v, ok := resultMap["acme"]; ok && v != nil {
-			itemModel.Acme = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Acme = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["add_to_trusted_store"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {
@@ -390,7 +390,7 @@ func (d *CertificatesDataSource) Read(ctx context.Context, req datasource.ReadRe
 			}
 		}
 		if v, ok := resultMap["extensions"]; ok && v != nil {
-			itemModel.Extensions = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Extensions = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["digest_algorithm"]; ok && v != nil {
 			itemModel.DigestAlgorithm = types.StringValue(fmt.Sprintf("%v", v))

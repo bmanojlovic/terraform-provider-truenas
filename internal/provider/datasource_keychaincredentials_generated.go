@@ -113,7 +113,7 @@ func (d *KeychaincredentialsDataSource) Read(ctx context.Context, req datasource
 			itemModel.Type = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["attributes"]; ok && v != nil {
-			itemModel.Attributes = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Attributes = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

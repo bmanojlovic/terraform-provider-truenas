@@ -311,7 +311,7 @@ func (d *ReplicationsDataSource) Read(ctx context.Context, req datasource.ReadRe
 			itemModel.Transport = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["ssh_credentials"]; ok && v != nil {
-			itemModel.SshCredentials = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.SshCredentials = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["netcat_active_side"]; ok && v != nil {
 			itemModel.NetcatActiveSide = types.StringValue(fmt.Sprintf("%v", v))
@@ -351,7 +351,7 @@ func (d *ReplicationsDataSource) Read(ctx context.Context, req datasource.ReadRe
 			}
 		}
 		if v, ok := resultMap["properties_override"]; ok && v != nil {
-			itemModel.PropertiesOverride = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.PropertiesOverride = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["replicate"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {
@@ -386,10 +386,10 @@ func (d *ReplicationsDataSource) Read(ctx context.Context, req datasource.ReadRe
 			}
 		}
 		if v, ok := resultMap["schedule"]; ok && v != nil {
-			itemModel.Schedule = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Schedule = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["restrict_schedule"]; ok && v != nil {
-			itemModel.RestrictSchedule = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.RestrictSchedule = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["only_matching_schedule"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {
@@ -457,10 +457,10 @@ func (d *ReplicationsDataSource) Read(ctx context.Context, req datasource.ReadRe
 			}
 		}
 		if v, ok := resultMap["state"]; ok && v != nil {
-			itemModel.State = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.State = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["job"]; ok && v != nil {
-			itemModel.Job = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Job = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["has_encrypted_dataset_keys"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {

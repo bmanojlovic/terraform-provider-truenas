@@ -227,7 +227,7 @@ func (d *RsynctasksDataSource) Read(ctx context.Context, req datasource.ReadRequ
 			itemModel.Remotemodule = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["ssh_credentials"]; ok && v != nil {
-			itemModel.SshCredentials = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.SshCredentials = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["remotepath"]; ok && v != nil {
 			itemModel.Remotepath = types.StringValue(fmt.Sprintf("%v", v))
@@ -239,7 +239,7 @@ func (d *RsynctasksDataSource) Read(ctx context.Context, req datasource.ReadRequ
 			itemModel.Desc = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["schedule"]; ok && v != nil {
-			itemModel.Schedule = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Schedule = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["recursive"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {
@@ -297,7 +297,7 @@ func (d *RsynctasksDataSource) Read(ctx context.Context, req datasource.ReadRequ
 			}
 		}
 		if v, ok := resultMap["job"]; ok && v != nil {
-			itemModel.Job = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Job = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

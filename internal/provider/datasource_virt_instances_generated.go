@@ -204,16 +204,16 @@ func (d *VirtInstancesDataSource) Read(ctx context.Context, req datasource.ReadR
 			}
 		}
 		if v, ok := resultMap["environment"]; ok && v != nil {
-			itemModel.Environment = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Environment = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["image"]; ok && v != nil {
-			itemModel.Image = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Image = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["userns_idmap"]; ok && v != nil {
-			itemModel.UsernsIdmap = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.UsernsIdmap = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["raw"]; ok && v != nil {
-			itemModel.Raw = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Raw = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["vnc_enabled"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {

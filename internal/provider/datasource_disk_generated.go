@@ -424,20 +424,7 @@ func (d *DiskDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 		}
 	}
 	if v, ok := resultMap["enclosure"]; ok {
-		if v == nil {
-			data.Enclosure = types.StringNull()
-		} else {
-			switch val := v.(type) {
-			case string:
-				data.Enclosure = types.StringValue(val)
-			case map[string]interface{}:
-				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.Enclosure = types.StringValue(fmt.Sprintf("%v", strVal))
-				}
-			default:
-				data.Enclosure = types.StringValue(fmt.Sprintf("%v", v))
-			}
-		}
+		data.Enclosure = jsonKeepPriorIfSubset(data.Enclosure, v)
 	}
 	if v, ok := resultMap["pool"]; ok {
 		if v == nil {

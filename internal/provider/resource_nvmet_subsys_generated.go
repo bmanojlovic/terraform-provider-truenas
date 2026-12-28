@@ -29,6 +29,58 @@ type NvmetSubsysResourceModel struct {
 	Ana          types.Bool   `tfsdk:"ana"`
 }
 
+func buildNvmetSubsysCreateParams(ctx context.Context, data *NvmetSubsysResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Subnqn.IsNull() && !data.Subnqn.IsUnknown() {
+		params["subnqn"] = data.Subnqn.ValueString()
+	}
+	if !data.AllowAnyHost.IsNull() && !data.AllowAnyHost.IsUnknown() {
+		params["allow_any_host"] = data.AllowAnyHost.ValueBool()
+	}
+	if !data.PiEnable.IsNull() && !data.PiEnable.IsUnknown() {
+		params["pi_enable"] = data.PiEnable.ValueBool()
+	}
+	if !data.QidMax.IsNull() && !data.QidMax.IsUnknown() {
+		params["qid_max"] = data.QidMax.ValueInt64()
+	}
+	if !data.IeeeOui.IsNull() && !data.IeeeOui.IsUnknown() {
+		params["ieee_oui"] = data.IeeeOui.ValueString()
+	}
+	if !data.Ana.IsNull() && !data.Ana.IsUnknown() {
+		params["ana"] = data.Ana.ValueBool()
+	}
+	return params, nil
+}
+
+func buildNvmetSubsysUpdateParams(ctx context.Context, data *NvmetSubsysResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Subnqn.IsNull() && !data.Subnqn.IsUnknown() {
+		params["subnqn"] = data.Subnqn.ValueString()
+	}
+	if !data.AllowAnyHost.IsNull() && !data.AllowAnyHost.IsUnknown() {
+		params["allow_any_host"] = data.AllowAnyHost.ValueBool()
+	}
+	if !data.PiEnable.IsNull() && !data.PiEnable.IsUnknown() {
+		params["pi_enable"] = data.PiEnable.ValueBool()
+	}
+	if !data.QidMax.IsNull() && !data.QidMax.IsUnknown() {
+		params["qid_max"] = data.QidMax.ValueInt64()
+	}
+	if !data.IeeeOui.IsNull() && !data.IeeeOui.IsUnknown() {
+		params["ieee_oui"] = data.IeeeOui.ValueString()
+	}
+	if !data.Ana.IsNull() && !data.Ana.IsUnknown() {
+		params["ana"] = data.Ana.ValueBool()
+	}
+	return params, nil
+}
+
 func NewNvmetSubsysResource() resource.Resource {
 	return &NvmetSubsysResource{}
 }
@@ -104,27 +156,10 @@ func (r *NvmetSubsysResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Subnqn.IsNull() && !data.Subnqn.IsUnknown() {
-		params["subnqn"] = data.Subnqn.ValueString()
-	}
-	if !data.AllowAnyHost.IsNull() && !data.AllowAnyHost.IsUnknown() {
-		params["allow_any_host"] = data.AllowAnyHost.ValueBool()
-	}
-	if !data.PiEnable.IsNull() && !data.PiEnable.IsUnknown() {
-		params["pi_enable"] = data.PiEnable.ValueBool()
-	}
-	if !data.QidMax.IsNull() && !data.QidMax.IsUnknown() {
-		params["qid_max"] = data.QidMax.ValueInt64()
-	}
-	if !data.IeeeOui.IsNull() && !data.IeeeOui.IsUnknown() {
-		params["ieee_oui"] = data.IeeeOui.ValueString()
-	}
-	if !data.Ana.IsNull() && !data.Ana.IsUnknown() {
-		params["ana"] = data.Ana.ValueBool()
+	params, err := buildNvmetSubsysCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("nvmet.subsys.create", params)
@@ -244,6 +279,13 @@ func (r *NvmetSubsysResource) Create(ctx context.Context, req resource.CreateReq
 			}
 		}
 	}
+	if !data.AllowAnyHost.IsNull() && !data.AllowAnyHost.IsUnknown() {
+		if v, ok := resultMap["allow_any_host"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowAnyHost = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Subnqn.IsUnknown() {
 		data.Subnqn = types.StringNull()
 	}
@@ -302,6 +344,7 @@ func (r *NvmetSubsysResource) Read(ctx context.Context, req resource.ReadRequest
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Subnqn.IsNull() && data.AllowAnyHost.IsNull() && data.PiEnable.IsNull() && data.QidMax.IsNull() && data.IeeeOui.IsNull() && data.Ana.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -380,6 +423,13 @@ func (r *NvmetSubsysResource) Read(ctx context.Context, req resource.ReadRequest
 			}
 		}
 	}
+	if (!data.AllowAnyHost.IsNull() && !data.AllowAnyHost.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["allow_any_host"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowAnyHost = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Subnqn.IsUnknown() {
 		data.Subnqn = types.StringNull()
 	}
@@ -423,27 +473,10 @@ func (r *NvmetSubsysResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Subnqn.IsNull() && !data.Subnqn.IsUnknown() {
-		params["subnqn"] = data.Subnqn.ValueString()
-	}
-	if !data.AllowAnyHost.IsNull() && !data.AllowAnyHost.IsUnknown() {
-		params["allow_any_host"] = data.AllowAnyHost.ValueBool()
-	}
-	if !data.PiEnable.IsNull() && !data.PiEnable.IsUnknown() {
-		params["pi_enable"] = data.PiEnable.ValueBool()
-	}
-	if !data.QidMax.IsNull() && !data.QidMax.IsUnknown() {
-		params["qid_max"] = data.QidMax.ValueInt64()
-	}
-	if !data.IeeeOui.IsNull() && !data.IeeeOui.IsUnknown() {
-		params["ieee_oui"] = data.IeeeOui.ValueString()
-	}
-	if !data.Ana.IsNull() && !data.Ana.IsUnknown() {
-		params["ana"] = data.Ana.ValueBool()
+	params, err := buildNvmetSubsysUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("nvmet.subsys.update", []interface{}{id, params})
@@ -544,6 +577,13 @@ func (r *NvmetSubsysResource) Update(ctx context.Context, req resource.UpdateReq
 		} else {
 			if bv, ok := v.(bool); ok {
 				data.Ana = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.AllowAnyHost.IsNull() && !data.AllowAnyHost.IsUnknown() {
+		if v, ok := resultMap["allow_any_host"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowAnyHost = types.BoolValue(bv)
 			}
 		}
 	}

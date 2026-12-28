@@ -27,6 +27,46 @@ type JbofResourceModel struct {
 	MgmtPassword types.String `tfsdk:"mgmt_password"`
 }
 
+func buildJbofCreateParams(ctx context.Context, data *JbofResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.MgmtIp1.IsNull() && !data.MgmtIp1.IsUnknown() {
+		params["mgmt_ip1"] = data.MgmtIp1.ValueString()
+	}
+	if !data.MgmtIp2.IsNull() && !data.MgmtIp2.IsUnknown() {
+		params["mgmt_ip2"] = data.MgmtIp2.ValueString()
+	}
+	if !data.MgmtUsername.IsNull() && !data.MgmtUsername.IsUnknown() {
+		params["mgmt_username"] = data.MgmtUsername.ValueString()
+	}
+	if !data.MgmtPassword.IsNull() && !data.MgmtPassword.IsUnknown() {
+		params["mgmt_password"] = data.MgmtPassword.ValueString()
+	}
+	return params, nil
+}
+
+func buildJbofUpdateParams(ctx context.Context, data *JbofResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.MgmtIp1.IsNull() && !data.MgmtIp1.IsUnknown() {
+		params["mgmt_ip1"] = data.MgmtIp1.ValueString()
+	}
+	if !data.MgmtIp2.IsNull() && !data.MgmtIp2.IsUnknown() {
+		params["mgmt_ip2"] = data.MgmtIp2.ValueString()
+	}
+	if !data.MgmtUsername.IsNull() && !data.MgmtUsername.IsUnknown() {
+		params["mgmt_username"] = data.MgmtUsername.ValueString()
+	}
+	if !data.MgmtPassword.IsNull() && !data.MgmtPassword.IsUnknown() {
+		params["mgmt_password"] = data.MgmtPassword.ValueString()
+	}
+	return params, nil
+}
+
 func NewJbofResource() resource.Resource {
 	return &JbofResource{}
 }
@@ -92,21 +132,10 @@ func (r *JbofResource) Create(ctx context.Context, req resource.CreateRequest, r
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.MgmtIp1.IsNull() && !data.MgmtIp1.IsUnknown() {
-		params["mgmt_ip1"] = data.MgmtIp1.ValueString()
-	}
-	if !data.MgmtIp2.IsNull() && !data.MgmtIp2.IsUnknown() {
-		params["mgmt_ip2"] = data.MgmtIp2.ValueString()
-	}
-	if !data.MgmtUsername.IsNull() && !data.MgmtUsername.IsUnknown() {
-		params["mgmt_username"] = data.MgmtUsername.ValueString()
-	}
-	if !data.MgmtPassword.IsNull() && !data.MgmtPassword.IsUnknown() {
-		params["mgmt_password"] = data.MgmtPassword.ValueString()
+	params, err := buildJbofCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("jbof.create", params)
@@ -184,6 +213,34 @@ func (r *JbofResource) Create(ctx context.Context, req resource.CreateRequest, r
 			data.MgmtPassword = types.StringValue(fmt.Sprintf("%v", v))
 		}
 	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.MgmtIp2.IsNull() && !data.MgmtIp2.IsUnknown() {
+		if v, ok := resultMap["mgmt_ip2"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.MgmtIp2 = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.MgmtIp2 = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.MgmtIp2 = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Description.IsUnknown() {
 		data.Description = types.StringNull()
 	}
@@ -230,6 +287,7 @@ func (r *JbofResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Description.IsNull() && data.MgmtIp1.IsNull() && data.MgmtIp2.IsNull() && data.MgmtUsername.IsNull() && data.MgmtPassword.IsNull()
 	if v, ok := resultMap["mgmt_ip1"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -266,6 +324,34 @@ func (r *JbofResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 			data.MgmtPassword = types.StringValue(fmt.Sprintf("%v", v))
 		}
 	}
+	if (!data.Description.IsNull() && !data.Description.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.MgmtIp2.IsNull() && !data.MgmtIp2.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["mgmt_ip2"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.MgmtIp2 = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.MgmtIp2 = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.MgmtIp2 = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Description.IsUnknown() {
 		data.Description = types.StringNull()
 	}
@@ -297,21 +383,10 @@ func (r *JbofResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.MgmtIp1.IsNull() && !data.MgmtIp1.IsUnknown() {
-		params["mgmt_ip1"] = data.MgmtIp1.ValueString()
-	}
-	if !data.MgmtIp2.IsNull() && !data.MgmtIp2.IsUnknown() {
-		params["mgmt_ip2"] = data.MgmtIp2.ValueString()
-	}
-	if !data.MgmtUsername.IsNull() && !data.MgmtUsername.IsUnknown() {
-		params["mgmt_username"] = data.MgmtUsername.ValueString()
-	}
-	if !data.MgmtPassword.IsNull() && !data.MgmtPassword.IsUnknown() {
-		params["mgmt_password"] = data.MgmtPassword.ValueString()
+	params, err := buildJbofUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("jbof.update", []interface{}{id, params})
@@ -371,6 +446,34 @@ func (r *JbofResource) Update(ctx context.Context, req resource.UpdateRequest, r
 			}
 		default:
 			data.MgmtPassword = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.MgmtIp2.IsNull() && !data.MgmtIp2.IsUnknown() {
+		if v, ok := resultMap["mgmt_ip2"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.MgmtIp2 = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.MgmtIp2 = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.MgmtIp2 = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Description.IsUnknown() {

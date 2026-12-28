@@ -27,6 +27,46 @@ type AppRegistryResourceModel struct {
 	Uri         types.String `tfsdk:"uri"`
 }
 
+func buildAppRegistryCreateParams(ctx context.Context, data *AppRegistryResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.Username.IsNull() && !data.Username.IsUnknown() {
+		params["username"] = data.Username.ValueString()
+	}
+	if !data.Password.IsNull() && !data.Password.IsUnknown() {
+		params["password"] = data.Password.ValueString()
+	}
+	if !data.Uri.IsNull() && !data.Uri.IsUnknown() {
+		params["uri"] = data.Uri.ValueString()
+	}
+	return params, nil
+}
+
+func buildAppRegistryUpdateParams(ctx context.Context, data *AppRegistryResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.Username.IsNull() && !data.Username.IsUnknown() {
+		params["username"] = data.Username.ValueString()
+	}
+	if !data.Password.IsNull() && !data.Password.IsUnknown() {
+		params["password"] = data.Password.ValueString()
+	}
+	if !data.Uri.IsNull() && !data.Uri.IsUnknown() {
+		params["uri"] = data.Uri.ValueString()
+	}
+	return params, nil
+}
+
 func NewAppRegistryResource() resource.Resource {
 	return &AppRegistryResource{}
 }
@@ -92,21 +132,10 @@ func (r *AppRegistryResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.Username.IsNull() && !data.Username.IsUnknown() {
-		params["username"] = data.Username.ValueString()
-	}
-	if !data.Password.IsNull() && !data.Password.IsUnknown() {
-		params["password"] = data.Password.ValueString()
-	}
-	if !data.Uri.IsNull() && !data.Uri.IsUnknown() {
-		params["uri"] = data.Uri.ValueString()
+	params, err := buildAppRegistryCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("app.registry.create", params)
@@ -200,6 +229,20 @@ func (r *AppRegistryResource) Create(ctx context.Context, req resource.CreateReq
 			data.Password = types.StringValue(fmt.Sprintf("%v", v))
 		}
 	}
+	if !data.Uri.IsNull() && !data.Uri.IsUnknown() {
+		if v, ok := resultMap["uri"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Uri = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Uri = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Uri = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Description.IsUnknown() {
 		data.Description = types.StringNull()
 	}
@@ -246,6 +289,7 @@ func (r *AppRegistryResource) Read(ctx context.Context, req resource.ReadRequest
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Description.IsNull() && data.Username.IsNull() && data.Password.IsNull() && data.Uri.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -298,6 +342,20 @@ func (r *AppRegistryResource) Read(ctx context.Context, req resource.ReadRequest
 			data.Password = types.StringValue(fmt.Sprintf("%v", v))
 		}
 	}
+	if (!data.Uri.IsNull() && !data.Uri.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["uri"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Uri = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Uri = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Uri = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Description.IsUnknown() {
 		data.Description = types.StringNull()
 	}
@@ -329,21 +387,10 @@ func (r *AppRegistryResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.Username.IsNull() && !data.Username.IsUnknown() {
-		params["username"] = data.Username.ValueString()
-	}
-	if !data.Password.IsNull() && !data.Password.IsUnknown() {
-		params["password"] = data.Password.ValueString()
-	}
-	if !data.Uri.IsNull() && !data.Uri.IsUnknown() {
-		params["uri"] = data.Uri.ValueString()
+	params, err := buildAppRegistryUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("app.registry.update", []interface{}{id, params})
@@ -419,6 +466,20 @@ func (r *AppRegistryResource) Update(ctx context.Context, req resource.UpdateReq
 			}
 		default:
 			data.Password = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Uri.IsNull() && !data.Uri.IsUnknown() {
+		if v, ok := resultMap["uri"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Uri = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Uri = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Uri = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Description.IsUnknown() {

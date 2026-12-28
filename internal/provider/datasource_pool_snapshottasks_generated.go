@@ -168,7 +168,7 @@ func (d *PoolSnapshottasksDataSource) Read(ctx context.Context, req datasource.R
 			}
 		}
 		if v, ok := resultMap["schedule"]; ok && v != nil {
-			itemModel.Schedule = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Schedule = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["id"]; ok && v != nil {
 			itemModel.ID = types.StringValue(fmt.Sprintf("%v", v))

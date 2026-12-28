@@ -337,16 +337,7 @@ func (d *UserDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 		}
 	}
 	if v, ok := resultMap["group"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Group = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Group = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Group = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Group = jsonKeepPriorIfSubset(data.Group, v)
 	}
 	if v, ok := resultMap["groups"]; ok {
 		if arr, ok := v.([]interface{}); ok {

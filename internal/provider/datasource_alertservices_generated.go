@@ -117,7 +117,7 @@ func (d *AlertservicesDataSource) Read(ctx context.Context, req datasource.ReadR
 			itemModel.Name = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["attributes"]; ok && v != nil {
-			itemModel.Attributes = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Attributes = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["level"]; ok && v != nil {
 			itemModel.Level = types.StringValue(fmt.Sprintf("%v", v))

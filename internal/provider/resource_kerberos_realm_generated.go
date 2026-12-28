@@ -28,6 +28,58 @@ type KerberosRealmResourceModel struct {
 	KpasswdServer types.List   `tfsdk:"kpasswd_server"`
 }
 
+func buildKerberosRealmCreateParams(ctx context.Context, data *KerberosRealmResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Realm.IsNull() && !data.Realm.IsUnknown() {
+		params["realm"] = data.Realm.ValueString()
+	}
+	if !data.PrimaryKdc.IsNull() && !data.PrimaryKdc.IsUnknown() {
+		params["primary_kdc"] = data.PrimaryKdc.ValueString()
+	}
+	if !data.Kdc.IsNull() && !data.Kdc.IsUnknown() {
+		var kdcList []string
+		data.Kdc.ElementsAs(ctx, &kdcList, false)
+		params["kdc"] = kdcList
+	}
+	if !data.AdminServer.IsNull() && !data.AdminServer.IsUnknown() {
+		var admin_serverList []string
+		data.AdminServer.ElementsAs(ctx, &admin_serverList, false)
+		params["admin_server"] = admin_serverList
+	}
+	if !data.KpasswdServer.IsNull() && !data.KpasswdServer.IsUnknown() {
+		var kpasswd_serverList []string
+		data.KpasswdServer.ElementsAs(ctx, &kpasswd_serverList, false)
+		params["kpasswd_server"] = kpasswd_serverList
+	}
+	return params, nil
+}
+
+func buildKerberosRealmUpdateParams(ctx context.Context, data *KerberosRealmResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Realm.IsNull() && !data.Realm.IsUnknown() {
+		params["realm"] = data.Realm.ValueString()
+	}
+	if !data.PrimaryKdc.IsNull() && !data.PrimaryKdc.IsUnknown() {
+		params["primary_kdc"] = data.PrimaryKdc.ValueString()
+	}
+	if !data.Kdc.IsNull() && !data.Kdc.IsUnknown() {
+		var kdcList []string
+		data.Kdc.ElementsAs(ctx, &kdcList, false)
+		params["kdc"] = kdcList
+	}
+	if !data.AdminServer.IsNull() && !data.AdminServer.IsUnknown() {
+		var admin_serverList []string
+		data.AdminServer.ElementsAs(ctx, &admin_serverList, false)
+		params["admin_server"] = admin_serverList
+	}
+	if !data.KpasswdServer.IsNull() && !data.KpasswdServer.IsUnknown() {
+		var kpasswd_serverList []string
+		data.KpasswdServer.ElementsAs(ctx, &kpasswd_serverList, false)
+		params["kpasswd_server"] = kpasswd_serverList
+	}
+	return params, nil
+}
+
 func NewKerberosRealmResource() resource.Resource {
 	return &KerberosRealmResource{}
 }
@@ -96,27 +148,10 @@ func (r *KerberosRealmResource) Create(ctx context.Context, req resource.CreateR
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Realm.IsNull() && !data.Realm.IsUnknown() {
-		params["realm"] = data.Realm.ValueString()
-	}
-	if !data.PrimaryKdc.IsNull() && !data.PrimaryKdc.IsUnknown() {
-		params["primary_kdc"] = data.PrimaryKdc.ValueString()
-	}
-	if !data.Kdc.IsNull() && !data.Kdc.IsUnknown() {
-		var kdcList []string
-		data.Kdc.ElementsAs(ctx, &kdcList, false)
-		params["kdc"] = kdcList
-	}
-	if !data.AdminServer.IsNull() && !data.AdminServer.IsUnknown() {
-		var admin_serverList []string
-		data.AdminServer.ElementsAs(ctx, &admin_serverList, false)
-		params["admin_server"] = admin_serverList
-	}
-	if !data.KpasswdServer.IsNull() && !data.KpasswdServer.IsUnknown() {
-		var kpasswd_serverList []string
-		data.KpasswdServer.ElementsAs(ctx, &kpasswd_serverList, false)
-		params["kpasswd_server"] = kpasswd_serverList
+	params, err := buildKerberosRealmCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("kerberos.realm.create", params)
@@ -186,6 +221,39 @@ func (r *KerberosRealmResource) Create(ctx context.Context, req resource.CreateR
 			}
 		}
 	}
+	if !data.Kdc.IsNull() && !data.Kdc.IsUnknown() {
+		if v, ok := resultMap["kdc"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Kdc, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.AdminServer.IsNull() && !data.AdminServer.IsUnknown() {
+		if v, ok := resultMap["admin_server"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.AdminServer, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.KpasswdServer.IsNull() && !data.KpasswdServer.IsUnknown() {
+		if v, ok := resultMap["kpasswd_server"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.KpasswdServer, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
 	if data.PrimaryKdc.IsUnknown() {
 		data.PrimaryKdc = types.StringNull()
 	}
@@ -238,6 +306,7 @@ func (r *KerberosRealmResource) Read(ctx context.Context, req resource.ReadReque
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Realm.IsNull() && data.PrimaryKdc.IsNull() && data.Kdc.IsNull() && data.AdminServer.IsNull() && data.KpasswdServer.IsNull()
 	if v, ok := resultMap["realm"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -263,6 +332,39 @@ func (r *KerberosRealmResource) Read(ctx context.Context, req resource.ReadReque
 				}
 			default:
 				data.PrimaryKdc = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Kdc.IsNull() && !data.Kdc.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["kdc"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Kdc, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.AdminServer.IsNull() && !data.AdminServer.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["admin_server"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.AdminServer, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.KpasswdServer.IsNull() && !data.KpasswdServer.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["kpasswd_server"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.KpasswdServer, _ = types.ListValue(types.StringType, strVals)
 			}
 		}
 	}
@@ -303,27 +405,10 @@ func (r *KerberosRealmResource) Update(ctx context.Context, req resource.UpdateR
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Realm.IsNull() && !data.Realm.IsUnknown() {
-		params["realm"] = data.Realm.ValueString()
-	}
-	if !data.PrimaryKdc.IsNull() && !data.PrimaryKdc.IsUnknown() {
-		params["primary_kdc"] = data.PrimaryKdc.ValueString()
-	}
-	if !data.Kdc.IsNull() && !data.Kdc.IsUnknown() {
-		var kdcList []string
-		data.Kdc.ElementsAs(ctx, &kdcList, false)
-		params["kdc"] = kdcList
-	}
-	if !data.AdminServer.IsNull() && !data.AdminServer.IsUnknown() {
-		var admin_serverList []string
-		data.AdminServer.ElementsAs(ctx, &admin_serverList, false)
-		params["admin_server"] = admin_serverList
-	}
-	if !data.KpasswdServer.IsNull() && !data.KpasswdServer.IsUnknown() {
-		var kpasswd_serverList []string
-		data.KpasswdServer.ElementsAs(ctx, &kpasswd_serverList, false)
-		params["kpasswd_server"] = kpasswd_serverList
+	params, err := buildKerberosRealmUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("kerberos.realm.update", []interface{}{id, params})
@@ -374,6 +459,39 @@ func (r *KerberosRealmResource) Update(ctx context.Context, req resource.UpdateR
 				}
 			default:
 				data.PrimaryKdc = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Kdc.IsNull() && !data.Kdc.IsUnknown() {
+		if v, ok := resultMap["kdc"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Kdc, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.AdminServer.IsNull() && !data.AdminServer.IsUnknown() {
+		if v, ok := resultMap["admin_server"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.AdminServer, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.KpasswdServer.IsNull() && !data.KpasswdServer.IsUnknown() {
+		if v, ok := resultMap["kpasswd_server"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.KpasswdServer, _ = types.ListValue(types.StringType, strVals)
 			}
 		}
 	}

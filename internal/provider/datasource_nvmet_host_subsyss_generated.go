@@ -102,10 +102,10 @@ func (d *NvmetHostSubsyssDataSource) Read(ctx context.Context, req datasource.Re
 			itemModel.ID = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["host"]; ok && v != nil {
-			itemModel.Host = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Host = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["subsys"]; ok && v != nil {
-			itemModel.Subsys = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Subsys = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

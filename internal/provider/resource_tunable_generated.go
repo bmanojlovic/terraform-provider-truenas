@@ -28,6 +28,46 @@ type TunableResourceModel struct {
 	UpdateInitramfs types.Bool   `tfsdk:"update_initramfs"`
 }
 
+func buildTunableCreateParams(ctx context.Context, data *TunableResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Type.IsNull() && !data.Type.IsUnknown() {
+		params["type"] = data.Type.ValueString()
+	}
+	if !data.Var.IsNull() && !data.Var.IsUnknown() {
+		params["var"] = data.Var.ValueString()
+	}
+	if !data.Value.IsNull() && !data.Value.IsUnknown() {
+		params["value"] = data.Value.ValueString()
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.UpdateInitramfs.IsNull() && !data.UpdateInitramfs.IsUnknown() {
+		params["update_initramfs"] = data.UpdateInitramfs.ValueBool()
+	}
+	return params, nil
+}
+
+func buildTunableUpdateParams(ctx context.Context, data *TunableResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Value.IsNull() && !data.Value.IsUnknown() {
+		params["value"] = data.Value.ValueString()
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.UpdateInitramfs.IsNull() && !data.UpdateInitramfs.IsUnknown() {
+		params["update_initramfs"] = data.UpdateInitramfs.ValueBool()
+	}
+	return params, nil
+}
+
 func NewTunableResource() resource.Resource {
 	return &TunableResource{}
 }
@@ -100,24 +140,10 @@ func (r *TunableResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Type.IsNull() && !data.Type.IsUnknown() {
-		params["type"] = data.Type.ValueString()
-	}
-	if !data.Var.IsNull() && !data.Var.IsUnknown() {
-		params["var"] = data.Var.ValueString()
-	}
-	if !data.Value.IsNull() && !data.Value.IsUnknown() {
-		params["value"] = data.Value.ValueString()
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.UpdateInitramfs.IsNull() && !data.UpdateInitramfs.IsUnknown() {
-		params["update_initramfs"] = data.UpdateInitramfs.ValueBool()
+	params, err := buildTunableCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.CallWithJob("tunable.create", params)
@@ -195,6 +221,34 @@ func (r *TunableResource) Create(ctx context.Context, req resource.CreateRequest
 			data.Value = types.StringValue(fmt.Sprintf("%v", v))
 		}
 	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.UpdateInitramfs.IsNull() && !data.UpdateInitramfs.IsUnknown() {
+		if v, ok := resultMap["update_initramfs"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.UpdateInitramfs = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Type.IsUnknown() {
 		data.Type = types.StringNull()
 	}
@@ -247,6 +301,7 @@ func (r *TunableResource) Read(ctx context.Context, req resource.ReadRequest, re
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Type.IsNull() && data.Var.IsNull() && data.Value.IsNull() && data.Comment.IsNull() && data.Enabled.IsNull() && data.UpdateInitramfs.IsNull()
 	if v, ok := resultMap["type"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -281,6 +336,34 @@ func (r *TunableResource) Read(ctx context.Context, req resource.ReadRequest, re
 			}
 		default:
 			data.Value = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.Comment.IsNull() && !data.Comment.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.UpdateInitramfs.IsNull() && !data.UpdateInitramfs.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["update_initramfs"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.UpdateInitramfs = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Type.IsUnknown() {
@@ -320,18 +403,10 @@ func (r *TunableResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Value.IsNull() && !data.Value.IsUnknown() {
-		params["value"] = data.Value.ValueString()
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.UpdateInitramfs.IsNull() && !data.UpdateInitramfs.IsUnknown() {
-		params["update_initramfs"] = data.UpdateInitramfs.ValueBool()
+	params, err := buildTunableUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.CallWithJob("tunable.update", []interface{}{id, params})
@@ -391,6 +466,34 @@ func (r *TunableResource) Update(ctx context.Context, req resource.UpdateRequest
 			}
 		default:
 			data.Value = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.UpdateInitramfs.IsNull() && !data.UpdateInitramfs.IsUnknown() {
+		if v, ok := resultMap["update_initramfs"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.UpdateInitramfs = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Type.IsUnknown() {

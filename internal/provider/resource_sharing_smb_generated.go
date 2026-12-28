@@ -33,6 +33,92 @@ type SharingSmbResourceModel struct {
 	Options                     types.String `tfsdk:"options"`
 }
 
+func buildSharingSmbCreateParams(ctx context.Context, data *SharingSmbResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Purpose.IsNull() && !data.Purpose.IsUnknown() {
+		params["purpose"] = data.Purpose.ValueString()
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Path.IsNull() && !data.Path.IsUnknown() {
+		params["path"] = data.Path.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		params["readonly"] = data.Readonly.ValueBool()
+	}
+	if !data.Browsable.IsNull() && !data.Browsable.IsUnknown() {
+		params["browsable"] = data.Browsable.ValueBool()
+	}
+	if !data.AccessBasedShareEnumeration.IsNull() && !data.AccessBasedShareEnumeration.IsUnknown() {
+		params["access_based_share_enumeration"] = data.AccessBasedShareEnumeration.ValueBool()
+	}
+	if !data.Audit.IsNull() && !data.Audit.IsUnknown() {
+		var auditObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Audit.ValueString()), &auditObj); err != nil {
+			return nil, fmt.Errorf("failed to parse audit: %s", err)
+		}
+		params["audit"] = auditObj
+	}
+	if !data.Options.IsNull() && !data.Options.IsUnknown() {
+		var optionsObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Options.ValueString()), &optionsObj); err != nil {
+			return nil, fmt.Errorf("failed to parse options: %s", err)
+		}
+		params["options"] = optionsObj
+	}
+	return params, nil
+}
+
+func buildSharingSmbUpdateParams(ctx context.Context, data *SharingSmbResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Purpose.IsNull() && !data.Purpose.IsUnknown() {
+		params["purpose"] = data.Purpose.ValueString()
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Path.IsNull() && !data.Path.IsUnknown() {
+		params["path"] = data.Path.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		params["readonly"] = data.Readonly.ValueBool()
+	}
+	if !data.Browsable.IsNull() && !data.Browsable.IsUnknown() {
+		params["browsable"] = data.Browsable.ValueBool()
+	}
+	if !data.AccessBasedShareEnumeration.IsNull() && !data.AccessBasedShareEnumeration.IsUnknown() {
+		params["access_based_share_enumeration"] = data.AccessBasedShareEnumeration.ValueBool()
+	}
+	if !data.Audit.IsNull() && !data.Audit.IsUnknown() {
+		var auditObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Audit.ValueString()), &auditObj); err != nil {
+			return nil, fmt.Errorf("failed to parse audit: %s", err)
+		}
+		params["audit"] = auditObj
+	}
+	if !data.Options.IsNull() && !data.Options.IsUnknown() {
+		var optionsObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Options.ValueString()), &optionsObj); err != nil {
+			return nil, fmt.Errorf("failed to parse options: %s", err)
+		}
+		params["options"] = optionsObj
+	}
+	return params, nil
+}
+
 func NewSharingSmbResource() resource.Resource {
 	return &SharingSmbResource{}
 }
@@ -123,41 +209,10 @@ func (r *SharingSmbResource) Create(ctx context.Context, req resource.CreateRequ
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Purpose.IsNull() && !data.Purpose.IsUnknown() {
-		params["purpose"] = data.Purpose.ValueString()
-	}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Path.IsNull() && !data.Path.IsUnknown() {
-		params["path"] = data.Path.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
-	}
-	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
-		params["readonly"] = data.Readonly.ValueBool()
-	}
-	if !data.Browsable.IsNull() && !data.Browsable.IsUnknown() {
-		params["browsable"] = data.Browsable.ValueBool()
-	}
-	if !data.AccessBasedShareEnumeration.IsNull() && !data.AccessBasedShareEnumeration.IsUnknown() {
-		params["access_based_share_enumeration"] = data.AccessBasedShareEnumeration.ValueBool()
-	}
-	if !data.Audit.IsNull() && !data.Audit.IsUnknown() {
-		var auditObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Audit.ValueString()), &auditObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse audit: %s", err))
-			return
-		}
-		params["audit"] = auditObj
-	}
-	if !data.Options.IsNull() && !data.Options.IsUnknown() {
-		params["options"] = data.Options.ValueString()
+	params, err := buildSharingSmbCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("sharing.smb.create", params)
@@ -224,19 +279,67 @@ func (r *SharingSmbResource) Create(ctx context.Context, req resource.CreateRequ
 		}
 	}
 	if v, ok := resultMap["options"]; ok {
-		if v == nil {
-			data.Options = types.StringNull()
-		} else {
+		data.Options = jsonKeepPriorIfSubset(data.Options, v, "purpose")
+	}
+	if !data.Purpose.IsNull() && !data.Purpose.IsUnknown() {
+		if v, ok := resultMap["purpose"]; ok {
 			switch val := v.(type) {
 			case string:
-				data.Options = types.StringValue(val)
+				data.Purpose = types.StringValue(val)
 			case map[string]interface{}:
 				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.Options = types.StringValue(fmt.Sprintf("%v", strVal))
+					data.Purpose = types.StringValue(fmt.Sprintf("%v", strVal))
 				}
 			default:
-				data.Options = types.StringValue(fmt.Sprintf("%v", v))
+				data.Purpose = types.StringValue(fmt.Sprintf("%v", v))
 			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		if v, ok := resultMap["readonly"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Readonly = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Browsable.IsNull() && !data.Browsable.IsUnknown() {
+		if v, ok := resultMap["browsable"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Browsable = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.AccessBasedShareEnumeration.IsNull() && !data.AccessBasedShareEnumeration.IsUnknown() {
+		if v, ok := resultMap["access_based_share_enumeration"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AccessBasedShareEnumeration = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Audit.IsNull() && !data.Audit.IsUnknown() {
+		if v, ok := resultMap["audit"]; ok {
+			data.Audit = jsonKeepPriorIfSubset(data.Audit, v)
 		}
 	}
 	if data.Purpose.IsUnknown() {
@@ -303,6 +406,7 @@ func (r *SharingSmbResource) Read(ctx context.Context, req resource.ReadRequest,
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Purpose.IsNull() && data.Name.IsNull() && data.Path.IsNull() && data.Enabled.IsNull() && data.Comment.IsNull() && data.Readonly.IsNull() && data.Browsable.IsNull() && data.AccessBasedShareEnumeration.IsNull() && data.Audit.IsNull() && data.Options.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -328,19 +432,67 @@ func (r *SharingSmbResource) Read(ctx context.Context, req resource.ReadRequest,
 		}
 	}
 	if v, ok := resultMap["options"]; ok {
-		if v == nil {
-			data.Options = types.StringNull()
-		} else {
+		data.Options = jsonKeepPriorIfSubset(data.Options, v, "purpose")
+	}
+	if (!data.Purpose.IsNull() && !data.Purpose.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["purpose"]; ok {
 			switch val := v.(type) {
 			case string:
-				data.Options = types.StringValue(val)
+				data.Purpose = types.StringValue(val)
 			case map[string]interface{}:
 				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.Options = types.StringValue(fmt.Sprintf("%v", strVal))
+					data.Purpose = types.StringValue(fmt.Sprintf("%v", strVal))
 				}
 			default:
-				data.Options = types.StringValue(fmt.Sprintf("%v", v))
+				data.Purpose = types.StringValue(fmt.Sprintf("%v", v))
 			}
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Comment.IsNull() && !data.Comment.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Readonly.IsNull() && !data.Readonly.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["readonly"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Readonly = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Browsable.IsNull() && !data.Browsable.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["browsable"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Browsable = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.AccessBasedShareEnumeration.IsNull() && !data.AccessBasedShareEnumeration.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["access_based_share_enumeration"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AccessBasedShareEnumeration = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Audit.IsNull() && !data.Audit.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["audit"]; ok {
+			data.Audit = jsonKeepPriorIfSubset(data.Audit, v)
 		}
 	}
 	if data.Purpose.IsUnknown() {
@@ -392,41 +544,10 @@ func (r *SharingSmbResource) Update(ctx context.Context, req resource.UpdateRequ
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Purpose.IsNull() && !data.Purpose.IsUnknown() {
-		params["purpose"] = data.Purpose.ValueString()
-	}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Path.IsNull() && !data.Path.IsUnknown() {
-		params["path"] = data.Path.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
-	}
-	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
-		params["readonly"] = data.Readonly.ValueBool()
-	}
-	if !data.Browsable.IsNull() && !data.Browsable.IsUnknown() {
-		params["browsable"] = data.Browsable.ValueBool()
-	}
-	if !data.AccessBasedShareEnumeration.IsNull() && !data.AccessBasedShareEnumeration.IsUnknown() {
-		params["access_based_share_enumeration"] = data.AccessBasedShareEnumeration.ValueBool()
-	}
-	if !data.Audit.IsNull() && !data.Audit.IsUnknown() {
-		var auditObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Audit.ValueString()), &auditObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse audit: %s", err))
-			return
-		}
-		params["audit"] = auditObj
-	}
-	if !data.Options.IsNull() && !data.Options.IsUnknown() {
-		params["options"] = data.Options.ValueString()
+	params, err := buildSharingSmbUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("sharing.smb.update", []interface{}{id, params})
@@ -477,19 +598,67 @@ func (r *SharingSmbResource) Update(ctx context.Context, req resource.UpdateRequ
 		}
 	}
 	if v, ok := resultMap["options"]; ok {
-		if v == nil {
-			data.Options = types.StringNull()
-		} else {
+		data.Options = jsonKeepPriorIfSubset(data.Options, v, "purpose")
+	}
+	if !data.Purpose.IsNull() && !data.Purpose.IsUnknown() {
+		if v, ok := resultMap["purpose"]; ok {
 			switch val := v.(type) {
 			case string:
-				data.Options = types.StringValue(val)
+				data.Purpose = types.StringValue(val)
 			case map[string]interface{}:
 				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.Options = types.StringValue(fmt.Sprintf("%v", strVal))
+					data.Purpose = types.StringValue(fmt.Sprintf("%v", strVal))
 				}
 			default:
-				data.Options = types.StringValue(fmt.Sprintf("%v", v))
+				data.Purpose = types.StringValue(fmt.Sprintf("%v", v))
 			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		if v, ok := resultMap["readonly"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Readonly = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Browsable.IsNull() && !data.Browsable.IsUnknown() {
+		if v, ok := resultMap["browsable"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Browsable = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.AccessBasedShareEnumeration.IsNull() && !data.AccessBasedShareEnumeration.IsUnknown() {
+		if v, ok := resultMap["access_based_share_enumeration"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AccessBasedShareEnumeration = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Audit.IsNull() && !data.Audit.IsUnknown() {
+		if v, ok := resultMap["audit"]; ok {
+			data.Audit = jsonKeepPriorIfSubset(data.Audit, v)
 		}
 	}
 	if data.Purpose.IsUnknown() {

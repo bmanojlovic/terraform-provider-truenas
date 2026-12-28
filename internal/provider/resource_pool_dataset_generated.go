@@ -62,6 +62,261 @@ type PoolDatasetResourceModel struct {
 	UserPropertiesUpdate  types.List   `tfsdk:"user_properties_update"`
 }
 
+func buildPoolDatasetCreateParams(ctx context.Context, data *PoolDatasetResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Comments.IsNull() && !data.Comments.IsUnknown() {
+		params["comments"] = data.Comments.ValueString()
+	}
+	if !data.Sync.IsNull() && !data.Sync.IsUnknown() {
+		params["sync"] = data.Sync.ValueString()
+	}
+	if !data.Snapdev.IsNull() && !data.Snapdev.IsUnknown() {
+		params["snapdev"] = data.Snapdev.ValueString()
+	}
+	if !data.Compression.IsNull() && !data.Compression.IsUnknown() {
+		params["compression"] = data.Compression.ValueString()
+	}
+	if !data.Exec.IsNull() && !data.Exec.IsUnknown() {
+		params["exec"] = data.Exec.ValueString()
+	}
+	if !data.Managedby.IsNull() && !data.Managedby.IsUnknown() {
+		params["managedby"] = data.Managedby.ValueString()
+	}
+	if !data.QuotaWarning.IsNull() && !data.QuotaWarning.IsUnknown() {
+		params["quota_warning"] = data.QuotaWarning.ValueInt64()
+	}
+	if !data.QuotaCritical.IsNull() && !data.QuotaCritical.IsUnknown() {
+		params["quota_critical"] = data.QuotaCritical.ValueInt64()
+	}
+	if !data.RefquotaWarning.IsNull() && !data.RefquotaWarning.IsUnknown() {
+		params["refquota_warning"] = data.RefquotaWarning.ValueInt64()
+	}
+	if !data.RefquotaCritical.IsNull() && !data.RefquotaCritical.IsUnknown() {
+		params["refquota_critical"] = data.RefquotaCritical.ValueInt64()
+	}
+	if !data.Reservation.IsNull() && !data.Reservation.IsUnknown() {
+		params["reservation"] = data.Reservation.ValueInt64()
+	}
+	if !data.Refreservation.IsNull() && !data.Refreservation.IsUnknown() {
+		params["refreservation"] = data.Refreservation.ValueInt64()
+	}
+	if !data.SpecialSmallBlockSize.IsNull() && !data.SpecialSmallBlockSize.IsUnknown() {
+		params["special_small_block_size"] = data.SpecialSmallBlockSize.ValueInt64()
+	}
+	if !data.Copies.IsNull() && !data.Copies.IsUnknown() {
+		params["copies"] = data.Copies.ValueInt64()
+	}
+	if !data.Snapdir.IsNull() && !data.Snapdir.IsUnknown() {
+		params["snapdir"] = data.Snapdir.ValueString()
+	}
+	if !data.Deduplication.IsNull() && !data.Deduplication.IsUnknown() {
+		params["deduplication"] = data.Deduplication.ValueString()
+	}
+	if !data.Checksum.IsNull() && !data.Checksum.IsUnknown() {
+		params["checksum"] = data.Checksum.ValueString()
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		params["readonly"] = data.Readonly.ValueString()
+	}
+	if !data.ShareType.IsNull() && !data.ShareType.IsUnknown() {
+		params["share_type"] = data.ShareType.ValueString()
+	}
+	if !data.EncryptionOptions.IsNull() && !data.EncryptionOptions.IsUnknown() {
+		var encryption_optionsObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.EncryptionOptions.ValueString()), &encryption_optionsObj); err != nil {
+			return nil, fmt.Errorf("failed to parse encryption_options: %s", err)
+		}
+		params["encryption_options"] = encryption_optionsObj
+	}
+	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
+		params["encryption"] = data.Encryption.ValueBool()
+	}
+	if !data.InheritEncryption.IsNull() && !data.InheritEncryption.IsUnknown() {
+		params["inherit_encryption"] = data.InheritEncryption.ValueBool()
+	}
+	if !data.UserProperties.IsNull() && !data.UserProperties.IsUnknown() {
+		var user_propertiesList []string
+		data.UserProperties.ElementsAs(ctx, &user_propertiesList, false)
+		var user_propertiesObjs []map[string]interface{}
+		for _, jsonStr := range user_propertiesList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse user_properties item: %s", err)
+			}
+			user_propertiesObjs = append(user_propertiesObjs, obj)
+		}
+		params["user_properties"] = user_propertiesObjs
+	}
+	if !data.CreateAncestors.IsNull() && !data.CreateAncestors.IsUnknown() {
+		params["create_ancestors"] = data.CreateAncestors.ValueBool()
+	}
+	if !data.Type.IsNull() && !data.Type.IsUnknown() {
+		params["type"] = data.Type.ValueString()
+	}
+	if !data.Aclmode.IsNull() && !data.Aclmode.IsUnknown() {
+		params["aclmode"] = data.Aclmode.ValueString()
+	}
+	if !data.Acltype.IsNull() && !data.Acltype.IsUnknown() {
+		params["acltype"] = data.Acltype.ValueString()
+	}
+	if !data.Atime.IsNull() && !data.Atime.IsUnknown() {
+		params["atime"] = data.Atime.ValueString()
+	}
+	if !data.Casesensitivity.IsNull() && !data.Casesensitivity.IsUnknown() {
+		params["casesensitivity"] = data.Casesensitivity.ValueString()
+	}
+	if !data.Quota.IsNull() && !data.Quota.IsUnknown() {
+		params["quota"] = data.Quota.ValueInt64()
+	}
+	if !data.Refquota.IsNull() && !data.Refquota.IsUnknown() {
+		params["refquota"] = data.Refquota.ValueInt64()
+	}
+	if !data.Recordsize.IsNull() && !data.Recordsize.IsUnknown() {
+		params["recordsize"] = data.Recordsize.ValueString()
+	}
+	if !data.ForceSize.IsNull() && !data.ForceSize.IsUnknown() {
+		params["force_size"] = data.ForceSize.ValueBool()
+	}
+	if !data.Sparse.IsNull() && !data.Sparse.IsUnknown() {
+		params["sparse"] = data.Sparse.ValueBool()
+	}
+	if !data.Volsize.IsNull() && !data.Volsize.IsUnknown() {
+		params["volsize"] = data.Volsize.ValueInt64()
+	}
+	if !data.Volblocksize.IsNull() && !data.Volblocksize.IsUnknown() {
+		params["volblocksize"] = data.Volblocksize.ValueString()
+	}
+	if !data.UserPropertiesUpdate.IsNull() && !data.UserPropertiesUpdate.IsUnknown() {
+		var user_properties_updateList []string
+		data.UserPropertiesUpdate.ElementsAs(ctx, &user_properties_updateList, false)
+		var user_properties_updateObjs []map[string]interface{}
+		for _, jsonStr := range user_properties_updateList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse user_properties_update item: %s", err)
+			}
+			user_properties_updateObjs = append(user_properties_updateObjs, obj)
+		}
+		params["user_properties_update"] = user_properties_updateObjs
+	}
+	return params, nil
+}
+
+func buildPoolDatasetUpdateParams(ctx context.Context, data *PoolDatasetResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Comments.IsNull() && !data.Comments.IsUnknown() {
+		params["comments"] = data.Comments.ValueString()
+	}
+	if !data.Sync.IsNull() && !data.Sync.IsUnknown() {
+		params["sync"] = data.Sync.ValueString()
+	}
+	if !data.Snapdev.IsNull() && !data.Snapdev.IsUnknown() {
+		params["snapdev"] = data.Snapdev.ValueString()
+	}
+	if !data.Compression.IsNull() && !data.Compression.IsUnknown() {
+		params["compression"] = data.Compression.ValueString()
+	}
+	if !data.Exec.IsNull() && !data.Exec.IsUnknown() {
+		params["exec"] = data.Exec.ValueString()
+	}
+	if !data.Managedby.IsNull() && !data.Managedby.IsUnknown() {
+		params["managedby"] = data.Managedby.ValueString()
+	}
+	if !data.QuotaWarning.IsNull() && !data.QuotaWarning.IsUnknown() {
+		params["quota_warning"] = data.QuotaWarning.ValueInt64()
+	}
+	if !data.QuotaCritical.IsNull() && !data.QuotaCritical.IsUnknown() {
+		params["quota_critical"] = data.QuotaCritical.ValueInt64()
+	}
+	if !data.RefquotaWarning.IsNull() && !data.RefquotaWarning.IsUnknown() {
+		params["refquota_warning"] = data.RefquotaWarning.ValueInt64()
+	}
+	if !data.RefquotaCritical.IsNull() && !data.RefquotaCritical.IsUnknown() {
+		params["refquota_critical"] = data.RefquotaCritical.ValueInt64()
+	}
+	if !data.Reservation.IsNull() && !data.Reservation.IsUnknown() {
+		params["reservation"] = data.Reservation.ValueInt64()
+	}
+	if !data.Refreservation.IsNull() && !data.Refreservation.IsUnknown() {
+		params["refreservation"] = data.Refreservation.ValueInt64()
+	}
+	if !data.SpecialSmallBlockSize.IsNull() && !data.SpecialSmallBlockSize.IsUnknown() {
+		params["special_small_block_size"] = data.SpecialSmallBlockSize.ValueInt64()
+	}
+	if !data.Copies.IsNull() && !data.Copies.IsUnknown() {
+		params["copies"] = data.Copies.ValueInt64()
+	}
+	if !data.Snapdir.IsNull() && !data.Snapdir.IsUnknown() {
+		params["snapdir"] = data.Snapdir.ValueString()
+	}
+	if !data.Deduplication.IsNull() && !data.Deduplication.IsUnknown() {
+		params["deduplication"] = data.Deduplication.ValueString()
+	}
+	if !data.Checksum.IsNull() && !data.Checksum.IsUnknown() {
+		params["checksum"] = data.Checksum.ValueString()
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		params["readonly"] = data.Readonly.ValueString()
+	}
+	if !data.UserProperties.IsNull() && !data.UserProperties.IsUnknown() {
+		var user_propertiesList []string
+		data.UserProperties.ElementsAs(ctx, &user_propertiesList, false)
+		var user_propertiesObjs []map[string]interface{}
+		for _, jsonStr := range user_propertiesList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse user_properties item: %s", err)
+			}
+			user_propertiesObjs = append(user_propertiesObjs, obj)
+		}
+		params["user_properties"] = user_propertiesObjs
+	}
+	if !data.CreateAncestors.IsNull() && !data.CreateAncestors.IsUnknown() {
+		params["create_ancestors"] = data.CreateAncestors.ValueBool()
+	}
+	if !data.ForceSize.IsNull() && !data.ForceSize.IsUnknown() {
+		params["force_size"] = data.ForceSize.ValueBool()
+	}
+	if !data.Volsize.IsNull() && !data.Volsize.IsUnknown() {
+		params["volsize"] = data.Volsize.ValueInt64()
+	}
+	if !data.Aclmode.IsNull() && !data.Aclmode.IsUnknown() {
+		params["aclmode"] = data.Aclmode.ValueString()
+	}
+	if !data.Acltype.IsNull() && !data.Acltype.IsUnknown() {
+		params["acltype"] = data.Acltype.ValueString()
+	}
+	if !data.Atime.IsNull() && !data.Atime.IsUnknown() {
+		params["atime"] = data.Atime.ValueString()
+	}
+	if !data.Quota.IsNull() && !data.Quota.IsUnknown() {
+		params["quota"] = data.Quota.ValueInt64()
+	}
+	if !data.Refquota.IsNull() && !data.Refquota.IsUnknown() {
+		params["refquota"] = data.Refquota.ValueInt64()
+	}
+	if !data.Recordsize.IsNull() && !data.Recordsize.IsUnknown() {
+		params["recordsize"] = data.Recordsize.ValueString()
+	}
+	if !data.UserPropertiesUpdate.IsNull() && !data.UserPropertiesUpdate.IsUnknown() {
+		var user_properties_updateList []string
+		data.UserPropertiesUpdate.ElementsAs(ctx, &user_properties_updateList, false)
+		var user_properties_updateObjs []map[string]interface{}
+		for _, jsonStr := range user_properties_updateList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse user_properties_update item: %s", err)
+			}
+			user_properties_updateObjs = append(user_properties_updateObjs, obj)
+		}
+		params["user_properties_update"] = user_properties_updateObjs
+	}
+	return params, nil
+}
+
 func NewPoolDatasetResource() resource.Resource {
 	return &PoolDatasetResource{}
 }
@@ -302,147 +557,10 @@ func (r *PoolDatasetResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Comments.IsNull() && !data.Comments.IsUnknown() {
-		params["comments"] = data.Comments.ValueString()
-	}
-	if !data.Sync.IsNull() && !data.Sync.IsUnknown() {
-		params["sync"] = data.Sync.ValueString()
-	}
-	if !data.Snapdev.IsNull() && !data.Snapdev.IsUnknown() {
-		params["snapdev"] = data.Snapdev.ValueString()
-	}
-	if !data.Compression.IsNull() && !data.Compression.IsUnknown() {
-		params["compression"] = data.Compression.ValueString()
-	}
-	if !data.Exec.IsNull() && !data.Exec.IsUnknown() {
-		params["exec"] = data.Exec.ValueString()
-	}
-	if !data.Managedby.IsNull() && !data.Managedby.IsUnknown() {
-		params["managedby"] = data.Managedby.ValueString()
-	}
-	if !data.QuotaWarning.IsNull() && !data.QuotaWarning.IsUnknown() {
-		params["quota_warning"] = data.QuotaWarning.ValueInt64()
-	}
-	if !data.QuotaCritical.IsNull() && !data.QuotaCritical.IsUnknown() {
-		params["quota_critical"] = data.QuotaCritical.ValueInt64()
-	}
-	if !data.RefquotaWarning.IsNull() && !data.RefquotaWarning.IsUnknown() {
-		params["refquota_warning"] = data.RefquotaWarning.ValueInt64()
-	}
-	if !data.RefquotaCritical.IsNull() && !data.RefquotaCritical.IsUnknown() {
-		params["refquota_critical"] = data.RefquotaCritical.ValueInt64()
-	}
-	if !data.Reservation.IsNull() && !data.Reservation.IsUnknown() {
-		params["reservation"] = data.Reservation.ValueInt64()
-	}
-	if !data.Refreservation.IsNull() && !data.Refreservation.IsUnknown() {
-		params["refreservation"] = data.Refreservation.ValueInt64()
-	}
-	if !data.SpecialSmallBlockSize.IsNull() && !data.SpecialSmallBlockSize.IsUnknown() {
-		params["special_small_block_size"] = data.SpecialSmallBlockSize.ValueInt64()
-	}
-	if !data.Copies.IsNull() && !data.Copies.IsUnknown() {
-		params["copies"] = data.Copies.ValueInt64()
-	}
-	if !data.Snapdir.IsNull() && !data.Snapdir.IsUnknown() {
-		params["snapdir"] = data.Snapdir.ValueString()
-	}
-	if !data.Deduplication.IsNull() && !data.Deduplication.IsUnknown() {
-		params["deduplication"] = data.Deduplication.ValueString()
-	}
-	if !data.Checksum.IsNull() && !data.Checksum.IsUnknown() {
-		params["checksum"] = data.Checksum.ValueString()
-	}
-	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
-		params["readonly"] = data.Readonly.ValueString()
-	}
-	if !data.ShareType.IsNull() && !data.ShareType.IsUnknown() {
-		params["share_type"] = data.ShareType.ValueString()
-	}
-	if !data.EncryptionOptions.IsNull() && !data.EncryptionOptions.IsUnknown() {
-		var encryption_optionsObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.EncryptionOptions.ValueString()), &encryption_optionsObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse encryption_options: %s", err))
-			return
-		}
-		params["encryption_options"] = encryption_optionsObj
-	}
-	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
-		params["encryption"] = data.Encryption.ValueBool()
-	}
-	if !data.InheritEncryption.IsNull() && !data.InheritEncryption.IsUnknown() {
-		params["inherit_encryption"] = data.InheritEncryption.ValueBool()
-	}
-	if !data.UserProperties.IsNull() && !data.UserProperties.IsUnknown() {
-		var user_propertiesList []string
-		data.UserProperties.ElementsAs(ctx, &user_propertiesList, false)
-		var user_propertiesObjs []map[string]interface{}
-		for _, jsonStr := range user_propertiesList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse user_properties item: %s", err))
-				return
-			}
-			user_propertiesObjs = append(user_propertiesObjs, obj)
-		}
-		params["user_properties"] = user_propertiesObjs
-	}
-	if !data.CreateAncestors.IsNull() && !data.CreateAncestors.IsUnknown() {
-		params["create_ancestors"] = data.CreateAncestors.ValueBool()
-	}
-	if !data.Type.IsNull() && !data.Type.IsUnknown() {
-		params["type"] = data.Type.ValueString()
-	}
-	if !data.Aclmode.IsNull() && !data.Aclmode.IsUnknown() {
-		params["aclmode"] = data.Aclmode.ValueString()
-	}
-	if !data.Acltype.IsNull() && !data.Acltype.IsUnknown() {
-		params["acltype"] = data.Acltype.ValueString()
-	}
-	if !data.Atime.IsNull() && !data.Atime.IsUnknown() {
-		params["atime"] = data.Atime.ValueString()
-	}
-	if !data.Casesensitivity.IsNull() && !data.Casesensitivity.IsUnknown() {
-		params["casesensitivity"] = data.Casesensitivity.ValueString()
-	}
-	if !data.Quota.IsNull() && !data.Quota.IsUnknown() {
-		params["quota"] = data.Quota.ValueInt64()
-	}
-	if !data.Refquota.IsNull() && !data.Refquota.IsUnknown() {
-		params["refquota"] = data.Refquota.ValueInt64()
-	}
-	if !data.Recordsize.IsNull() && !data.Recordsize.IsUnknown() {
-		params["recordsize"] = data.Recordsize.ValueString()
-	}
-	if !data.ForceSize.IsNull() && !data.ForceSize.IsUnknown() {
-		params["force_size"] = data.ForceSize.ValueBool()
-	}
-	if !data.Sparse.IsNull() && !data.Sparse.IsUnknown() {
-		params["sparse"] = data.Sparse.ValueBool()
-	}
-	if !data.Volsize.IsNull() && !data.Volsize.IsUnknown() {
-		params["volsize"] = data.Volsize.ValueInt64()
-	}
-	if !data.Volblocksize.IsNull() && !data.Volblocksize.IsUnknown() {
-		params["volblocksize"] = data.Volblocksize.ValueString()
-	}
-	if !data.UserPropertiesUpdate.IsNull() && !data.UserPropertiesUpdate.IsUnknown() {
-		var user_properties_updateList []string
-		data.UserPropertiesUpdate.ElementsAs(ctx, &user_properties_updateList, false)
-		var user_properties_updateObjs []map[string]interface{}
-		for _, jsonStr := range user_properties_updateList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse user_properties_update item: %s", err))
-				return
-			}
-			user_properties_updateObjs = append(user_properties_updateObjs, obj)
-		}
-		params["user_properties_update"] = user_properties_updateObjs
+	params, err := buildPoolDatasetCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("pool.dataset.create", params)
@@ -531,6 +649,381 @@ func (r *PoolDatasetResource) Create(ctx context.Context, req resource.CreateReq
 			}
 		default:
 			data.Volblocksize = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Comments.IsNull() && !data.Comments.IsUnknown() {
+		if v, ok := resultMap["comments"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comments = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comments = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comments = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Sync.IsNull() && !data.Sync.IsUnknown() {
+		if v, ok := resultMap["sync"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Sync = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Sync = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Sync = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Snapdev.IsNull() && !data.Snapdev.IsUnknown() {
+		if v, ok := resultMap["snapdev"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Snapdev = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Snapdev = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Snapdev = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Compression.IsNull() && !data.Compression.IsUnknown() {
+		if v, ok := resultMap["compression"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Compression = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Compression = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Compression = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Exec.IsNull() && !data.Exec.IsUnknown() {
+		if v, ok := resultMap["exec"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Exec = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Exec = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Exec = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Managedby.IsNull() && !data.Managedby.IsUnknown() {
+		if v, ok := resultMap["managedby"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Managedby = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Managedby = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Managedby = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.QuotaWarning.IsNull() && !data.QuotaWarning.IsUnknown() {
+		if v, ok := resultMap["quota_warning"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.QuotaWarning = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.QuotaWarning = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.QuotaCritical.IsNull() && !data.QuotaCritical.IsUnknown() {
+		if v, ok := resultMap["quota_critical"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.QuotaCritical = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.QuotaCritical = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.RefquotaWarning.IsNull() && !data.RefquotaWarning.IsUnknown() {
+		if v, ok := resultMap["refquota_warning"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.RefquotaWarning = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.RefquotaWarning = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.RefquotaCritical.IsNull() && !data.RefquotaCritical.IsUnknown() {
+		if v, ok := resultMap["refquota_critical"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.RefquotaCritical = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.RefquotaCritical = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Reservation.IsNull() && !data.Reservation.IsUnknown() {
+		if v, ok := resultMap["reservation"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Reservation = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Reservation = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Refreservation.IsNull() && !data.Refreservation.IsUnknown() {
+		if v, ok := resultMap["refreservation"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Refreservation = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Refreservation = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.SpecialSmallBlockSize.IsNull() && !data.SpecialSmallBlockSize.IsUnknown() {
+		if v, ok := resultMap["special_small_block_size"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.SpecialSmallBlockSize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.SpecialSmallBlockSize = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Copies.IsNull() && !data.Copies.IsUnknown() {
+		if v, ok := resultMap["copies"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Copies = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Copies = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Snapdir.IsNull() && !data.Snapdir.IsUnknown() {
+		if v, ok := resultMap["snapdir"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Snapdir = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Snapdir = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Snapdir = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Deduplication.IsNull() && !data.Deduplication.IsUnknown() {
+		if v, ok := resultMap["deduplication"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Deduplication = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Deduplication = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Deduplication = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Checksum.IsNull() && !data.Checksum.IsUnknown() {
+		if v, ok := resultMap["checksum"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Checksum = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Checksum = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Checksum = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		if v, ok := resultMap["readonly"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Readonly = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Readonly = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Readonly = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.UserProperties.IsNull() && !data.UserProperties.IsUnknown() {
+		if v, ok := resultMap["user_properties"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.UserProperties, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.CreateAncestors.IsNull() && !data.CreateAncestors.IsUnknown() {
+		if v, ok := resultMap["create_ancestors"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.CreateAncestors = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Aclmode.IsNull() && !data.Aclmode.IsUnknown() {
+		if v, ok := resultMap["aclmode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Aclmode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Aclmode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Aclmode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Acltype.IsNull() && !data.Acltype.IsUnknown() {
+		if v, ok := resultMap["acltype"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Acltype = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Acltype = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Acltype = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Atime.IsNull() && !data.Atime.IsUnknown() {
+		if v, ok := resultMap["atime"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Atime = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Atime = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Atime = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Quota.IsNull() && !data.Quota.IsUnknown() {
+		if v, ok := resultMap["quota"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Quota = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Quota = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Refquota.IsNull() && !data.Refquota.IsUnknown() {
+		if v, ok := resultMap["refquota"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Refquota = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Refquota = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Recordsize.IsNull() && !data.Recordsize.IsUnknown() {
+		if v, ok := resultMap["recordsize"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Recordsize = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Recordsize = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Recordsize = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.ForceSize.IsNull() && !data.ForceSize.IsUnknown() {
+		if v, ok := resultMap["force_size"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.ForceSize = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Volsize.IsNull() && !data.Volsize.IsUnknown() {
+		if v, ok := resultMap["volsize"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Volsize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Volsize = types.Int64Value(int64(fv))
+					}
+				}
+			}
 		}
 	}
 	if data.Comments.IsUnknown() {
@@ -677,6 +1170,7 @@ func (r *PoolDatasetResource) Read(ctx context.Context, req resource.ReadRequest
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Comments.IsNull() && data.Sync.IsNull() && data.Snapdev.IsNull() && data.Compression.IsNull() && data.Exec.IsNull() && data.Managedby.IsNull() && data.QuotaWarning.IsNull() && data.QuotaCritical.IsNull() && data.RefquotaWarning.IsNull() && data.RefquotaCritical.IsNull() && data.Reservation.IsNull() && data.Refreservation.IsNull() && data.SpecialSmallBlockSize.IsNull() && data.Copies.IsNull() && data.Snapdir.IsNull() && data.Deduplication.IsNull() && data.Checksum.IsNull() && data.Readonly.IsNull() && data.ShareType.IsNull() && data.EncryptionOptions.IsNull() && data.Encryption.IsNull() && data.InheritEncryption.IsNull() && data.UserProperties.IsNull() && data.CreateAncestors.IsNull() && data.Type.IsNull() && data.Aclmode.IsNull() && data.Acltype.IsNull() && data.Atime.IsNull() && data.Casesensitivity.IsNull() && data.Quota.IsNull() && data.Refquota.IsNull() && data.Recordsize.IsNull() && data.ForceSize.IsNull() && data.Sparse.IsNull() && data.Volsize.IsNull() && data.Volblocksize.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -728,6 +1222,381 @@ func (r *PoolDatasetResource) Read(ctx context.Context, req resource.ReadRequest
 			}
 		default:
 			data.Volblocksize = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.Comments.IsNull() && !data.Comments.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["comments"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comments = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comments = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comments = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Sync.IsNull() && !data.Sync.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["sync"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Sync = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Sync = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Sync = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Snapdev.IsNull() && !data.Snapdev.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["snapdev"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Snapdev = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Snapdev = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Snapdev = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Compression.IsNull() && !data.Compression.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["compression"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Compression = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Compression = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Compression = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Exec.IsNull() && !data.Exec.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["exec"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Exec = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Exec = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Exec = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Managedby.IsNull() && !data.Managedby.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["managedby"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Managedby = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Managedby = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Managedby = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.QuotaWarning.IsNull() && !data.QuotaWarning.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["quota_warning"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.QuotaWarning = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.QuotaWarning = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.QuotaCritical.IsNull() && !data.QuotaCritical.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["quota_critical"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.QuotaCritical = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.QuotaCritical = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.RefquotaWarning.IsNull() && !data.RefquotaWarning.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["refquota_warning"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.RefquotaWarning = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.RefquotaWarning = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.RefquotaCritical.IsNull() && !data.RefquotaCritical.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["refquota_critical"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.RefquotaCritical = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.RefquotaCritical = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Reservation.IsNull() && !data.Reservation.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["reservation"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Reservation = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Reservation = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Refreservation.IsNull() && !data.Refreservation.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["refreservation"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Refreservation = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Refreservation = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.SpecialSmallBlockSize.IsNull() && !data.SpecialSmallBlockSize.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["special_small_block_size"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.SpecialSmallBlockSize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.SpecialSmallBlockSize = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Copies.IsNull() && !data.Copies.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["copies"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Copies = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Copies = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Snapdir.IsNull() && !data.Snapdir.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["snapdir"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Snapdir = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Snapdir = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Snapdir = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Deduplication.IsNull() && !data.Deduplication.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["deduplication"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Deduplication = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Deduplication = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Deduplication = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Checksum.IsNull() && !data.Checksum.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["checksum"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Checksum = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Checksum = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Checksum = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Readonly.IsNull() && !data.Readonly.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["readonly"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Readonly = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Readonly = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Readonly = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.UserProperties.IsNull() && !data.UserProperties.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["user_properties"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.UserProperties, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.CreateAncestors.IsNull() && !data.CreateAncestors.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["create_ancestors"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.CreateAncestors = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Aclmode.IsNull() && !data.Aclmode.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["aclmode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Aclmode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Aclmode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Aclmode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Acltype.IsNull() && !data.Acltype.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["acltype"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Acltype = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Acltype = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Acltype = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Atime.IsNull() && !data.Atime.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["atime"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Atime = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Atime = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Atime = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Quota.IsNull() && !data.Quota.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["quota"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Quota = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Quota = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Refquota.IsNull() && !data.Refquota.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["refquota"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Refquota = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Refquota = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Recordsize.IsNull() && !data.Recordsize.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["recordsize"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Recordsize = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Recordsize = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Recordsize = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.ForceSize.IsNull() && !data.ForceSize.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["force_size"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.ForceSize = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Volsize.IsNull() && !data.Volsize.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["volsize"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Volsize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Volsize = types.Int64Value(int64(fv))
+					}
+				}
+			}
 		}
 	}
 	if data.Comments.IsUnknown() {
@@ -859,115 +1728,10 @@ func (r *PoolDatasetResource) Update(ctx context.Context, req resource.UpdateReq
 	var err error
 	id = state.ID.ValueString()
 
-	params := map[string]interface{}{}
-	if !data.Comments.IsNull() && !data.Comments.IsUnknown() {
-		params["comments"] = data.Comments.ValueString()
-	}
-	if !data.Sync.IsNull() && !data.Sync.IsUnknown() {
-		params["sync"] = data.Sync.ValueString()
-	}
-	if !data.Snapdev.IsNull() && !data.Snapdev.IsUnknown() {
-		params["snapdev"] = data.Snapdev.ValueString()
-	}
-	if !data.Compression.IsNull() && !data.Compression.IsUnknown() {
-		params["compression"] = data.Compression.ValueString()
-	}
-	if !data.Exec.IsNull() && !data.Exec.IsUnknown() {
-		params["exec"] = data.Exec.ValueString()
-	}
-	if !data.Managedby.IsNull() && !data.Managedby.IsUnknown() {
-		params["managedby"] = data.Managedby.ValueString()
-	}
-	if !data.QuotaWarning.IsNull() && !data.QuotaWarning.IsUnknown() {
-		params["quota_warning"] = data.QuotaWarning.ValueInt64()
-	}
-	if !data.QuotaCritical.IsNull() && !data.QuotaCritical.IsUnknown() {
-		params["quota_critical"] = data.QuotaCritical.ValueInt64()
-	}
-	if !data.RefquotaWarning.IsNull() && !data.RefquotaWarning.IsUnknown() {
-		params["refquota_warning"] = data.RefquotaWarning.ValueInt64()
-	}
-	if !data.RefquotaCritical.IsNull() && !data.RefquotaCritical.IsUnknown() {
-		params["refquota_critical"] = data.RefquotaCritical.ValueInt64()
-	}
-	if !data.Reservation.IsNull() && !data.Reservation.IsUnknown() {
-		params["reservation"] = data.Reservation.ValueInt64()
-	}
-	if !data.Refreservation.IsNull() && !data.Refreservation.IsUnknown() {
-		params["refreservation"] = data.Refreservation.ValueInt64()
-	}
-	if !data.SpecialSmallBlockSize.IsNull() && !data.SpecialSmallBlockSize.IsUnknown() {
-		params["special_small_block_size"] = data.SpecialSmallBlockSize.ValueInt64()
-	}
-	if !data.Copies.IsNull() && !data.Copies.IsUnknown() {
-		params["copies"] = data.Copies.ValueInt64()
-	}
-	if !data.Snapdir.IsNull() && !data.Snapdir.IsUnknown() {
-		params["snapdir"] = data.Snapdir.ValueString()
-	}
-	if !data.Deduplication.IsNull() && !data.Deduplication.IsUnknown() {
-		params["deduplication"] = data.Deduplication.ValueString()
-	}
-	if !data.Checksum.IsNull() && !data.Checksum.IsUnknown() {
-		params["checksum"] = data.Checksum.ValueString()
-	}
-	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
-		params["readonly"] = data.Readonly.ValueString()
-	}
-	if !data.UserProperties.IsNull() && !data.UserProperties.IsUnknown() {
-		var user_propertiesList []string
-		data.UserProperties.ElementsAs(ctx, &user_propertiesList, false)
-		var user_propertiesObjs []map[string]interface{}
-		for _, jsonStr := range user_propertiesList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse user_properties item: %s", err))
-				return
-			}
-			user_propertiesObjs = append(user_propertiesObjs, obj)
-		}
-		params["user_properties"] = user_propertiesObjs
-	}
-	if !data.CreateAncestors.IsNull() && !data.CreateAncestors.IsUnknown() {
-		params["create_ancestors"] = data.CreateAncestors.ValueBool()
-	}
-	if !data.ForceSize.IsNull() && !data.ForceSize.IsUnknown() {
-		params["force_size"] = data.ForceSize.ValueBool()
-	}
-	if !data.Volsize.IsNull() && !data.Volsize.IsUnknown() {
-		params["volsize"] = data.Volsize.ValueInt64()
-	}
-	if !data.Aclmode.IsNull() && !data.Aclmode.IsUnknown() {
-		params["aclmode"] = data.Aclmode.ValueString()
-	}
-	if !data.Acltype.IsNull() && !data.Acltype.IsUnknown() {
-		params["acltype"] = data.Acltype.ValueString()
-	}
-	if !data.Atime.IsNull() && !data.Atime.IsUnknown() {
-		params["atime"] = data.Atime.ValueString()
-	}
-	if !data.Quota.IsNull() && !data.Quota.IsUnknown() {
-		params["quota"] = data.Quota.ValueInt64()
-	}
-	if !data.Refquota.IsNull() && !data.Refquota.IsUnknown() {
-		params["refquota"] = data.Refquota.ValueInt64()
-	}
-	if !data.Recordsize.IsNull() && !data.Recordsize.IsUnknown() {
-		params["recordsize"] = data.Recordsize.ValueString()
-	}
-	if !data.UserPropertiesUpdate.IsNull() && !data.UserPropertiesUpdate.IsUnknown() {
-		var user_properties_updateList []string
-		data.UserPropertiesUpdate.ElementsAs(ctx, &user_properties_updateList, false)
-		var user_properties_updateObjs []map[string]interface{}
-		for _, jsonStr := range user_properties_updateList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse user_properties_update item: %s", err))
-				return
-			}
-			user_properties_updateObjs = append(user_properties_updateObjs, obj)
-		}
-		params["user_properties_update"] = user_properties_updateObjs
+	params, err := buildPoolDatasetUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("pool.dataset.update", []interface{}{id, params})
@@ -1044,6 +1808,381 @@ func (r *PoolDatasetResource) Update(ctx context.Context, req resource.UpdateReq
 			}
 		default:
 			data.Volblocksize = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Comments.IsNull() && !data.Comments.IsUnknown() {
+		if v, ok := resultMap["comments"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comments = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comments = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comments = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Sync.IsNull() && !data.Sync.IsUnknown() {
+		if v, ok := resultMap["sync"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Sync = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Sync = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Sync = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Snapdev.IsNull() && !data.Snapdev.IsUnknown() {
+		if v, ok := resultMap["snapdev"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Snapdev = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Snapdev = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Snapdev = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Compression.IsNull() && !data.Compression.IsUnknown() {
+		if v, ok := resultMap["compression"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Compression = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Compression = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Compression = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Exec.IsNull() && !data.Exec.IsUnknown() {
+		if v, ok := resultMap["exec"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Exec = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Exec = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Exec = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Managedby.IsNull() && !data.Managedby.IsUnknown() {
+		if v, ok := resultMap["managedby"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Managedby = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Managedby = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Managedby = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.QuotaWarning.IsNull() && !data.QuotaWarning.IsUnknown() {
+		if v, ok := resultMap["quota_warning"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.QuotaWarning = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.QuotaWarning = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.QuotaCritical.IsNull() && !data.QuotaCritical.IsUnknown() {
+		if v, ok := resultMap["quota_critical"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.QuotaCritical = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.QuotaCritical = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.RefquotaWarning.IsNull() && !data.RefquotaWarning.IsUnknown() {
+		if v, ok := resultMap["refquota_warning"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.RefquotaWarning = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.RefquotaWarning = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.RefquotaCritical.IsNull() && !data.RefquotaCritical.IsUnknown() {
+		if v, ok := resultMap["refquota_critical"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.RefquotaCritical = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.RefquotaCritical = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Reservation.IsNull() && !data.Reservation.IsUnknown() {
+		if v, ok := resultMap["reservation"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Reservation = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Reservation = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Refreservation.IsNull() && !data.Refreservation.IsUnknown() {
+		if v, ok := resultMap["refreservation"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Refreservation = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Refreservation = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.SpecialSmallBlockSize.IsNull() && !data.SpecialSmallBlockSize.IsUnknown() {
+		if v, ok := resultMap["special_small_block_size"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.SpecialSmallBlockSize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.SpecialSmallBlockSize = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Copies.IsNull() && !data.Copies.IsUnknown() {
+		if v, ok := resultMap["copies"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Copies = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Copies = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Snapdir.IsNull() && !data.Snapdir.IsUnknown() {
+		if v, ok := resultMap["snapdir"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Snapdir = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Snapdir = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Snapdir = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Deduplication.IsNull() && !data.Deduplication.IsUnknown() {
+		if v, ok := resultMap["deduplication"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Deduplication = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Deduplication = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Deduplication = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Checksum.IsNull() && !data.Checksum.IsUnknown() {
+		if v, ok := resultMap["checksum"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Checksum = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Checksum = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Checksum = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		if v, ok := resultMap["readonly"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Readonly = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Readonly = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Readonly = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.UserProperties.IsNull() && !data.UserProperties.IsUnknown() {
+		if v, ok := resultMap["user_properties"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.UserProperties, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.CreateAncestors.IsNull() && !data.CreateAncestors.IsUnknown() {
+		if v, ok := resultMap["create_ancestors"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.CreateAncestors = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Aclmode.IsNull() && !data.Aclmode.IsUnknown() {
+		if v, ok := resultMap["aclmode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Aclmode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Aclmode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Aclmode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Acltype.IsNull() && !data.Acltype.IsUnknown() {
+		if v, ok := resultMap["acltype"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Acltype = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Acltype = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Acltype = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Atime.IsNull() && !data.Atime.IsUnknown() {
+		if v, ok := resultMap["atime"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Atime = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Atime = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Atime = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Quota.IsNull() && !data.Quota.IsUnknown() {
+		if v, ok := resultMap["quota"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Quota = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Quota = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Refquota.IsNull() && !data.Refquota.IsUnknown() {
+		if v, ok := resultMap["refquota"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Refquota = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Refquota = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Recordsize.IsNull() && !data.Recordsize.IsUnknown() {
+		if v, ok := resultMap["recordsize"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Recordsize = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Recordsize = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Recordsize = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.ForceSize.IsNull() && !data.ForceSize.IsUnknown() {
+		if v, ok := resultMap["force_size"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.ForceSize = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Volsize.IsNull() && !data.Volsize.IsUnknown() {
+		if v, ok := resultMap["volsize"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Volsize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Volsize = types.Int64Value(int64(fv))
+					}
+				}
+			}
 		}
 	}
 	if data.Comments.IsUnknown() {

@@ -124,10 +124,10 @@ func (d *DockerNetworksDataSource) Read(ctx context.Context, req datasource.Read
 
 		itemModel := DockerNetworksItemModel{}
 		if v, ok := resultMap["ipam"]; ok && v != nil {
-			itemModel.Ipam = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Ipam = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["labels"]; ok && v != nil {
-			itemModel.Labels = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Labels = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["created"]; ok && v != nil {
 			itemModel.Created = types.StringValue(fmt.Sprintf("%v", v))

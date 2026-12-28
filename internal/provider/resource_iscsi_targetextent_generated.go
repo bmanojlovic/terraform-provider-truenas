@@ -25,6 +25,34 @@ type IscsiTargetextentResourceModel struct {
 	Extent types.Int64  `tfsdk:"extent"`
 }
 
+func buildIscsiTargetextentCreateParams(ctx context.Context, data *IscsiTargetextentResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Target.IsNull() && !data.Target.IsUnknown() {
+		params["target"] = data.Target.ValueInt64()
+	}
+	if !data.Lunid.IsNull() && !data.Lunid.IsUnknown() {
+		params["lunid"] = data.Lunid.ValueInt64()
+	}
+	if !data.Extent.IsNull() && !data.Extent.IsUnknown() {
+		params["extent"] = data.Extent.ValueInt64()
+	}
+	return params, nil
+}
+
+func buildIscsiTargetextentUpdateParams(ctx context.Context, data *IscsiTargetextentResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Target.IsNull() && !data.Target.IsUnknown() {
+		params["target"] = data.Target.ValueInt64()
+	}
+	if !data.Lunid.IsNull() && !data.Lunid.IsUnknown() {
+		params["lunid"] = data.Lunid.ValueInt64()
+	}
+	if !data.Extent.IsNull() && !data.Extent.IsUnknown() {
+		params["extent"] = data.Extent.ValueInt64()
+	}
+	return params, nil
+}
+
 func NewIscsiTargetextentResource() resource.Resource {
 	return &IscsiTargetextentResource{}
 }
@@ -80,15 +108,10 @@ func (r *IscsiTargetextentResource) Create(ctx context.Context, req resource.Cre
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Target.IsNull() && !data.Target.IsUnknown() {
-		params["target"] = data.Target.ValueInt64()
-	}
-	if !data.Lunid.IsNull() && !data.Lunid.IsUnknown() {
-		params["lunid"] = data.Lunid.ValueInt64()
-	}
-	if !data.Extent.IsNull() && !data.Extent.IsUnknown() {
-		params["extent"] = data.Extent.ValueInt64()
+	params, err := buildIscsiTargetextentCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("iscsi.targetextent.create", params)
@@ -281,15 +304,10 @@ func (r *IscsiTargetextentResource) Update(ctx context.Context, req resource.Upd
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Target.IsNull() && !data.Target.IsUnknown() {
-		params["target"] = data.Target.ValueInt64()
-	}
-	if !data.Lunid.IsNull() && !data.Lunid.IsUnknown() {
-		params["lunid"] = data.Lunid.ValueInt64()
-	}
-	if !data.Extent.IsNull() && !data.Extent.IsUnknown() {
-		params["extent"] = data.Extent.ValueInt64()
+	params, err := buildIscsiTargetextentUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("iscsi.targetextent.update", []interface{}{id, params})

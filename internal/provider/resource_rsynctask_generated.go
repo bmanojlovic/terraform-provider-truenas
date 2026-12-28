@@ -48,6 +48,172 @@ type RsynctaskResourceModel struct {
 	SshKeyscan     types.Bool   `tfsdk:"ssh_keyscan"`
 }
 
+func buildRsynctaskCreateParams(ctx context.Context, data *RsynctaskResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Path.IsNull() && !data.Path.IsUnknown() {
+		params["path"] = data.Path.ValueString()
+	}
+	if !data.User.IsNull() && !data.User.IsUnknown() {
+		params["user"] = data.User.ValueString()
+	}
+	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
+		params["mode"] = data.Mode.ValueString()
+	}
+	if !data.Remotehost.IsNull() && !data.Remotehost.IsUnknown() {
+		params["remotehost"] = data.Remotehost.ValueString()
+	}
+	if !data.Remoteport.IsNull() && !data.Remoteport.IsUnknown() {
+		params["remoteport"] = data.Remoteport.ValueInt64()
+	}
+	if !data.Remotemodule.IsNull() && !data.Remotemodule.IsUnknown() {
+		params["remotemodule"] = data.Remotemodule.ValueString()
+	}
+	if !data.SshCredentials.IsNull() && !data.SshCredentials.IsUnknown() {
+		params["ssh_credentials"] = data.SshCredentials.ValueInt64()
+	}
+	if !data.Remotepath.IsNull() && !data.Remotepath.IsUnknown() {
+		params["remotepath"] = data.Remotepath.ValueString()
+	}
+	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
+		params["direction"] = data.Direction.ValueString()
+	}
+	if !data.Desc.IsNull() && !data.Desc.IsUnknown() {
+		params["desc"] = data.Desc.ValueString()
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		params["recursive"] = data.Recursive.ValueBool()
+	}
+	if !data.Times.IsNull() && !data.Times.IsUnknown() {
+		params["times"] = data.Times.ValueBool()
+	}
+	if !data.Compress.IsNull() && !data.Compress.IsUnknown() {
+		params["compress"] = data.Compress.ValueBool()
+	}
+	if !data.Archive.IsNull() && !data.Archive.IsUnknown() {
+		params["archive"] = data.Archive.ValueBool()
+	}
+	if !data.Delete.IsNull() && !data.Delete.IsUnknown() {
+		params["delete"] = data.Delete.ValueBool()
+	}
+	if !data.Quiet.IsNull() && !data.Quiet.IsUnknown() {
+		params["quiet"] = data.Quiet.ValueBool()
+	}
+	if !data.Preserveperm.IsNull() && !data.Preserveperm.IsUnknown() {
+		params["preserveperm"] = data.Preserveperm.ValueBool()
+	}
+	if !data.Preserveattr.IsNull() && !data.Preserveattr.IsUnknown() {
+		params["preserveattr"] = data.Preserveattr.ValueBool()
+	}
+	if !data.Delayupdates.IsNull() && !data.Delayupdates.IsUnknown() {
+		params["delayupdates"] = data.Delayupdates.ValueBool()
+	}
+	if !data.Extra.IsNull() && !data.Extra.IsUnknown() {
+		var extraList []string
+		data.Extra.ElementsAs(ctx, &extraList, false)
+		params["extra"] = extraList
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.ValidateRpath.IsNull() && !data.ValidateRpath.IsUnknown() {
+		params["validate_rpath"] = data.ValidateRpath.ValueBool()
+	}
+	if !data.SshKeyscan.IsNull() && !data.SshKeyscan.IsUnknown() {
+		params["ssh_keyscan"] = data.SshKeyscan.ValueBool()
+	}
+	return params, nil
+}
+
+func buildRsynctaskUpdateParams(ctx context.Context, data *RsynctaskResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Path.IsNull() && !data.Path.IsUnknown() {
+		params["path"] = data.Path.ValueString()
+	}
+	if !data.User.IsNull() && !data.User.IsUnknown() {
+		params["user"] = data.User.ValueString()
+	}
+	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
+		params["mode"] = data.Mode.ValueString()
+	}
+	if !data.Remotehost.IsNull() && !data.Remotehost.IsUnknown() {
+		params["remotehost"] = data.Remotehost.ValueString()
+	}
+	if !data.Remoteport.IsNull() && !data.Remoteport.IsUnknown() {
+		params["remoteport"] = data.Remoteport.ValueInt64()
+	}
+	if !data.Remotemodule.IsNull() && !data.Remotemodule.IsUnknown() {
+		params["remotemodule"] = data.Remotemodule.ValueString()
+	}
+	if !data.SshCredentials.IsNull() && !data.SshCredentials.IsUnknown() {
+		params["ssh_credentials"] = data.SshCredentials.ValueInt64()
+	}
+	if !data.Remotepath.IsNull() && !data.Remotepath.IsUnknown() {
+		params["remotepath"] = data.Remotepath.ValueString()
+	}
+	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
+		params["direction"] = data.Direction.ValueString()
+	}
+	if !data.Desc.IsNull() && !data.Desc.IsUnknown() {
+		params["desc"] = data.Desc.ValueString()
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		params["recursive"] = data.Recursive.ValueBool()
+	}
+	if !data.Times.IsNull() && !data.Times.IsUnknown() {
+		params["times"] = data.Times.ValueBool()
+	}
+	if !data.Compress.IsNull() && !data.Compress.IsUnknown() {
+		params["compress"] = data.Compress.ValueBool()
+	}
+	if !data.Archive.IsNull() && !data.Archive.IsUnknown() {
+		params["archive"] = data.Archive.ValueBool()
+	}
+	if !data.Delete.IsNull() && !data.Delete.IsUnknown() {
+		params["delete"] = data.Delete.ValueBool()
+	}
+	if !data.Quiet.IsNull() && !data.Quiet.IsUnknown() {
+		params["quiet"] = data.Quiet.ValueBool()
+	}
+	if !data.Preserveperm.IsNull() && !data.Preserveperm.IsUnknown() {
+		params["preserveperm"] = data.Preserveperm.ValueBool()
+	}
+	if !data.Preserveattr.IsNull() && !data.Preserveattr.IsUnknown() {
+		params["preserveattr"] = data.Preserveattr.ValueBool()
+	}
+	if !data.Delayupdates.IsNull() && !data.Delayupdates.IsUnknown() {
+		params["delayupdates"] = data.Delayupdates.ValueBool()
+	}
+	if !data.Extra.IsNull() && !data.Extra.IsUnknown() {
+		var extraList []string
+		data.Extra.ElementsAs(ctx, &extraList, false)
+		params["extra"] = extraList
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.ValidateRpath.IsNull() && !data.ValidateRpath.IsUnknown() {
+		params["validate_rpath"] = data.ValidateRpath.ValueBool()
+	}
+	if !data.SshKeyscan.IsNull() && !data.SshKeyscan.IsUnknown() {
+		params["ssh_keyscan"] = data.SshKeyscan.ValueBool()
+	}
+	return params, nil
+}
+
 func NewRsynctaskResource() resource.Resource {
 	return &RsynctaskResource{}
 }
@@ -209,85 +375,10 @@ func (r *RsynctaskResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Path.IsNull() && !data.Path.IsUnknown() {
-		params["path"] = data.Path.ValueString()
-	}
-	if !data.User.IsNull() && !data.User.IsUnknown() {
-		params["user"] = data.User.ValueString()
-	}
-	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
-		params["mode"] = data.Mode.ValueString()
-	}
-	if !data.Remotehost.IsNull() && !data.Remotehost.IsUnknown() {
-		params["remotehost"] = data.Remotehost.ValueString()
-	}
-	if !data.Remoteport.IsNull() && !data.Remoteport.IsUnknown() {
-		params["remoteport"] = data.Remoteport.ValueInt64()
-	}
-	if !data.Remotemodule.IsNull() && !data.Remotemodule.IsUnknown() {
-		params["remotemodule"] = data.Remotemodule.ValueString()
-	}
-	if !data.SshCredentials.IsNull() && !data.SshCredentials.IsUnknown() {
-		params["ssh_credentials"] = data.SshCredentials.ValueInt64()
-	}
-	if !data.Remotepath.IsNull() && !data.Remotepath.IsUnknown() {
-		params["remotepath"] = data.Remotepath.ValueString()
-	}
-	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
-		params["direction"] = data.Direction.ValueString()
-	}
-	if !data.Desc.IsNull() && !data.Desc.IsUnknown() {
-		params["desc"] = data.Desc.ValueString()
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
-		params["recursive"] = data.Recursive.ValueBool()
-	}
-	if !data.Times.IsNull() && !data.Times.IsUnknown() {
-		params["times"] = data.Times.ValueBool()
-	}
-	if !data.Compress.IsNull() && !data.Compress.IsUnknown() {
-		params["compress"] = data.Compress.ValueBool()
-	}
-	if !data.Archive.IsNull() && !data.Archive.IsUnknown() {
-		params["archive"] = data.Archive.ValueBool()
-	}
-	if !data.Delete.IsNull() && !data.Delete.IsUnknown() {
-		params["delete"] = data.Delete.ValueBool()
-	}
-	if !data.Quiet.IsNull() && !data.Quiet.IsUnknown() {
-		params["quiet"] = data.Quiet.ValueBool()
-	}
-	if !data.Preserveperm.IsNull() && !data.Preserveperm.IsUnknown() {
-		params["preserveperm"] = data.Preserveperm.ValueBool()
-	}
-	if !data.Preserveattr.IsNull() && !data.Preserveattr.IsUnknown() {
-		params["preserveattr"] = data.Preserveattr.ValueBool()
-	}
-	if !data.Delayupdates.IsNull() && !data.Delayupdates.IsUnknown() {
-		params["delayupdates"] = data.Delayupdates.ValueBool()
-	}
-	if !data.Extra.IsNull() && !data.Extra.IsUnknown() {
-		var extraList []string
-		data.Extra.ElementsAs(ctx, &extraList, false)
-		params["extra"] = extraList
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.ValidateRpath.IsNull() && !data.ValidateRpath.IsUnknown() {
-		params["validate_rpath"] = data.ValidateRpath.ValueBool()
-	}
-	if !data.SshKeyscan.IsNull() && !data.SshKeyscan.IsUnknown() {
-		params["ssh_keyscan"] = data.SshKeyscan.ValueBool()
+	params, err := buildRsynctaskCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("rsynctask.create", params)
@@ -417,6 +508,162 @@ func (r *RsynctaskResource) Create(ctx context.Context, req resource.CreateReque
 			}
 		}
 	}
+	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
+		if v, ok := resultMap["mode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Mode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Mode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Mode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Remotepath.IsNull() && !data.Remotepath.IsUnknown() {
+		if v, ok := resultMap["remotepath"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Remotepath = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Remotepath = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Remotepath = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
+		if v, ok := resultMap["direction"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Direction = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Direction = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Direction = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Desc.IsNull() && !data.Desc.IsUnknown() {
+		if v, ok := resultMap["desc"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Desc = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Desc = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Desc = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		if v, ok := resultMap["recursive"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Recursive = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Times.IsNull() && !data.Times.IsUnknown() {
+		if v, ok := resultMap["times"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Times = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Compress.IsNull() && !data.Compress.IsUnknown() {
+		if v, ok := resultMap["compress"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Compress = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Archive.IsNull() && !data.Archive.IsUnknown() {
+		if v, ok := resultMap["archive"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Archive = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Delete.IsNull() && !data.Delete.IsUnknown() {
+		if v, ok := resultMap["delete"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Delete = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Quiet.IsNull() && !data.Quiet.IsUnknown() {
+		if v, ok := resultMap["quiet"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Quiet = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Preserveperm.IsNull() && !data.Preserveperm.IsUnknown() {
+		if v, ok := resultMap["preserveperm"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Preserveperm = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Preserveattr.IsNull() && !data.Preserveattr.IsUnknown() {
+		if v, ok := resultMap["preserveattr"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Preserveattr = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Delayupdates.IsNull() && !data.Delayupdates.IsUnknown() {
+		if v, ok := resultMap["delayupdates"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Delayupdates = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Extra.IsNull() && !data.Extra.IsUnknown() {
+		if v, ok := resultMap["extra"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Extra, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.ValidateRpath.IsNull() && !data.ValidateRpath.IsUnknown() {
+		if v, ok := resultMap["validate_rpath"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.ValidateRpath = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.SshKeyscan.IsNull() && !data.SshKeyscan.IsUnknown() {
+		if v, ok := resultMap["ssh_keyscan"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.SshKeyscan = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Mode.IsUnknown() {
 		data.Mode = types.StringNull()
 	}
@@ -523,6 +770,7 @@ func (r *RsynctaskResource) Read(ctx context.Context, req resource.ReadRequest, 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Path.IsNull() && data.User.IsNull() && data.Mode.IsNull() && data.Remotehost.IsNull() && data.Remoteport.IsNull() && data.Remotemodule.IsNull() && data.SshCredentials.IsNull() && data.Remotepath.IsNull() && data.Direction.IsNull() && data.Desc.IsNull() && data.Schedule.IsNull() && data.Recursive.IsNull() && data.Times.IsNull() && data.Compress.IsNull() && data.Archive.IsNull() && data.Delete.IsNull() && data.Quiet.IsNull() && data.Preserveperm.IsNull() && data.Preserveattr.IsNull() && data.Delayupdates.IsNull() && data.Extra.IsNull() && data.Enabled.IsNull() && data.ValidateRpath.IsNull() && data.SshKeyscan.IsNull()
 	if v, ok := resultMap["path"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -608,6 +856,162 @@ func (r *RsynctaskResource) Read(ctx context.Context, req resource.ReadRequest, 
 						data.SshCredentials = types.Int64Value(int64(fv))
 					}
 				}
+			}
+		}
+	}
+	if (!data.Mode.IsNull() && !data.Mode.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["mode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Mode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Mode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Mode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Remotepath.IsNull() && !data.Remotepath.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["remotepath"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Remotepath = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Remotepath = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Remotepath = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Direction.IsNull() && !data.Direction.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["direction"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Direction = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Direction = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Direction = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Desc.IsNull() && !data.Desc.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["desc"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Desc = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Desc = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Desc = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Schedule.IsNull() && !data.Schedule.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if (!data.Recursive.IsNull() && !data.Recursive.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["recursive"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Recursive = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Times.IsNull() && !data.Times.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["times"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Times = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Compress.IsNull() && !data.Compress.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["compress"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Compress = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Archive.IsNull() && !data.Archive.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["archive"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Archive = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Delete.IsNull() && !data.Delete.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["delete"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Delete = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Quiet.IsNull() && !data.Quiet.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["quiet"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Quiet = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Preserveperm.IsNull() && !data.Preserveperm.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["preserveperm"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Preserveperm = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Preserveattr.IsNull() && !data.Preserveattr.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["preserveattr"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Preserveattr = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Delayupdates.IsNull() && !data.Delayupdates.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["delayupdates"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Delayupdates = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Extra.IsNull() && !data.Extra.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["extra"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Extra, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.ValidateRpath.IsNull() && !data.ValidateRpath.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["validate_rpath"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.ValidateRpath = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.SshKeyscan.IsNull() && !data.SshKeyscan.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["ssh_keyscan"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.SshKeyscan = types.BoolValue(bv)
 			}
 		}
 	}
@@ -702,85 +1106,10 @@ func (r *RsynctaskResource) Update(ctx context.Context, req resource.UpdateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Path.IsNull() && !data.Path.IsUnknown() {
-		params["path"] = data.Path.ValueString()
-	}
-	if !data.User.IsNull() && !data.User.IsUnknown() {
-		params["user"] = data.User.ValueString()
-	}
-	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
-		params["mode"] = data.Mode.ValueString()
-	}
-	if !data.Remotehost.IsNull() && !data.Remotehost.IsUnknown() {
-		params["remotehost"] = data.Remotehost.ValueString()
-	}
-	if !data.Remoteport.IsNull() && !data.Remoteport.IsUnknown() {
-		params["remoteport"] = data.Remoteport.ValueInt64()
-	}
-	if !data.Remotemodule.IsNull() && !data.Remotemodule.IsUnknown() {
-		params["remotemodule"] = data.Remotemodule.ValueString()
-	}
-	if !data.SshCredentials.IsNull() && !data.SshCredentials.IsUnknown() {
-		params["ssh_credentials"] = data.SshCredentials.ValueInt64()
-	}
-	if !data.Remotepath.IsNull() && !data.Remotepath.IsUnknown() {
-		params["remotepath"] = data.Remotepath.ValueString()
-	}
-	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
-		params["direction"] = data.Direction.ValueString()
-	}
-	if !data.Desc.IsNull() && !data.Desc.IsUnknown() {
-		params["desc"] = data.Desc.ValueString()
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
-		params["recursive"] = data.Recursive.ValueBool()
-	}
-	if !data.Times.IsNull() && !data.Times.IsUnknown() {
-		params["times"] = data.Times.ValueBool()
-	}
-	if !data.Compress.IsNull() && !data.Compress.IsUnknown() {
-		params["compress"] = data.Compress.ValueBool()
-	}
-	if !data.Archive.IsNull() && !data.Archive.IsUnknown() {
-		params["archive"] = data.Archive.ValueBool()
-	}
-	if !data.Delete.IsNull() && !data.Delete.IsUnknown() {
-		params["delete"] = data.Delete.ValueBool()
-	}
-	if !data.Quiet.IsNull() && !data.Quiet.IsUnknown() {
-		params["quiet"] = data.Quiet.ValueBool()
-	}
-	if !data.Preserveperm.IsNull() && !data.Preserveperm.IsUnknown() {
-		params["preserveperm"] = data.Preserveperm.ValueBool()
-	}
-	if !data.Preserveattr.IsNull() && !data.Preserveattr.IsUnknown() {
-		params["preserveattr"] = data.Preserveattr.ValueBool()
-	}
-	if !data.Delayupdates.IsNull() && !data.Delayupdates.IsUnknown() {
-		params["delayupdates"] = data.Delayupdates.ValueBool()
-	}
-	if !data.Extra.IsNull() && !data.Extra.IsUnknown() {
-		var extraList []string
-		data.Extra.ElementsAs(ctx, &extraList, false)
-		params["extra"] = extraList
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.ValidateRpath.IsNull() && !data.ValidateRpath.IsUnknown() {
-		params["validate_rpath"] = data.ValidateRpath.ValueBool()
-	}
-	if !data.SshKeyscan.IsNull() && !data.SshKeyscan.IsUnknown() {
-		params["ssh_keyscan"] = data.SshKeyscan.ValueBool()
+	params, err := buildRsynctaskUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("rsynctask.update", []interface{}{id, params})
@@ -891,6 +1220,162 @@ func (r *RsynctaskResource) Update(ctx context.Context, req resource.UpdateReque
 						data.SshCredentials = types.Int64Value(int64(fv))
 					}
 				}
+			}
+		}
+	}
+	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
+		if v, ok := resultMap["mode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Mode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Mode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Mode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Remotepath.IsNull() && !data.Remotepath.IsUnknown() {
+		if v, ok := resultMap["remotepath"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Remotepath = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Remotepath = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Remotepath = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
+		if v, ok := resultMap["direction"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Direction = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Direction = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Direction = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Desc.IsNull() && !data.Desc.IsUnknown() {
+		if v, ok := resultMap["desc"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Desc = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Desc = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Desc = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		if v, ok := resultMap["recursive"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Recursive = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Times.IsNull() && !data.Times.IsUnknown() {
+		if v, ok := resultMap["times"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Times = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Compress.IsNull() && !data.Compress.IsUnknown() {
+		if v, ok := resultMap["compress"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Compress = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Archive.IsNull() && !data.Archive.IsUnknown() {
+		if v, ok := resultMap["archive"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Archive = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Delete.IsNull() && !data.Delete.IsUnknown() {
+		if v, ok := resultMap["delete"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Delete = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Quiet.IsNull() && !data.Quiet.IsUnknown() {
+		if v, ok := resultMap["quiet"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Quiet = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Preserveperm.IsNull() && !data.Preserveperm.IsUnknown() {
+		if v, ok := resultMap["preserveperm"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Preserveperm = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Preserveattr.IsNull() && !data.Preserveattr.IsUnknown() {
+		if v, ok := resultMap["preserveattr"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Preserveattr = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Delayupdates.IsNull() && !data.Delayupdates.IsUnknown() {
+		if v, ok := resultMap["delayupdates"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Delayupdates = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Extra.IsNull() && !data.Extra.IsUnknown() {
+		if v, ok := resultMap["extra"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Extra, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.ValidateRpath.IsNull() && !data.ValidateRpath.IsUnknown() {
+		if v, ok := resultMap["validate_rpath"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.ValidateRpath = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.SshKeyscan.IsNull() && !data.SshKeyscan.IsUnknown() {
+		if v, ok := resultMap["ssh_keyscan"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.SshKeyscan = types.BoolValue(bv)
 			}
 		}
 	}

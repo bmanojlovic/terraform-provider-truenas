@@ -24,6 +24,28 @@ type NvmetHostSubsysResourceModel struct {
 	SubsysId types.Int64  `tfsdk:"subsys_id"`
 }
 
+func buildNvmetHostSubsysCreateParams(ctx context.Context, data *NvmetHostSubsysResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.HostId.IsNull() && !data.HostId.IsUnknown() {
+		params["host_id"] = data.HostId.ValueInt64()
+	}
+	if !data.SubsysId.IsNull() && !data.SubsysId.IsUnknown() {
+		params["subsys_id"] = data.SubsysId.ValueInt64()
+	}
+	return params, nil
+}
+
+func buildNvmetHostSubsysUpdateParams(ctx context.Context, data *NvmetHostSubsysResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.HostId.IsNull() && !data.HostId.IsUnknown() {
+		params["host_id"] = data.HostId.ValueInt64()
+	}
+	if !data.SubsysId.IsNull() && !data.SubsysId.IsUnknown() {
+		params["subsys_id"] = data.SubsysId.ValueInt64()
+	}
+	return params, nil
+}
+
 func NewNvmetHostSubsysResource() resource.Resource {
 	return &NvmetHostSubsysResource{}
 }
@@ -74,12 +96,10 @@ func (r *NvmetHostSubsysResource) Create(ctx context.Context, req resource.Creat
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.HostId.IsNull() && !data.HostId.IsUnknown() {
-		params["host_id"] = data.HostId.ValueInt64()
-	}
-	if !data.SubsysId.IsNull() && !data.SubsysId.IsUnknown() {
-		params["subsys_id"] = data.SubsysId.ValueInt64()
+	params, err := buildNvmetHostSubsysCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("nvmet.host_subsys.create", params)
@@ -234,12 +254,10 @@ func (r *NvmetHostSubsysResource) Update(ctx context.Context, req resource.Updat
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.HostId.IsNull() && !data.HostId.IsUnknown() {
-		params["host_id"] = data.HostId.ValueInt64()
-	}
-	if !data.SubsysId.IsNull() && !data.SubsysId.IsUnknown() {
-		params["subsys_id"] = data.SubsysId.ValueInt64()
+	params, err := buildNvmetHostSubsysUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("nvmet.host_subsys.update", []interface{}{id, params})

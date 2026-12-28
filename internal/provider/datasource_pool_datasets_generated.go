@@ -364,7 +364,7 @@ func (d *PoolDatasetsDataSource) Read(ctx context.Context, req datasource.ReadRe
 			}
 		}
 		if v, ok := resultMap["user_properties"]; ok && v != nil {
-			itemModel.UserProperties = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.UserProperties = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["locked"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {
@@ -372,127 +372,127 @@ func (d *PoolDatasetsDataSource) Read(ctx context.Context, req datasource.ReadRe
 			}
 		}
 		if v, ok := resultMap["comments"]; ok && v != nil {
-			itemModel.Comments = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Comments = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["quota_warning"]; ok && v != nil {
-			itemModel.QuotaWarning = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.QuotaWarning = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["quota_critical"]; ok && v != nil {
-			itemModel.QuotaCritical = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.QuotaCritical = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["refquota_warning"]; ok && v != nil {
-			itemModel.RefquotaWarning = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.RefquotaWarning = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["refquota_critical"]; ok && v != nil {
-			itemModel.RefquotaCritical = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.RefquotaCritical = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["managedby"]; ok && v != nil {
-			itemModel.Managedby = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Managedby = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["deduplication"]; ok && v != nil {
-			itemModel.Deduplication = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Deduplication = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["aclmode"]; ok && v != nil {
-			itemModel.Aclmode = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Aclmode = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["acltype"]; ok && v != nil {
-			itemModel.Acltype = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Acltype = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["xattr"]; ok && v != nil {
-			itemModel.Xattr = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Xattr = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["atime"]; ok && v != nil {
-			itemModel.Atime = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Atime = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["casesensitivity"]; ok && v != nil {
-			itemModel.Casesensitivity = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Casesensitivity = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["checksum"]; ok && v != nil {
-			itemModel.Checksum = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Checksum = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["exec"]; ok && v != nil {
-			itemModel.Exec = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Exec = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["sync"]; ok && v != nil {
-			itemModel.Sync = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Sync = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["compression"]; ok && v != nil {
-			itemModel.Compression = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Compression = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["compressratio"]; ok && v != nil {
-			itemModel.Compressratio = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Compressratio = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["origin"]; ok && v != nil {
-			itemModel.Origin = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Origin = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["quota"]; ok && v != nil {
-			itemModel.Quota = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Quota = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["refquota"]; ok && v != nil {
-			itemModel.Refquota = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Refquota = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["reservation"]; ok && v != nil {
-			itemModel.Reservation = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Reservation = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["refreservation"]; ok && v != nil {
-			itemModel.Refreservation = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Refreservation = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["copies"]; ok && v != nil {
-			itemModel.Copies = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Copies = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["snapdir"]; ok && v != nil {
-			itemModel.Snapdir = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Snapdir = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["readonly"]; ok && v != nil {
-			itemModel.Readonly = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Readonly = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["recordsize"]; ok && v != nil {
-			itemModel.Recordsize = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Recordsize = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["sparse"]; ok && v != nil {
-			itemModel.Sparse = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Sparse = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["volsize"]; ok && v != nil {
-			itemModel.Volsize = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Volsize = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["volblocksize"]; ok && v != nil {
-			itemModel.Volblocksize = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Volblocksize = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["key_format"]; ok && v != nil {
-			itemModel.KeyFormat = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.KeyFormat = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["encryption_algorithm"]; ok && v != nil {
-			itemModel.EncryptionAlgorithm = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.EncryptionAlgorithm = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["used"]; ok && v != nil {
-			itemModel.Used = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Used = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["usedbychildren"]; ok && v != nil {
-			itemModel.Usedbychildren = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Usedbychildren = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["usedbydataset"]; ok && v != nil {
-			itemModel.Usedbydataset = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Usedbydataset = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["usedbyrefreservation"]; ok && v != nil {
-			itemModel.Usedbyrefreservation = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Usedbyrefreservation = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["usedbysnapshots"]; ok && v != nil {
-			itemModel.Usedbysnapshots = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Usedbysnapshots = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["available"]; ok && v != nil {
-			itemModel.Available = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Available = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["special_small_block_size"]; ok && v != nil {
-			itemModel.SpecialSmallBlockSize = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.SpecialSmallBlockSize = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["pbkdf2iters"]; ok && v != nil {
-			itemModel.Pbkdf2Iters = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Pbkdf2Iters = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["creation"]; ok && v != nil {
-			itemModel.Creation = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Creation = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["snapdev"]; ok && v != nil {
-			itemModel.Snapdev = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Snapdev = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["mountpoint"]; ok && v != nil {
 			itemModel.Mountpoint = types.StringValue(fmt.Sprintf("%v", v))

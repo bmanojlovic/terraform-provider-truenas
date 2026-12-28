@@ -239,36 +239,10 @@ func (d *PoolDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 		}
 	}
 	if v, ok := resultMap["scan"]; ok {
-		if v == nil {
-			data.Scan = types.StringNull()
-		} else {
-			switch val := v.(type) {
-			case string:
-				data.Scan = types.StringValue(val)
-			case map[string]interface{}:
-				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.Scan = types.StringValue(fmt.Sprintf("%v", strVal))
-				}
-			default:
-				data.Scan = types.StringValue(fmt.Sprintf("%v", v))
-			}
-		}
+		data.Scan = jsonKeepPriorIfSubset(data.Scan, v)
 	}
 	if v, ok := resultMap["expand"]; ok {
-		if v == nil {
-			data.Expand = types.StringNull()
-		} else {
-			switch val := v.(type) {
-			case string:
-				data.Expand = types.StringValue(val)
-			case map[string]interface{}:
-				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.Expand = types.StringValue(fmt.Sprintf("%v", strVal))
-				}
-			default:
-				data.Expand = types.StringValue(fmt.Sprintf("%v", v))
-			}
-		}
+		data.Expand = jsonKeepPriorIfSubset(data.Expand, v)
 	}
 	if v, ok := resultMap["is_upgraded"]; ok {
 		if bv, ok := v.(bool); ok {
@@ -494,32 +468,10 @@ func (d *PoolDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 		}
 	}
 	if v, ok := resultMap["autotrim"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Autotrim = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Autotrim = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Autotrim = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Autotrim = jsonKeepPriorIfSubset(data.Autotrim, v)
 	}
 	if v, ok := resultMap["topology"]; ok {
-		if v == nil {
-			data.Topology = types.StringNull()
-		} else {
-			switch val := v.(type) {
-			case string:
-				data.Topology = types.StringValue(val)
-			case map[string]interface{}:
-				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.Topology = types.StringValue(fmt.Sprintf("%v", strVal))
-				}
-			default:
-				data.Topology = types.StringValue(fmt.Sprintf("%v", v))
-			}
-		}
+		data.Topology = jsonKeepPriorIfSubset(data.Topology, v)
 	}
 	if data.Name.IsUnknown() {
 		data.Name = types.StringNull()

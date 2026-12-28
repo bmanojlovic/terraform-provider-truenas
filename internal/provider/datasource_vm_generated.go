@@ -538,16 +538,7 @@ func (d *VmDataSource) Read(ctx context.Context, req datasource.ReadRequest, res
 		}
 	}
 	if v, ok := resultMap["status"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Status = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Status = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Status = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Status = jsonKeepPriorIfSubset(data.Status, v)
 	}
 	if v, ok := resultMap["enable_secure_boot"]; ok {
 		if bv, ok := v.(bool); ok {

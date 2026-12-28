@@ -46,6 +46,148 @@ type UserResourceModel struct {
 	RandomPassword       types.Bool   `tfsdk:"random_password"`
 }
 
+func buildUserCreateParams(ctx context.Context, data *UserResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Uid.IsNull() && !data.Uid.IsUnknown() {
+		params["uid"] = data.Uid.ValueInt64()
+	}
+	if !data.Username.IsNull() && !data.Username.IsUnknown() {
+		params["username"] = data.Username.ValueString()
+	}
+	if !data.Home.IsNull() && !data.Home.IsUnknown() {
+		params["home"] = data.Home.ValueString()
+	}
+	if !data.Shell.IsNull() && !data.Shell.IsUnknown() {
+		params["shell"] = data.Shell.ValueString()
+	}
+	if !data.FullName.IsNull() && !data.FullName.IsUnknown() {
+		params["full_name"] = data.FullName.ValueString()
+	}
+	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
+		params["smb"] = data.Smb.ValueBool()
+	}
+	if !data.UsernsIdmap.IsNull() && !data.UsernsIdmap.IsUnknown() {
+		params["userns_idmap"] = data.UsernsIdmap.ValueInt64()
+	}
+	if !data.Group.IsNull() && !data.Group.IsUnknown() {
+		params["group"] = data.Group.ValueInt64()
+	}
+	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
+		var groupsList []string
+		data.Groups.ElementsAs(ctx, &groupsList, false)
+		params["groups"] = groupsList
+	}
+	if !data.PasswordDisabled.IsNull() && !data.PasswordDisabled.IsUnknown() {
+		params["password_disabled"] = data.PasswordDisabled.ValueBool()
+	}
+	if !data.SshPasswordEnabled.IsNull() && !data.SshPasswordEnabled.IsUnknown() {
+		params["ssh_password_enabled"] = data.SshPasswordEnabled.ValueBool()
+	}
+	if !data.Sshpubkey.IsNull() && !data.Sshpubkey.IsUnknown() {
+		params["sshpubkey"] = data.Sshpubkey.ValueString()
+	}
+	if !data.Locked.IsNull() && !data.Locked.IsUnknown() {
+		params["locked"] = data.Locked.ValueBool()
+	}
+	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
+		var sudo_commandsList []string
+		data.SudoCommands.ElementsAs(ctx, &sudo_commandsList, false)
+		params["sudo_commands"] = sudo_commandsList
+	}
+	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
+		var sudo_commands_nopasswdList []string
+		data.SudoCommandsNopasswd.ElementsAs(ctx, &sudo_commands_nopasswdList, false)
+		params["sudo_commands_nopasswd"] = sudo_commands_nopasswdList
+	}
+	if !data.Email.IsNull() && !data.Email.IsUnknown() {
+		params["email"] = data.Email.ValueString()
+	}
+	if !data.GroupCreate.IsNull() && !data.GroupCreate.IsUnknown() {
+		params["group_create"] = data.GroupCreate.ValueBool()
+	}
+	if !data.HomeCreate.IsNull() && !data.HomeCreate.IsUnknown() {
+		params["home_create"] = data.HomeCreate.ValueBool()
+	}
+	if !data.HomeMode.IsNull() && !data.HomeMode.IsUnknown() {
+		params["home_mode"] = data.HomeMode.ValueString()
+	}
+	if !data.Password.IsNull() && !data.Password.IsUnknown() {
+		params["password"] = data.Password.ValueString()
+	}
+	if !data.RandomPassword.IsNull() && !data.RandomPassword.IsUnknown() {
+		params["random_password"] = data.RandomPassword.ValueBool()
+	}
+	return params, nil
+}
+
+func buildUserUpdateParams(ctx context.Context, data *UserResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Username.IsNull() && !data.Username.IsUnknown() {
+		params["username"] = data.Username.ValueString()
+	}
+	if !data.Home.IsNull() && !data.Home.IsUnknown() {
+		params["home"] = data.Home.ValueString()
+	}
+	if !data.Shell.IsNull() && !data.Shell.IsUnknown() {
+		params["shell"] = data.Shell.ValueString()
+	}
+	if !data.FullName.IsNull() && !data.FullName.IsUnknown() {
+		params["full_name"] = data.FullName.ValueString()
+	}
+	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
+		params["smb"] = data.Smb.ValueBool()
+	}
+	if !data.UsernsIdmap.IsNull() && !data.UsernsIdmap.IsUnknown() {
+		params["userns_idmap"] = data.UsernsIdmap.ValueInt64()
+	}
+	if !data.Group.IsNull() && !data.Group.IsUnknown() {
+		params["group"] = data.Group.ValueInt64()
+	}
+	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
+		var groupsList []string
+		data.Groups.ElementsAs(ctx, &groupsList, false)
+		params["groups"] = groupsList
+	}
+	if !data.PasswordDisabled.IsNull() && !data.PasswordDisabled.IsUnknown() {
+		params["password_disabled"] = data.PasswordDisabled.ValueBool()
+	}
+	if !data.SshPasswordEnabled.IsNull() && !data.SshPasswordEnabled.IsUnknown() {
+		params["ssh_password_enabled"] = data.SshPasswordEnabled.ValueBool()
+	}
+	if !data.Sshpubkey.IsNull() && !data.Sshpubkey.IsUnknown() {
+		params["sshpubkey"] = data.Sshpubkey.ValueString()
+	}
+	if !data.Locked.IsNull() && !data.Locked.IsUnknown() {
+		params["locked"] = data.Locked.ValueBool()
+	}
+	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
+		var sudo_commandsList []string
+		data.SudoCommands.ElementsAs(ctx, &sudo_commandsList, false)
+		params["sudo_commands"] = sudo_commandsList
+	}
+	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
+		var sudo_commands_nopasswdList []string
+		data.SudoCommandsNopasswd.ElementsAs(ctx, &sudo_commands_nopasswdList, false)
+		params["sudo_commands_nopasswd"] = sudo_commands_nopasswdList
+	}
+	if !data.Email.IsNull() && !data.Email.IsUnknown() {
+		params["email"] = data.Email.ValueString()
+	}
+	if !data.HomeCreate.IsNull() && !data.HomeCreate.IsUnknown() {
+		params["home_create"] = data.HomeCreate.ValueBool()
+	}
+	if !data.HomeMode.IsNull() && !data.HomeMode.IsUnknown() {
+		params["home_mode"] = data.HomeMode.ValueString()
+	}
+	if !data.Password.IsNull() && !data.Password.IsUnknown() {
+		params["password"] = data.Password.ValueString()
+	}
+	if !data.RandomPassword.IsNull() && !data.RandomPassword.IsUnknown() {
+		params["random_password"] = data.RandomPassword.ValueBool()
+	}
+	return params, nil
+}
+
 func NewUserResource() resource.Resource {
 	return &UserResource{}
 }
@@ -196,75 +338,10 @@ func (r *UserResource) Create(ctx context.Context, req resource.CreateRequest, r
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Uid.IsNull() && !data.Uid.IsUnknown() {
-		params["uid"] = data.Uid.ValueInt64()
-	}
-	if !data.Username.IsNull() && !data.Username.IsUnknown() {
-		params["username"] = data.Username.ValueString()
-	}
-	if !data.Home.IsNull() && !data.Home.IsUnknown() {
-		params["home"] = data.Home.ValueString()
-	}
-	if !data.Shell.IsNull() && !data.Shell.IsUnknown() {
-		params["shell"] = data.Shell.ValueString()
-	}
-	if !data.FullName.IsNull() && !data.FullName.IsUnknown() {
-		params["full_name"] = data.FullName.ValueString()
-	}
-	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
-		params["smb"] = data.Smb.ValueBool()
-	}
-	if !data.UsernsIdmap.IsNull() && !data.UsernsIdmap.IsUnknown() {
-		params["userns_idmap"] = data.UsernsIdmap.ValueInt64()
-	}
-	if !data.Group.IsNull() && !data.Group.IsUnknown() {
-		params["group"] = data.Group.ValueInt64()
-	}
-	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
-		var groupsList []string
-		data.Groups.ElementsAs(ctx, &groupsList, false)
-		params["groups"] = groupsList
-	}
-	if !data.PasswordDisabled.IsNull() && !data.PasswordDisabled.IsUnknown() {
-		params["password_disabled"] = data.PasswordDisabled.ValueBool()
-	}
-	if !data.SshPasswordEnabled.IsNull() && !data.SshPasswordEnabled.IsUnknown() {
-		params["ssh_password_enabled"] = data.SshPasswordEnabled.ValueBool()
-	}
-	if !data.Sshpubkey.IsNull() && !data.Sshpubkey.IsUnknown() {
-		params["sshpubkey"] = data.Sshpubkey.ValueString()
-	}
-	if !data.Locked.IsNull() && !data.Locked.IsUnknown() {
-		params["locked"] = data.Locked.ValueBool()
-	}
-	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
-		var sudo_commandsList []string
-		data.SudoCommands.ElementsAs(ctx, &sudo_commandsList, false)
-		params["sudo_commands"] = sudo_commandsList
-	}
-	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
-		var sudo_commands_nopasswdList []string
-		data.SudoCommandsNopasswd.ElementsAs(ctx, &sudo_commands_nopasswdList, false)
-		params["sudo_commands_nopasswd"] = sudo_commands_nopasswdList
-	}
-	if !data.Email.IsNull() && !data.Email.IsUnknown() {
-		params["email"] = data.Email.ValueString()
-	}
-	if !data.GroupCreate.IsNull() && !data.GroupCreate.IsUnknown() {
-		params["group_create"] = data.GroupCreate.ValueBool()
-	}
-	if !data.HomeCreate.IsNull() && !data.HomeCreate.IsUnknown() {
-		params["home_create"] = data.HomeCreate.ValueBool()
-	}
-	if !data.HomeMode.IsNull() && !data.HomeMode.IsUnknown() {
-		params["home_mode"] = data.HomeMode.ValueString()
-	}
-	if !data.Password.IsNull() && !data.Password.IsUnknown() {
-		params["password"] = data.Password.ValueString()
-	}
-	if !data.RandomPassword.IsNull() && !data.RandomPassword.IsUnknown() {
-		params["random_password"] = data.RandomPassword.ValueBool()
+	params, err := buildUserCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("user.create", params)
@@ -422,6 +499,123 @@ func (r *UserResource) Create(ctx context.Context, req resource.CreateRequest, r
 			}
 		}
 	}
+	if !data.Home.IsNull() && !data.Home.IsUnknown() {
+		if v, ok := resultMap["home"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Home = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Home = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Home = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Shell.IsNull() && !data.Shell.IsUnknown() {
+		if v, ok := resultMap["shell"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Shell = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Shell = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Shell = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
+		if v, ok := resultMap["smb"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Smb = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
+		if v, ok := resultMap["groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Groups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.PasswordDisabled.IsNull() && !data.PasswordDisabled.IsUnknown() {
+		if v, ok := resultMap["password_disabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.PasswordDisabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.SshPasswordEnabled.IsNull() && !data.SshPasswordEnabled.IsUnknown() {
+		if v, ok := resultMap["ssh_password_enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.SshPasswordEnabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Locked.IsNull() && !data.Locked.IsUnknown() {
+		if v, ok := resultMap["locked"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Locked = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
+		if v, ok := resultMap["sudo_commands"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommands, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
+		if v, ok := resultMap["sudo_commands_nopasswd"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommandsNopasswd, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.HomeCreate.IsNull() && !data.HomeCreate.IsUnknown() {
+		if v, ok := resultMap["home_create"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HomeCreate = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.HomeMode.IsNull() && !data.HomeMode.IsUnknown() {
+		if v, ok := resultMap["home_mode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.HomeMode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.HomeMode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.HomeMode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.RandomPassword.IsNull() && !data.RandomPassword.IsUnknown() {
+		if v, ok := resultMap["random_password"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.RandomPassword = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Uid.IsUnknown() {
 		data.Uid = types.Int64Null()
 	}
@@ -519,6 +713,7 @@ func (r *UserResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Uid.IsNull() && data.Username.IsNull() && data.Home.IsNull() && data.Shell.IsNull() && data.FullName.IsNull() && data.Smb.IsNull() && data.UsernsIdmap.IsNull() && data.Group.IsNull() && data.Groups.IsNull() && data.PasswordDisabled.IsNull() && data.SshPasswordEnabled.IsNull() && data.Sshpubkey.IsNull() && data.Locked.IsNull() && data.SudoCommands.IsNull() && data.SudoCommandsNopasswd.IsNull() && data.Email.IsNull() && data.GroupCreate.IsNull() && data.HomeCreate.IsNull() && data.HomeMode.IsNull() && data.Password.IsNull() && data.RandomPassword.IsNull()
 	if v, ok := resultMap["uid"]; ok {
 		if v == nil {
 			data.Uid = types.Int64Null()
@@ -635,6 +830,123 @@ func (r *UserResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 			}
 		}
 	}
+	if (!data.Home.IsNull() && !data.Home.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["home"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Home = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Home = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Home = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Shell.IsNull() && !data.Shell.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["shell"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Shell = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Shell = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Shell = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Smb.IsNull() && !data.Smb.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["smb"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Smb = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Groups.IsNull() && !data.Groups.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Groups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.PasswordDisabled.IsNull() && !data.PasswordDisabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["password_disabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.PasswordDisabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.SshPasswordEnabled.IsNull() && !data.SshPasswordEnabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["ssh_password_enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.SshPasswordEnabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Locked.IsNull() && !data.Locked.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["locked"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Locked = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["sudo_commands"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommands, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["sudo_commands_nopasswd"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommandsNopasswd, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.HomeCreate.IsNull() && !data.HomeCreate.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["home_create"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HomeCreate = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.HomeMode.IsNull() && !data.HomeMode.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["home_mode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.HomeMode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.HomeMode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.HomeMode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.RandomPassword.IsNull() && !data.RandomPassword.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["random_password"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.RandomPassword = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Uid.IsUnknown() {
 		data.Uid = types.Int64Null()
 	}
@@ -717,69 +1029,10 @@ func (r *UserResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Username.IsNull() && !data.Username.IsUnknown() {
-		params["username"] = data.Username.ValueString()
-	}
-	if !data.Home.IsNull() && !data.Home.IsUnknown() {
-		params["home"] = data.Home.ValueString()
-	}
-	if !data.Shell.IsNull() && !data.Shell.IsUnknown() {
-		params["shell"] = data.Shell.ValueString()
-	}
-	if !data.FullName.IsNull() && !data.FullName.IsUnknown() {
-		params["full_name"] = data.FullName.ValueString()
-	}
-	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
-		params["smb"] = data.Smb.ValueBool()
-	}
-	if !data.UsernsIdmap.IsNull() && !data.UsernsIdmap.IsUnknown() {
-		params["userns_idmap"] = data.UsernsIdmap.ValueInt64()
-	}
-	if !data.Group.IsNull() && !data.Group.IsUnknown() {
-		params["group"] = data.Group.ValueInt64()
-	}
-	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
-		var groupsList []string
-		data.Groups.ElementsAs(ctx, &groupsList, false)
-		params["groups"] = groupsList
-	}
-	if !data.PasswordDisabled.IsNull() && !data.PasswordDisabled.IsUnknown() {
-		params["password_disabled"] = data.PasswordDisabled.ValueBool()
-	}
-	if !data.SshPasswordEnabled.IsNull() && !data.SshPasswordEnabled.IsUnknown() {
-		params["ssh_password_enabled"] = data.SshPasswordEnabled.ValueBool()
-	}
-	if !data.Sshpubkey.IsNull() && !data.Sshpubkey.IsUnknown() {
-		params["sshpubkey"] = data.Sshpubkey.ValueString()
-	}
-	if !data.Locked.IsNull() && !data.Locked.IsUnknown() {
-		params["locked"] = data.Locked.ValueBool()
-	}
-	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
-		var sudo_commandsList []string
-		data.SudoCommands.ElementsAs(ctx, &sudo_commandsList, false)
-		params["sudo_commands"] = sudo_commandsList
-	}
-	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
-		var sudo_commands_nopasswdList []string
-		data.SudoCommandsNopasswd.ElementsAs(ctx, &sudo_commands_nopasswdList, false)
-		params["sudo_commands_nopasswd"] = sudo_commands_nopasswdList
-	}
-	if !data.Email.IsNull() && !data.Email.IsUnknown() {
-		params["email"] = data.Email.ValueString()
-	}
-	if !data.HomeCreate.IsNull() && !data.HomeCreate.IsUnknown() {
-		params["home_create"] = data.HomeCreate.ValueBool()
-	}
-	if !data.HomeMode.IsNull() && !data.HomeMode.IsUnknown() {
-		params["home_mode"] = data.HomeMode.ValueString()
-	}
-	if !data.Password.IsNull() && !data.Password.IsUnknown() {
-		params["password"] = data.Password.ValueString()
-	}
-	if !data.RandomPassword.IsNull() && !data.RandomPassword.IsUnknown() {
-		params["random_password"] = data.RandomPassword.ValueBool()
+	params, err := buildUserUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("user.update", []interface{}{id, params})
@@ -918,6 +1171,123 @@ func (r *UserResource) Update(ctx context.Context, req resource.UpdateRequest, r
 				}
 			default:
 				data.Password = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Home.IsNull() && !data.Home.IsUnknown() {
+		if v, ok := resultMap["home"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Home = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Home = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Home = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Shell.IsNull() && !data.Shell.IsUnknown() {
+		if v, ok := resultMap["shell"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Shell = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Shell = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Shell = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
+		if v, ok := resultMap["smb"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Smb = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
+		if v, ok := resultMap["groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Groups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.PasswordDisabled.IsNull() && !data.PasswordDisabled.IsUnknown() {
+		if v, ok := resultMap["password_disabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.PasswordDisabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.SshPasswordEnabled.IsNull() && !data.SshPasswordEnabled.IsUnknown() {
+		if v, ok := resultMap["ssh_password_enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.SshPasswordEnabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Locked.IsNull() && !data.Locked.IsUnknown() {
+		if v, ok := resultMap["locked"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Locked = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
+		if v, ok := resultMap["sudo_commands"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommands, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
+		if v, ok := resultMap["sudo_commands_nopasswd"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommandsNopasswd, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.HomeCreate.IsNull() && !data.HomeCreate.IsUnknown() {
+		if v, ok := resultMap["home_create"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HomeCreate = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.HomeMode.IsNull() && !data.HomeMode.IsUnknown() {
+		if v, ok := resultMap["home_mode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.HomeMode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.HomeMode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.HomeMode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.RandomPassword.IsNull() && !data.RandomPassword.IsUnknown() {
+		if v, ok := resultMap["random_password"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.RandomPassword = types.BoolValue(bv)
 			}
 		}
 	}

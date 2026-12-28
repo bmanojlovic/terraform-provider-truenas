@@ -121,7 +121,7 @@ func (d *FcportsDataSource) Read(ctx context.Context, req datasource.ReadRequest
 			itemModel.WwpnB = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["target"]; ok && v != nil {
-			itemModel.Target = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Target = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

@@ -168,7 +168,7 @@ func (d *InterfacesDataSource) Read(ctx context.Context, req datasource.ReadRequ
 			itemModel.Type = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["state"]; ok && v != nil {
-			itemModel.State = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.State = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["ipv4_dhcp"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {

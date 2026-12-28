@@ -28,6 +28,52 @@ type IscsiAuthResourceModel struct {
 	DiscoveryAuth types.String `tfsdk:"discovery_auth"`
 }
 
+func buildIscsiAuthCreateParams(ctx context.Context, data *IscsiAuthResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Tag.IsNull() && !data.Tag.IsUnknown() {
+		params["tag"] = data.Tag.ValueInt64()
+	}
+	if !data.User.IsNull() && !data.User.IsUnknown() {
+		params["user"] = data.User.ValueString()
+	}
+	if !data.Secret.IsNull() && !data.Secret.IsUnknown() {
+		params["secret"] = data.Secret.ValueString()
+	}
+	if !data.Peeruser.IsNull() && !data.Peeruser.IsUnknown() {
+		params["peeruser"] = data.Peeruser.ValueString()
+	}
+	if !data.Peersecret.IsNull() && !data.Peersecret.IsUnknown() {
+		params["peersecret"] = data.Peersecret.ValueString()
+	}
+	if !data.DiscoveryAuth.IsNull() && !data.DiscoveryAuth.IsUnknown() {
+		params["discovery_auth"] = data.DiscoveryAuth.ValueString()
+	}
+	return params, nil
+}
+
+func buildIscsiAuthUpdateParams(ctx context.Context, data *IscsiAuthResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Tag.IsNull() && !data.Tag.IsUnknown() {
+		params["tag"] = data.Tag.ValueInt64()
+	}
+	if !data.User.IsNull() && !data.User.IsUnknown() {
+		params["user"] = data.User.ValueString()
+	}
+	if !data.Secret.IsNull() && !data.Secret.IsUnknown() {
+		params["secret"] = data.Secret.ValueString()
+	}
+	if !data.Peeruser.IsNull() && !data.Peeruser.IsUnknown() {
+		params["peeruser"] = data.Peeruser.ValueString()
+	}
+	if !data.Peersecret.IsNull() && !data.Peersecret.IsUnknown() {
+		params["peersecret"] = data.Peersecret.ValueString()
+	}
+	if !data.DiscoveryAuth.IsNull() && !data.DiscoveryAuth.IsUnknown() {
+		params["discovery_auth"] = data.DiscoveryAuth.ValueString()
+	}
+	return params, nil
+}
+
 func NewIscsiAuthResource() resource.Resource {
 	return &IscsiAuthResource{}
 }
@@ -98,24 +144,10 @@ func (r *IscsiAuthResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Tag.IsNull() && !data.Tag.IsUnknown() {
-		params["tag"] = data.Tag.ValueInt64()
-	}
-	if !data.User.IsNull() && !data.User.IsUnknown() {
-		params["user"] = data.User.ValueString()
-	}
-	if !data.Secret.IsNull() && !data.Secret.IsUnknown() {
-		params["secret"] = data.Secret.ValueString()
-	}
-	if !data.Peeruser.IsNull() && !data.Peeruser.IsUnknown() {
-		params["peeruser"] = data.Peeruser.ValueString()
-	}
-	if !data.Peersecret.IsNull() && !data.Peersecret.IsUnknown() {
-		params["peersecret"] = data.Peersecret.ValueString()
-	}
-	if !data.DiscoveryAuth.IsNull() && !data.DiscoveryAuth.IsUnknown() {
-		params["discovery_auth"] = data.DiscoveryAuth.ValueString()
+	params, err := buildIscsiAuthCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("iscsi.auth.create", params)
@@ -193,6 +225,48 @@ func (r *IscsiAuthResource) Create(ctx context.Context, req resource.CreateReque
 			data.Secret = types.StringValue(fmt.Sprintf("%v", v))
 		}
 	}
+	if !data.Peeruser.IsNull() && !data.Peeruser.IsUnknown() {
+		if v, ok := resultMap["peeruser"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Peeruser = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Peeruser = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Peeruser = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Peersecret.IsNull() && !data.Peersecret.IsUnknown() {
+		if v, ok := resultMap["peersecret"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Peersecret = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Peersecret = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Peersecret = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.DiscoveryAuth.IsNull() && !data.DiscoveryAuth.IsUnknown() {
+		if v, ok := resultMap["discovery_auth"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.DiscoveryAuth = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.DiscoveryAuth = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.DiscoveryAuth = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Peeruser.IsUnknown() {
 		data.Peeruser = types.StringNull()
 	}
@@ -242,6 +316,7 @@ func (r *IscsiAuthResource) Read(ctx context.Context, req resource.ReadRequest, 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Tag.IsNull() && data.User.IsNull() && data.Secret.IsNull() && data.Peeruser.IsNull() && data.Peersecret.IsNull() && data.DiscoveryAuth.IsNull()
 	if v, ok := resultMap["tag"]; ok {
 		switch val := v.(type) {
 		case float64:
@@ -278,6 +353,48 @@ func (r *IscsiAuthResource) Read(ctx context.Context, req resource.ReadRequest, 
 			data.Secret = types.StringValue(fmt.Sprintf("%v", v))
 		}
 	}
+	if (!data.Peeruser.IsNull() && !data.Peeruser.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["peeruser"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Peeruser = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Peeruser = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Peeruser = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Peersecret.IsNull() && !data.Peersecret.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["peersecret"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Peersecret = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Peersecret = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Peersecret = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.DiscoveryAuth.IsNull() && !data.DiscoveryAuth.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["discovery_auth"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.DiscoveryAuth = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.DiscoveryAuth = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.DiscoveryAuth = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Peeruser.IsUnknown() {
 		data.Peeruser = types.StringNull()
 	}
@@ -312,24 +429,10 @@ func (r *IscsiAuthResource) Update(ctx context.Context, req resource.UpdateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Tag.IsNull() && !data.Tag.IsUnknown() {
-		params["tag"] = data.Tag.ValueInt64()
-	}
-	if !data.User.IsNull() && !data.User.IsUnknown() {
-		params["user"] = data.User.ValueString()
-	}
-	if !data.Secret.IsNull() && !data.Secret.IsUnknown() {
-		params["secret"] = data.Secret.ValueString()
-	}
-	if !data.Peeruser.IsNull() && !data.Peeruser.IsUnknown() {
-		params["peeruser"] = data.Peeruser.ValueString()
-	}
-	if !data.Peersecret.IsNull() && !data.Peersecret.IsUnknown() {
-		params["peersecret"] = data.Peersecret.ValueString()
-	}
-	if !data.DiscoveryAuth.IsNull() && !data.DiscoveryAuth.IsUnknown() {
-		params["discovery_auth"] = data.DiscoveryAuth.ValueString()
+	params, err := buildIscsiAuthUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("iscsi.auth.update", []interface{}{id, params})
@@ -389,6 +492,48 @@ func (r *IscsiAuthResource) Update(ctx context.Context, req resource.UpdateReque
 			}
 		default:
 			data.Secret = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Peeruser.IsNull() && !data.Peeruser.IsUnknown() {
+		if v, ok := resultMap["peeruser"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Peeruser = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Peeruser = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Peeruser = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Peersecret.IsNull() && !data.Peersecret.IsUnknown() {
+		if v, ok := resultMap["peersecret"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Peersecret = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Peersecret = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Peersecret = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.DiscoveryAuth.IsNull() && !data.DiscoveryAuth.IsUnknown() {
+		if v, ok := resultMap["discovery_auth"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.DiscoveryAuth = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.DiscoveryAuth = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.DiscoveryAuth = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Peeruser.IsUnknown() {

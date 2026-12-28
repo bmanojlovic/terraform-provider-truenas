@@ -38,6 +38,112 @@ type IscsiExtentResourceModel struct {
 	ProductId      types.String `tfsdk:"product_id"`
 }
 
+func buildIscsiExtentCreateParams(ctx context.Context, data *IscsiExtentResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Type.IsNull() && !data.Type.IsUnknown() {
+		params["type"] = data.Type.ValueString()
+	}
+	if !data.Disk.IsNull() && !data.Disk.IsUnknown() {
+		params["disk"] = data.Disk.ValueString()
+	}
+	if !data.Serial.IsNull() && !data.Serial.IsUnknown() {
+		params["serial"] = data.Serial.ValueString()
+	}
+	if !data.Path.IsNull() && !data.Path.IsUnknown() {
+		params["path"] = data.Path.ValueString()
+	}
+	if !data.Filesize.IsNull() && !data.Filesize.IsUnknown() {
+		params["filesize"] = data.Filesize.ValueInt64()
+	}
+	if !data.Blocksize.IsNull() && !data.Blocksize.IsUnknown() {
+		params["blocksize"] = data.Blocksize.ValueInt64()
+	}
+	if !data.Pblocksize.IsNull() && !data.Pblocksize.IsUnknown() {
+		params["pblocksize"] = data.Pblocksize.ValueBool()
+	}
+	if !data.AvailThreshold.IsNull() && !data.AvailThreshold.IsUnknown() {
+		params["avail_threshold"] = data.AvailThreshold.ValueInt64()
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	if !data.InsecureTpc.IsNull() && !data.InsecureTpc.IsUnknown() {
+		params["insecure_tpc"] = data.InsecureTpc.ValueBool()
+	}
+	if !data.Xen.IsNull() && !data.Xen.IsUnknown() {
+		params["xen"] = data.Xen.ValueBool()
+	}
+	if !data.Rpm.IsNull() && !data.Rpm.IsUnknown() {
+		params["rpm"] = data.Rpm.ValueString()
+	}
+	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
+		params["ro"] = data.Ro.ValueBool()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.ProductId.IsNull() && !data.ProductId.IsUnknown() {
+		params["product_id"] = data.ProductId.ValueString()
+	}
+	return params, nil
+}
+
+func buildIscsiExtentUpdateParams(ctx context.Context, data *IscsiExtentResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Type.IsNull() && !data.Type.IsUnknown() {
+		params["type"] = data.Type.ValueString()
+	}
+	if !data.Disk.IsNull() && !data.Disk.IsUnknown() {
+		params["disk"] = data.Disk.ValueString()
+	}
+	if !data.Serial.IsNull() && !data.Serial.IsUnknown() {
+		params["serial"] = data.Serial.ValueString()
+	}
+	if !data.Path.IsNull() && !data.Path.IsUnknown() {
+		params["path"] = data.Path.ValueString()
+	}
+	if !data.Filesize.IsNull() && !data.Filesize.IsUnknown() {
+		params["filesize"] = data.Filesize.ValueInt64()
+	}
+	if !data.Blocksize.IsNull() && !data.Blocksize.IsUnknown() {
+		params["blocksize"] = data.Blocksize.ValueInt64()
+	}
+	if !data.Pblocksize.IsNull() && !data.Pblocksize.IsUnknown() {
+		params["pblocksize"] = data.Pblocksize.ValueBool()
+	}
+	if !data.AvailThreshold.IsNull() && !data.AvailThreshold.IsUnknown() {
+		params["avail_threshold"] = data.AvailThreshold.ValueInt64()
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	if !data.InsecureTpc.IsNull() && !data.InsecureTpc.IsUnknown() {
+		params["insecure_tpc"] = data.InsecureTpc.ValueBool()
+	}
+	if !data.Xen.IsNull() && !data.Xen.IsUnknown() {
+		params["xen"] = data.Xen.ValueBool()
+	}
+	if !data.Rpm.IsNull() && !data.Rpm.IsUnknown() {
+		params["rpm"] = data.Rpm.ValueString()
+	}
+	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
+		params["ro"] = data.Ro.ValueBool()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.ProductId.IsNull() && !data.ProductId.IsUnknown() {
+		params["product_id"] = data.ProductId.ValueString()
+	}
+	return params, nil
+}
+
 func NewIscsiExtentResource() resource.Resource {
 	return &IscsiExtentResource{}
 }
@@ -158,54 +264,10 @@ func (r *IscsiExtentResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Type.IsNull() && !data.Type.IsUnknown() {
-		params["type"] = data.Type.ValueString()
-	}
-	if !data.Disk.IsNull() && !data.Disk.IsUnknown() {
-		params["disk"] = data.Disk.ValueString()
-	}
-	if !data.Serial.IsNull() && !data.Serial.IsUnknown() {
-		params["serial"] = data.Serial.ValueString()
-	}
-	if !data.Path.IsNull() && !data.Path.IsUnknown() {
-		params["path"] = data.Path.ValueString()
-	}
-	if !data.Filesize.IsNull() && !data.Filesize.IsUnknown() {
-		params["filesize"] = data.Filesize.ValueInt64()
-	}
-	if !data.Blocksize.IsNull() && !data.Blocksize.IsUnknown() {
-		params["blocksize"] = data.Blocksize.ValueInt64()
-	}
-	if !data.Pblocksize.IsNull() && !data.Pblocksize.IsUnknown() {
-		params["pblocksize"] = data.Pblocksize.ValueBool()
-	}
-	if !data.AvailThreshold.IsNull() && !data.AvailThreshold.IsUnknown() {
-		params["avail_threshold"] = data.AvailThreshold.ValueInt64()
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
-	}
-	if !data.InsecureTpc.IsNull() && !data.InsecureTpc.IsUnknown() {
-		params["insecure_tpc"] = data.InsecureTpc.ValueBool()
-	}
-	if !data.Xen.IsNull() && !data.Xen.IsUnknown() {
-		params["xen"] = data.Xen.ValueBool()
-	}
-	if !data.Rpm.IsNull() && !data.Rpm.IsUnknown() {
-		params["rpm"] = data.Rpm.ValueString()
-	}
-	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
-		params["ro"] = data.Ro.ValueBool()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.ProductId.IsNull() && !data.ProductId.IsUnknown() {
-		params["product_id"] = data.ProductId.ValueString()
+	params, err := buildIscsiExtentCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("iscsi.extent.create", params)
@@ -351,6 +413,97 @@ func (r *IscsiExtentResource) Create(ctx context.Context, req resource.CreateReq
 			}
 		}
 	}
+	if !data.Filesize.IsNull() && !data.Filesize.IsUnknown() {
+		if v, ok := resultMap["filesize"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Filesize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Filesize = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Blocksize.IsNull() && !data.Blocksize.IsUnknown() {
+		if v, ok := resultMap["blocksize"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Blocksize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Blocksize = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Pblocksize.IsNull() && !data.Pblocksize.IsUnknown() {
+		if v, ok := resultMap["pblocksize"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Pblocksize = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.InsecureTpc.IsNull() && !data.InsecureTpc.IsUnknown() {
+		if v, ok := resultMap["insecure_tpc"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.InsecureTpc = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Xen.IsNull() && !data.Xen.IsUnknown() {
+		if v, ok := resultMap["xen"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Xen = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Rpm.IsNull() && !data.Rpm.IsUnknown() {
+		if v, ok := resultMap["rpm"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Rpm = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Rpm = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Rpm = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
+		if v, ok := resultMap["ro"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ro = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Type.IsUnknown() {
 		data.Type = types.StringNull()
 	}
@@ -436,6 +589,7 @@ func (r *IscsiExtentResource) Read(ctx context.Context, req resource.ReadRequest
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Type.IsNull() && data.Disk.IsNull() && data.Serial.IsNull() && data.Path.IsNull() && data.Filesize.IsNull() && data.Blocksize.IsNull() && data.Pblocksize.IsNull() && data.AvailThreshold.IsNull() && data.Comment.IsNull() && data.InsecureTpc.IsNull() && data.Xen.IsNull() && data.Rpm.IsNull() && data.Ro.IsNull() && data.Enabled.IsNull() && data.ProductId.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -540,6 +694,97 @@ func (r *IscsiExtentResource) Read(ctx context.Context, req resource.ReadRequest
 			}
 		}
 	}
+	if (!data.Filesize.IsNull() && !data.Filesize.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["filesize"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Filesize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Filesize = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Blocksize.IsNull() && !data.Blocksize.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["blocksize"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Blocksize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Blocksize = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Pblocksize.IsNull() && !data.Pblocksize.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["pblocksize"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Pblocksize = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Comment.IsNull() && !data.Comment.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.InsecureTpc.IsNull() && !data.InsecureTpc.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["insecure_tpc"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.InsecureTpc = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Xen.IsNull() && !data.Xen.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["xen"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Xen = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Rpm.IsNull() && !data.Rpm.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["rpm"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Rpm = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Rpm = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Rpm = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Ro.IsNull() && !data.Ro.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["ro"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ro = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Type.IsUnknown() {
 		data.Type = types.StringNull()
 	}
@@ -610,54 +855,10 @@ func (r *IscsiExtentResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Type.IsNull() && !data.Type.IsUnknown() {
-		params["type"] = data.Type.ValueString()
-	}
-	if !data.Disk.IsNull() && !data.Disk.IsUnknown() {
-		params["disk"] = data.Disk.ValueString()
-	}
-	if !data.Serial.IsNull() && !data.Serial.IsUnknown() {
-		params["serial"] = data.Serial.ValueString()
-	}
-	if !data.Path.IsNull() && !data.Path.IsUnknown() {
-		params["path"] = data.Path.ValueString()
-	}
-	if !data.Filesize.IsNull() && !data.Filesize.IsUnknown() {
-		params["filesize"] = data.Filesize.ValueInt64()
-	}
-	if !data.Blocksize.IsNull() && !data.Blocksize.IsUnknown() {
-		params["blocksize"] = data.Blocksize.ValueInt64()
-	}
-	if !data.Pblocksize.IsNull() && !data.Pblocksize.IsUnknown() {
-		params["pblocksize"] = data.Pblocksize.ValueBool()
-	}
-	if !data.AvailThreshold.IsNull() && !data.AvailThreshold.IsUnknown() {
-		params["avail_threshold"] = data.AvailThreshold.ValueInt64()
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
-	}
-	if !data.InsecureTpc.IsNull() && !data.InsecureTpc.IsUnknown() {
-		params["insecure_tpc"] = data.InsecureTpc.ValueBool()
-	}
-	if !data.Xen.IsNull() && !data.Xen.IsUnknown() {
-		params["xen"] = data.Xen.ValueBool()
-	}
-	if !data.Rpm.IsNull() && !data.Rpm.IsUnknown() {
-		params["rpm"] = data.Rpm.ValueString()
-	}
-	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
-		params["ro"] = data.Ro.ValueBool()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.ProductId.IsNull() && !data.ProductId.IsUnknown() {
-		params["product_id"] = data.ProductId.ValueString()
+	params, err := buildIscsiExtentUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("iscsi.extent.update", []interface{}{id, params})
@@ -784,6 +985,97 @@ func (r *IscsiExtentResource) Update(ctx context.Context, req resource.UpdateReq
 				}
 			default:
 				data.ProductId = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Filesize.IsNull() && !data.Filesize.IsUnknown() {
+		if v, ok := resultMap["filesize"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Filesize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Filesize = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Blocksize.IsNull() && !data.Blocksize.IsUnknown() {
+		if v, ok := resultMap["blocksize"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Blocksize = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Blocksize = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Pblocksize.IsNull() && !data.Pblocksize.IsUnknown() {
+		if v, ok := resultMap["pblocksize"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Pblocksize = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.InsecureTpc.IsNull() && !data.InsecureTpc.IsUnknown() {
+		if v, ok := resultMap["insecure_tpc"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.InsecureTpc = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Xen.IsNull() && !data.Xen.IsUnknown() {
+		if v, ok := resultMap["xen"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Xen = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Rpm.IsNull() && !data.Rpm.IsUnknown() {
+		if v, ok := resultMap["rpm"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Rpm = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Rpm = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Rpm = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Ro.IsNull() && !data.Ro.IsUnknown() {
+		if v, ok := resultMap["ro"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Ro = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
 			}
 		}
 	}

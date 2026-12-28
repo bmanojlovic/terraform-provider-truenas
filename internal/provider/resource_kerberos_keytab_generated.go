@@ -24,6 +24,28 @@ type KerberosKeytabResourceModel struct {
 	File types.String `tfsdk:"file"`
 }
 
+func buildKerberosKeytabCreateParams(ctx context.Context, data *KerberosKeytabResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.File.IsNull() && !data.File.IsUnknown() {
+		params["file"] = data.File.ValueString()
+	}
+	return params, nil
+}
+
+func buildKerberosKeytabUpdateParams(ctx context.Context, data *KerberosKeytabResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.File.IsNull() && !data.File.IsUnknown() {
+		params["file"] = data.File.ValueString()
+	}
+	return params, nil
+}
+
 func NewKerberosKeytabResource() resource.Resource {
 	return &KerberosKeytabResource{}
 }
@@ -74,12 +96,10 @@ func (r *KerberosKeytabResource) Create(ctx context.Context, req resource.Create
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.File.IsNull() && !data.File.IsUnknown() {
-		params["file"] = data.File.ValueString()
+	params, err := buildKerberosKeytabCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("kerberos.keytab.create", params)
@@ -242,12 +262,10 @@ func (r *KerberosKeytabResource) Update(ctx context.Context, req resource.Update
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.File.IsNull() && !data.File.IsUnknown() {
-		params["file"] = data.File.ValueString()
+	params, err := buildKerberosKeytabUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("kerberos.keytab.update", []interface{}{id, params})

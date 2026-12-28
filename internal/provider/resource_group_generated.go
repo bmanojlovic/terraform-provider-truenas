@@ -31,6 +31,67 @@ type GroupResourceModel struct {
 	Users                types.List   `tfsdk:"users"`
 }
 
+func buildGroupCreateParams(ctx context.Context, data *GroupResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Gid.IsNull() && !data.Gid.IsUnknown() {
+		params["gid"] = data.Gid.ValueInt64()
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
+		var sudo_commandsList []string
+		data.SudoCommands.ElementsAs(ctx, &sudo_commandsList, false)
+		params["sudo_commands"] = sudo_commandsList
+	}
+	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
+		var sudo_commands_nopasswdList []string
+		data.SudoCommandsNopasswd.ElementsAs(ctx, &sudo_commands_nopasswdList, false)
+		params["sudo_commands_nopasswd"] = sudo_commands_nopasswdList
+	}
+	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
+		params["smb"] = data.Smb.ValueBool()
+	}
+	if !data.UsernsIdmap.IsNull() && !data.UsernsIdmap.IsUnknown() {
+		params["userns_idmap"] = data.UsernsIdmap.ValueInt64()
+	}
+	if !data.Users.IsNull() && !data.Users.IsUnknown() {
+		var usersList []string
+		data.Users.ElementsAs(ctx, &usersList, false)
+		params["users"] = usersList
+	}
+	return params, nil
+}
+
+func buildGroupUpdateParams(ctx context.Context, data *GroupResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
+		var sudo_commandsList []string
+		data.SudoCommands.ElementsAs(ctx, &sudo_commandsList, false)
+		params["sudo_commands"] = sudo_commandsList
+	}
+	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
+		var sudo_commands_nopasswdList []string
+		data.SudoCommandsNopasswd.ElementsAs(ctx, &sudo_commands_nopasswdList, false)
+		params["sudo_commands_nopasswd"] = sudo_commands_nopasswdList
+	}
+	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
+		params["smb"] = data.Smb.ValueBool()
+	}
+	if !data.UsernsIdmap.IsNull() && !data.UsernsIdmap.IsUnknown() {
+		params["userns_idmap"] = data.UsernsIdmap.ValueInt64()
+	}
+	if !data.Users.IsNull() && !data.Users.IsUnknown() {
+		var usersList []string
+		data.Users.ElementsAs(ctx, &usersList, false)
+		params["users"] = usersList
+	}
+	return params, nil
+}
+
 func NewGroupResource() resource.Resource {
 	return &GroupResource{}
 }
@@ -110,33 +171,10 @@ func (r *GroupResource) Create(ctx context.Context, req resource.CreateRequest, 
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Gid.IsNull() && !data.Gid.IsUnknown() {
-		params["gid"] = data.Gid.ValueInt64()
-	}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
-		var sudo_commandsList []string
-		data.SudoCommands.ElementsAs(ctx, &sudo_commandsList, false)
-		params["sudo_commands"] = sudo_commandsList
-	}
-	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
-		var sudo_commands_nopasswdList []string
-		data.SudoCommandsNopasswd.ElementsAs(ctx, &sudo_commands_nopasswdList, false)
-		params["sudo_commands_nopasswd"] = sudo_commands_nopasswdList
-	}
-	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
-		params["smb"] = data.Smb.ValueBool()
-	}
-	if !data.UsernsIdmap.IsNull() && !data.UsernsIdmap.IsUnknown() {
-		params["userns_idmap"] = data.UsernsIdmap.ValueInt64()
-	}
-	if !data.Users.IsNull() && !data.Users.IsUnknown() {
-		var usersList []string
-		data.Users.ElementsAs(ctx, &usersList, false)
-		params["users"] = usersList
+	params, err := buildGroupCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("group.create", params)
@@ -222,6 +260,46 @@ func (r *GroupResource) Create(ctx context.Context, req resource.CreateRequest, 
 			}
 		}
 	}
+	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
+		if v, ok := resultMap["sudo_commands"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommands, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
+		if v, ok := resultMap["sudo_commands_nopasswd"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommandsNopasswd, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
+		if v, ok := resultMap["smb"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Smb = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Users.IsNull() && !data.Users.IsUnknown() {
+		if v, ok := resultMap["users"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Users, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
 	if data.Gid.IsUnknown() {
 		data.Gid = types.Int64Null()
 	}
@@ -280,6 +358,7 @@ func (r *GroupResource) Read(ctx context.Context, req resource.ReadRequest, resp
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Gid.IsNull() && data.Name.IsNull() && data.SudoCommands.IsNull() && data.SudoCommandsNopasswd.IsNull() && data.Smb.IsNull() && data.UsernsIdmap.IsNull() && data.Users.IsNull()
 	if v, ok := resultMap["gid"]; ok {
 		if v == nil {
 			data.Gid = types.Int64Null()
@@ -321,6 +400,46 @@ func (r *GroupResource) Read(ctx context.Context, req resource.ReadRequest, resp
 						data.UsernsIdmap = types.Int64Value(int64(fv))
 					}
 				}
+			}
+		}
+	}
+	if (!data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["sudo_commands"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommands, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["sudo_commands_nopasswd"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommandsNopasswd, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Smb.IsNull() && !data.Smb.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["smb"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Smb = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Users.IsNull() && !data.Users.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["users"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Users, _ = types.ListValue(types.StringType, strVals)
 			}
 		}
 	}
@@ -367,30 +486,10 @@ func (r *GroupResource) Update(ctx context.Context, req resource.UpdateRequest, 
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
-		var sudo_commandsList []string
-		data.SudoCommands.ElementsAs(ctx, &sudo_commandsList, false)
-		params["sudo_commands"] = sudo_commandsList
-	}
-	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
-		var sudo_commands_nopasswdList []string
-		data.SudoCommandsNopasswd.ElementsAs(ctx, &sudo_commands_nopasswdList, false)
-		params["sudo_commands_nopasswd"] = sudo_commands_nopasswdList
-	}
-	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
-		params["smb"] = data.Smb.ValueBool()
-	}
-	if !data.UsernsIdmap.IsNull() && !data.UsernsIdmap.IsUnknown() {
-		params["userns_idmap"] = data.UsernsIdmap.ValueInt64()
-	}
-	if !data.Users.IsNull() && !data.Users.IsUnknown() {
-		var usersList []string
-		data.Users.ElementsAs(ctx, &usersList, false)
-		params["users"] = usersList
+	params, err := buildGroupUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("group.update", []interface{}{id, params})
@@ -457,6 +556,46 @@ func (r *GroupResource) Update(ctx context.Context, req resource.UpdateRequest, 
 						data.UsernsIdmap = types.Int64Value(int64(fv))
 					}
 				}
+			}
+		}
+	}
+	if !data.SudoCommands.IsNull() && !data.SudoCommands.IsUnknown() {
+		if v, ok := resultMap["sudo_commands"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommands, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.SudoCommandsNopasswd.IsNull() && !data.SudoCommandsNopasswd.IsUnknown() {
+		if v, ok := resultMap["sudo_commands_nopasswd"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.SudoCommandsNopasswd, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Smb.IsNull() && !data.Smb.IsUnknown() {
+		if v, ok := resultMap["smb"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Smb = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Users.IsNull() && !data.Users.IsUnknown() {
+		if v, ok := resultMap["users"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Users, _ = types.ListValue(types.StringType, strVals)
 			}
 		}
 	}

@@ -53,6 +53,178 @@ type VmResourceModel struct {
 	EnableSecureBoot           types.Bool   `tfsdk:"enable_secure_boot"`
 }
 
+func buildVmCreateParams(ctx context.Context, data *VmResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.CommandLineArgs.IsNull() && !data.CommandLineArgs.IsUnknown() {
+		params["command_line_args"] = data.CommandLineArgs.ValueString()
+	}
+	if !data.CpuMode.IsNull() && !data.CpuMode.IsUnknown() {
+		params["cpu_mode"] = data.CpuMode.ValueString()
+	}
+	if !data.CpuModel.IsNull() && !data.CpuModel.IsUnknown() {
+		params["cpu_model"] = data.CpuModel.ValueString()
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.Vcpus.IsNull() && !data.Vcpus.IsUnknown() {
+		params["vcpus"] = data.Vcpus.ValueInt64()
+	}
+	if !data.Cores.IsNull() && !data.Cores.IsUnknown() {
+		params["cores"] = data.Cores.ValueInt64()
+	}
+	if !data.Threads.IsNull() && !data.Threads.IsUnknown() {
+		params["threads"] = data.Threads.ValueInt64()
+	}
+	if !data.Cpuset.IsNull() && !data.Cpuset.IsUnknown() {
+		params["cpuset"] = data.Cpuset.ValueString()
+	}
+	if !data.Nodeset.IsNull() && !data.Nodeset.IsUnknown() {
+		params["nodeset"] = data.Nodeset.ValueString()
+	}
+	if !data.EnableCpuTopologyExtension.IsNull() && !data.EnableCpuTopologyExtension.IsUnknown() {
+		params["enable_cpu_topology_extension"] = data.EnableCpuTopologyExtension.ValueBool()
+	}
+	if !data.PinVcpus.IsNull() && !data.PinVcpus.IsUnknown() {
+		params["pin_vcpus"] = data.PinVcpus.ValueBool()
+	}
+	if !data.SuspendOnSnapshot.IsNull() && !data.SuspendOnSnapshot.IsUnknown() {
+		params["suspend_on_snapshot"] = data.SuspendOnSnapshot.ValueBool()
+	}
+	if !data.TrustedPlatformModule.IsNull() && !data.TrustedPlatformModule.IsUnknown() {
+		params["trusted_platform_module"] = data.TrustedPlatformModule.ValueBool()
+	}
+	if !data.Memory.IsNull() && !data.Memory.IsUnknown() {
+		params["memory"] = data.Memory.ValueInt64()
+	}
+	if !data.MinMemory.IsNull() && !data.MinMemory.IsUnknown() {
+		params["min_memory"] = data.MinMemory.ValueInt64()
+	}
+	if !data.HypervEnlightenments.IsNull() && !data.HypervEnlightenments.IsUnknown() {
+		params["hyperv_enlightenments"] = data.HypervEnlightenments.ValueBool()
+	}
+	if !data.Bootloader.IsNull() && !data.Bootloader.IsUnknown() {
+		params["bootloader"] = data.Bootloader.ValueString()
+	}
+	if !data.BootloaderOvmf.IsNull() && !data.BootloaderOvmf.IsUnknown() {
+		params["bootloader_ovmf"] = data.BootloaderOvmf.ValueString()
+	}
+	if !data.Autostart.IsNull() && !data.Autostart.IsUnknown() {
+		params["autostart"] = data.Autostart.ValueBool()
+	}
+	if !data.HideFromMsr.IsNull() && !data.HideFromMsr.IsUnknown() {
+		params["hide_from_msr"] = data.HideFromMsr.ValueBool()
+	}
+	if !data.EnsureDisplayDevice.IsNull() && !data.EnsureDisplayDevice.IsUnknown() {
+		params["ensure_display_device"] = data.EnsureDisplayDevice.ValueBool()
+	}
+	if !data.Time.IsNull() && !data.Time.IsUnknown() {
+		params["time"] = data.Time.ValueString()
+	}
+	if !data.ShutdownTimeout.IsNull() && !data.ShutdownTimeout.IsUnknown() {
+		params["shutdown_timeout"] = data.ShutdownTimeout.ValueInt64()
+	}
+	if !data.ArchType.IsNull() && !data.ArchType.IsUnknown() {
+		params["arch_type"] = data.ArchType.ValueString()
+	}
+	if !data.MachineType.IsNull() && !data.MachineType.IsUnknown() {
+		params["machine_type"] = data.MachineType.ValueString()
+	}
+	if !data.Uuid.IsNull() && !data.Uuid.IsUnknown() {
+		params["uuid"] = data.Uuid.ValueString()
+	}
+	if !data.EnableSecureBoot.IsNull() && !data.EnableSecureBoot.IsUnknown() {
+		params["enable_secure_boot"] = data.EnableSecureBoot.ValueBool()
+	}
+	return params, nil
+}
+
+func buildVmUpdateParams(ctx context.Context, data *VmResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.CommandLineArgs.IsNull() && !data.CommandLineArgs.IsUnknown() {
+		params["command_line_args"] = data.CommandLineArgs.ValueString()
+	}
+	if !data.CpuMode.IsNull() && !data.CpuMode.IsUnknown() {
+		params["cpu_mode"] = data.CpuMode.ValueString()
+	}
+	if !data.CpuModel.IsNull() && !data.CpuModel.IsUnknown() {
+		params["cpu_model"] = data.CpuModel.ValueString()
+	}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.Vcpus.IsNull() && !data.Vcpus.IsUnknown() {
+		params["vcpus"] = data.Vcpus.ValueInt64()
+	}
+	if !data.Cores.IsNull() && !data.Cores.IsUnknown() {
+		params["cores"] = data.Cores.ValueInt64()
+	}
+	if !data.Threads.IsNull() && !data.Threads.IsUnknown() {
+		params["threads"] = data.Threads.ValueInt64()
+	}
+	if !data.Cpuset.IsNull() && !data.Cpuset.IsUnknown() {
+		params["cpuset"] = data.Cpuset.ValueString()
+	}
+	if !data.Nodeset.IsNull() && !data.Nodeset.IsUnknown() {
+		params["nodeset"] = data.Nodeset.ValueString()
+	}
+	if !data.EnableCpuTopologyExtension.IsNull() && !data.EnableCpuTopologyExtension.IsUnknown() {
+		params["enable_cpu_topology_extension"] = data.EnableCpuTopologyExtension.ValueBool()
+	}
+	if !data.PinVcpus.IsNull() && !data.PinVcpus.IsUnknown() {
+		params["pin_vcpus"] = data.PinVcpus.ValueBool()
+	}
+	if !data.SuspendOnSnapshot.IsNull() && !data.SuspendOnSnapshot.IsUnknown() {
+		params["suspend_on_snapshot"] = data.SuspendOnSnapshot.ValueBool()
+	}
+	if !data.TrustedPlatformModule.IsNull() && !data.TrustedPlatformModule.IsUnknown() {
+		params["trusted_platform_module"] = data.TrustedPlatformModule.ValueBool()
+	}
+	if !data.Memory.IsNull() && !data.Memory.IsUnknown() {
+		params["memory"] = data.Memory.ValueInt64()
+	}
+	if !data.MinMemory.IsNull() && !data.MinMemory.IsUnknown() {
+		params["min_memory"] = data.MinMemory.ValueInt64()
+	}
+	if !data.HypervEnlightenments.IsNull() && !data.HypervEnlightenments.IsUnknown() {
+		params["hyperv_enlightenments"] = data.HypervEnlightenments.ValueBool()
+	}
+	if !data.Bootloader.IsNull() && !data.Bootloader.IsUnknown() {
+		params["bootloader"] = data.Bootloader.ValueString()
+	}
+	if !data.Autostart.IsNull() && !data.Autostart.IsUnknown() {
+		params["autostart"] = data.Autostart.ValueBool()
+	}
+	if !data.HideFromMsr.IsNull() && !data.HideFromMsr.IsUnknown() {
+		params["hide_from_msr"] = data.HideFromMsr.ValueBool()
+	}
+	if !data.EnsureDisplayDevice.IsNull() && !data.EnsureDisplayDevice.IsUnknown() {
+		params["ensure_display_device"] = data.EnsureDisplayDevice.ValueBool()
+	}
+	if !data.Time.IsNull() && !data.Time.IsUnknown() {
+		params["time"] = data.Time.ValueString()
+	}
+	if !data.ShutdownTimeout.IsNull() && !data.ShutdownTimeout.IsUnknown() {
+		params["shutdown_timeout"] = data.ShutdownTimeout.ValueInt64()
+	}
+	if !data.ArchType.IsNull() && !data.ArchType.IsUnknown() {
+		params["arch_type"] = data.ArchType.ValueString()
+	}
+	if !data.MachineType.IsNull() && !data.MachineType.IsUnknown() {
+		params["machine_type"] = data.MachineType.ValueString()
+	}
+	if !data.Uuid.IsNull() && !data.Uuid.IsUnknown() {
+		params["uuid"] = data.Uuid.ValueString()
+	}
+	return params, nil
+}
+
 func NewVmResource() resource.Resource {
 	return &VmResource{}
 }
@@ -236,90 +408,10 @@ func (r *VmResource) Create(ctx context.Context, req resource.CreateRequest, res
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.CommandLineArgs.IsNull() && !data.CommandLineArgs.IsUnknown() {
-		params["command_line_args"] = data.CommandLineArgs.ValueString()
-	}
-	if !data.CpuMode.IsNull() && !data.CpuMode.IsUnknown() {
-		params["cpu_mode"] = data.CpuMode.ValueString()
-	}
-	if !data.CpuModel.IsNull() && !data.CpuModel.IsUnknown() {
-		params["cpu_model"] = data.CpuModel.ValueString()
-	}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.Vcpus.IsNull() && !data.Vcpus.IsUnknown() {
-		params["vcpus"] = data.Vcpus.ValueInt64()
-	}
-	if !data.Cores.IsNull() && !data.Cores.IsUnknown() {
-		params["cores"] = data.Cores.ValueInt64()
-	}
-	if !data.Threads.IsNull() && !data.Threads.IsUnknown() {
-		params["threads"] = data.Threads.ValueInt64()
-	}
-	if !data.Cpuset.IsNull() && !data.Cpuset.IsUnknown() {
-		params["cpuset"] = data.Cpuset.ValueString()
-	}
-	if !data.Nodeset.IsNull() && !data.Nodeset.IsUnknown() {
-		params["nodeset"] = data.Nodeset.ValueString()
-	}
-	if !data.EnableCpuTopologyExtension.IsNull() && !data.EnableCpuTopologyExtension.IsUnknown() {
-		params["enable_cpu_topology_extension"] = data.EnableCpuTopologyExtension.ValueBool()
-	}
-	if !data.PinVcpus.IsNull() && !data.PinVcpus.IsUnknown() {
-		params["pin_vcpus"] = data.PinVcpus.ValueBool()
-	}
-	if !data.SuspendOnSnapshot.IsNull() && !data.SuspendOnSnapshot.IsUnknown() {
-		params["suspend_on_snapshot"] = data.SuspendOnSnapshot.ValueBool()
-	}
-	if !data.TrustedPlatformModule.IsNull() && !data.TrustedPlatformModule.IsUnknown() {
-		params["trusted_platform_module"] = data.TrustedPlatformModule.ValueBool()
-	}
-	if !data.Memory.IsNull() && !data.Memory.IsUnknown() {
-		params["memory"] = data.Memory.ValueInt64()
-	}
-	if !data.MinMemory.IsNull() && !data.MinMemory.IsUnknown() {
-		params["min_memory"] = data.MinMemory.ValueInt64()
-	}
-	if !data.HypervEnlightenments.IsNull() && !data.HypervEnlightenments.IsUnknown() {
-		params["hyperv_enlightenments"] = data.HypervEnlightenments.ValueBool()
-	}
-	if !data.Bootloader.IsNull() && !data.Bootloader.IsUnknown() {
-		params["bootloader"] = data.Bootloader.ValueString()
-	}
-	if !data.BootloaderOvmf.IsNull() && !data.BootloaderOvmf.IsUnknown() {
-		params["bootloader_ovmf"] = data.BootloaderOvmf.ValueString()
-	}
-	if !data.Autostart.IsNull() && !data.Autostart.IsUnknown() {
-		params["autostart"] = data.Autostart.ValueBool()
-	}
-	if !data.HideFromMsr.IsNull() && !data.HideFromMsr.IsUnknown() {
-		params["hide_from_msr"] = data.HideFromMsr.ValueBool()
-	}
-	if !data.EnsureDisplayDevice.IsNull() && !data.EnsureDisplayDevice.IsUnknown() {
-		params["ensure_display_device"] = data.EnsureDisplayDevice.ValueBool()
-	}
-	if !data.Time.IsNull() && !data.Time.IsUnknown() {
-		params["time"] = data.Time.ValueString()
-	}
-	if !data.ShutdownTimeout.IsNull() && !data.ShutdownTimeout.IsUnknown() {
-		params["shutdown_timeout"] = data.ShutdownTimeout.ValueInt64()
-	}
-	if !data.ArchType.IsNull() && !data.ArchType.IsUnknown() {
-		params["arch_type"] = data.ArchType.ValueString()
-	}
-	if !data.MachineType.IsNull() && !data.MachineType.IsUnknown() {
-		params["machine_type"] = data.MachineType.ValueString()
-	}
-	if !data.Uuid.IsNull() && !data.Uuid.IsUnknown() {
-		params["uuid"] = data.Uuid.ValueString()
-	}
-	if !data.EnableSecureBoot.IsNull() && !data.EnableSecureBoot.IsUnknown() {
-		params["enable_secure_boot"] = data.EnableSecureBoot.ValueBool()
+	params, err := buildVmCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("vm.create", params)
@@ -529,6 +621,188 @@ func (r *VmResource) Create(ctx context.Context, req resource.CreateRequest, res
 			data.EnableSecureBoot = types.BoolValue(bv)
 		}
 	}
+	if !data.CommandLineArgs.IsNull() && !data.CommandLineArgs.IsUnknown() {
+		if v, ok := resultMap["command_line_args"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.CommandLineArgs = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.CommandLineArgs = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.CommandLineArgs = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.CpuMode.IsNull() && !data.CpuMode.IsUnknown() {
+		if v, ok := resultMap["cpu_mode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.CpuMode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.CpuMode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.CpuMode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Vcpus.IsNull() && !data.Vcpus.IsUnknown() {
+		if v, ok := resultMap["vcpus"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Vcpus = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Vcpus = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Cores.IsNull() && !data.Cores.IsUnknown() {
+		if v, ok := resultMap["cores"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Cores = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Cores = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Threads.IsNull() && !data.Threads.IsUnknown() {
+		if v, ok := resultMap["threads"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Threads = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Threads = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.EnableCpuTopologyExtension.IsNull() && !data.EnableCpuTopologyExtension.IsUnknown() {
+		if v, ok := resultMap["enable_cpu_topology_extension"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.EnableCpuTopologyExtension = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.PinVcpus.IsNull() && !data.PinVcpus.IsUnknown() {
+		if v, ok := resultMap["pin_vcpus"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.PinVcpus = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.SuspendOnSnapshot.IsNull() && !data.SuspendOnSnapshot.IsUnknown() {
+		if v, ok := resultMap["suspend_on_snapshot"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.SuspendOnSnapshot = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.TrustedPlatformModule.IsNull() && !data.TrustedPlatformModule.IsUnknown() {
+		if v, ok := resultMap["trusted_platform_module"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.TrustedPlatformModule = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.HypervEnlightenments.IsNull() && !data.HypervEnlightenments.IsUnknown() {
+		if v, ok := resultMap["hyperv_enlightenments"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HypervEnlightenments = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Bootloader.IsNull() && !data.Bootloader.IsUnknown() {
+		if v, ok := resultMap["bootloader"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Bootloader = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Bootloader = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Bootloader = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Autostart.IsNull() && !data.Autostart.IsUnknown() {
+		if v, ok := resultMap["autostart"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Autostart = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.HideFromMsr.IsNull() && !data.HideFromMsr.IsUnknown() {
+		if v, ok := resultMap["hide_from_msr"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HideFromMsr = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.EnsureDisplayDevice.IsNull() && !data.EnsureDisplayDevice.IsUnknown() {
+		if v, ok := resultMap["ensure_display_device"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.EnsureDisplayDevice = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Time.IsNull() && !data.Time.IsUnknown() {
+		if v, ok := resultMap["time"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Time = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Time = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Time = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.ShutdownTimeout.IsNull() && !data.ShutdownTimeout.IsUnknown() {
+		if v, ok := resultMap["shutdown_timeout"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.ShutdownTimeout = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.ShutdownTimeout = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
 	if data.CommandLineArgs.IsUnknown() {
 		data.CommandLineArgs = types.StringNull()
 	}
@@ -647,6 +921,7 @@ func (r *VmResource) Read(ctx context.Context, req resource.ReadRequest, resp *r
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.CommandLineArgs.IsNull() && data.CpuMode.IsNull() && data.CpuModel.IsNull() && data.Name.IsNull() && data.Description.IsNull() && data.Vcpus.IsNull() && data.Cores.IsNull() && data.Threads.IsNull() && data.Cpuset.IsNull() && data.Nodeset.IsNull() && data.EnableCpuTopologyExtension.IsNull() && data.PinVcpus.IsNull() && data.SuspendOnSnapshot.IsNull() && data.TrustedPlatformModule.IsNull() && data.Memory.IsNull() && data.MinMemory.IsNull() && data.HypervEnlightenments.IsNull() && data.Bootloader.IsNull() && data.BootloaderOvmf.IsNull() && data.Autostart.IsNull() && data.HideFromMsr.IsNull() && data.EnsureDisplayDevice.IsNull() && data.Time.IsNull() && data.ShutdownTimeout.IsNull() && data.ArchType.IsNull() && data.MachineType.IsNull() && data.Uuid.IsNull() && data.EnableSecureBoot.IsNull()
 	if v, ok := resultMap["cpu_model"]; ok {
 		if v == nil {
 			data.CpuModel = types.StringNull()
@@ -804,6 +1079,188 @@ func (r *VmResource) Read(ctx context.Context, req resource.ReadRequest, resp *r
 			data.EnableSecureBoot = types.BoolValue(bv)
 		}
 	}
+	if (!data.CommandLineArgs.IsNull() && !data.CommandLineArgs.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["command_line_args"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.CommandLineArgs = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.CommandLineArgs = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.CommandLineArgs = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.CpuMode.IsNull() && !data.CpuMode.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["cpu_mode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.CpuMode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.CpuMode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.CpuMode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Description.IsNull() && !data.Description.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Vcpus.IsNull() && !data.Vcpus.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["vcpus"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Vcpus = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Vcpus = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Cores.IsNull() && !data.Cores.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["cores"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Cores = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Cores = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Threads.IsNull() && !data.Threads.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["threads"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Threads = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Threads = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.EnableCpuTopologyExtension.IsNull() && !data.EnableCpuTopologyExtension.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enable_cpu_topology_extension"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.EnableCpuTopologyExtension = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.PinVcpus.IsNull() && !data.PinVcpus.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["pin_vcpus"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.PinVcpus = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.SuspendOnSnapshot.IsNull() && !data.SuspendOnSnapshot.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["suspend_on_snapshot"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.SuspendOnSnapshot = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.TrustedPlatformModule.IsNull() && !data.TrustedPlatformModule.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["trusted_platform_module"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.TrustedPlatformModule = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.HypervEnlightenments.IsNull() && !data.HypervEnlightenments.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["hyperv_enlightenments"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HypervEnlightenments = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Bootloader.IsNull() && !data.Bootloader.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["bootloader"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Bootloader = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Bootloader = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Bootloader = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Autostart.IsNull() && !data.Autostart.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["autostart"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Autostart = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.HideFromMsr.IsNull() && !data.HideFromMsr.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["hide_from_msr"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HideFromMsr = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.EnsureDisplayDevice.IsNull() && !data.EnsureDisplayDevice.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["ensure_display_device"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.EnsureDisplayDevice = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Time.IsNull() && !data.Time.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["time"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Time = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Time = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Time = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.ShutdownTimeout.IsNull() && !data.ShutdownTimeout.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["shutdown_timeout"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.ShutdownTimeout = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.ShutdownTimeout = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
 	if data.CommandLineArgs.IsUnknown() {
 		data.CommandLineArgs = types.StringNull()
 	}
@@ -907,84 +1364,10 @@ func (r *VmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.CommandLineArgs.IsNull() && !data.CommandLineArgs.IsUnknown() {
-		params["command_line_args"] = data.CommandLineArgs.ValueString()
-	}
-	if !data.CpuMode.IsNull() && !data.CpuMode.IsUnknown() {
-		params["cpu_mode"] = data.CpuMode.ValueString()
-	}
-	if !data.CpuModel.IsNull() && !data.CpuModel.IsUnknown() {
-		params["cpu_model"] = data.CpuModel.ValueString()
-	}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.Vcpus.IsNull() && !data.Vcpus.IsUnknown() {
-		params["vcpus"] = data.Vcpus.ValueInt64()
-	}
-	if !data.Cores.IsNull() && !data.Cores.IsUnknown() {
-		params["cores"] = data.Cores.ValueInt64()
-	}
-	if !data.Threads.IsNull() && !data.Threads.IsUnknown() {
-		params["threads"] = data.Threads.ValueInt64()
-	}
-	if !data.Cpuset.IsNull() && !data.Cpuset.IsUnknown() {
-		params["cpuset"] = data.Cpuset.ValueString()
-	}
-	if !data.Nodeset.IsNull() && !data.Nodeset.IsUnknown() {
-		params["nodeset"] = data.Nodeset.ValueString()
-	}
-	if !data.EnableCpuTopologyExtension.IsNull() && !data.EnableCpuTopologyExtension.IsUnknown() {
-		params["enable_cpu_topology_extension"] = data.EnableCpuTopologyExtension.ValueBool()
-	}
-	if !data.PinVcpus.IsNull() && !data.PinVcpus.IsUnknown() {
-		params["pin_vcpus"] = data.PinVcpus.ValueBool()
-	}
-	if !data.SuspendOnSnapshot.IsNull() && !data.SuspendOnSnapshot.IsUnknown() {
-		params["suspend_on_snapshot"] = data.SuspendOnSnapshot.ValueBool()
-	}
-	if !data.TrustedPlatformModule.IsNull() && !data.TrustedPlatformModule.IsUnknown() {
-		params["trusted_platform_module"] = data.TrustedPlatformModule.ValueBool()
-	}
-	if !data.Memory.IsNull() && !data.Memory.IsUnknown() {
-		params["memory"] = data.Memory.ValueInt64()
-	}
-	if !data.MinMemory.IsNull() && !data.MinMemory.IsUnknown() {
-		params["min_memory"] = data.MinMemory.ValueInt64()
-	}
-	if !data.HypervEnlightenments.IsNull() && !data.HypervEnlightenments.IsUnknown() {
-		params["hyperv_enlightenments"] = data.HypervEnlightenments.ValueBool()
-	}
-	if !data.Bootloader.IsNull() && !data.Bootloader.IsUnknown() {
-		params["bootloader"] = data.Bootloader.ValueString()
-	}
-	if !data.Autostart.IsNull() && !data.Autostart.IsUnknown() {
-		params["autostart"] = data.Autostart.ValueBool()
-	}
-	if !data.HideFromMsr.IsNull() && !data.HideFromMsr.IsUnknown() {
-		params["hide_from_msr"] = data.HideFromMsr.ValueBool()
-	}
-	if !data.EnsureDisplayDevice.IsNull() && !data.EnsureDisplayDevice.IsUnknown() {
-		params["ensure_display_device"] = data.EnsureDisplayDevice.ValueBool()
-	}
-	if !data.Time.IsNull() && !data.Time.IsUnknown() {
-		params["time"] = data.Time.ValueString()
-	}
-	if !data.ShutdownTimeout.IsNull() && !data.ShutdownTimeout.IsUnknown() {
-		params["shutdown_timeout"] = data.ShutdownTimeout.ValueInt64()
-	}
-	if !data.ArchType.IsNull() && !data.ArchType.IsUnknown() {
-		params["arch_type"] = data.ArchType.ValueString()
-	}
-	if !data.MachineType.IsNull() && !data.MachineType.IsUnknown() {
-		params["machine_type"] = data.MachineType.ValueString()
-	}
-	if !data.Uuid.IsNull() && !data.Uuid.IsUnknown() {
-		params["uuid"] = data.Uuid.ValueString()
+	params, err := buildVmUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("vm.update", []interface{}{id, params})
@@ -1165,6 +1548,188 @@ func (r *VmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 	if v, ok := resultMap["enable_secure_boot"]; ok {
 		if bv, ok := v.(bool); ok {
 			data.EnableSecureBoot = types.BoolValue(bv)
+		}
+	}
+	if !data.CommandLineArgs.IsNull() && !data.CommandLineArgs.IsUnknown() {
+		if v, ok := resultMap["command_line_args"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.CommandLineArgs = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.CommandLineArgs = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.CommandLineArgs = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.CpuMode.IsNull() && !data.CpuMode.IsUnknown() {
+		if v, ok := resultMap["cpu_mode"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.CpuMode = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.CpuMode = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.CpuMode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Vcpus.IsNull() && !data.Vcpus.IsUnknown() {
+		if v, ok := resultMap["vcpus"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Vcpus = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Vcpus = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Cores.IsNull() && !data.Cores.IsUnknown() {
+		if v, ok := resultMap["cores"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Cores = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Cores = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Threads.IsNull() && !data.Threads.IsUnknown() {
+		if v, ok := resultMap["threads"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Threads = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Threads = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.EnableCpuTopologyExtension.IsNull() && !data.EnableCpuTopologyExtension.IsUnknown() {
+		if v, ok := resultMap["enable_cpu_topology_extension"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.EnableCpuTopologyExtension = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.PinVcpus.IsNull() && !data.PinVcpus.IsUnknown() {
+		if v, ok := resultMap["pin_vcpus"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.PinVcpus = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.SuspendOnSnapshot.IsNull() && !data.SuspendOnSnapshot.IsUnknown() {
+		if v, ok := resultMap["suspend_on_snapshot"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.SuspendOnSnapshot = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.TrustedPlatformModule.IsNull() && !data.TrustedPlatformModule.IsUnknown() {
+		if v, ok := resultMap["trusted_platform_module"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.TrustedPlatformModule = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.HypervEnlightenments.IsNull() && !data.HypervEnlightenments.IsUnknown() {
+		if v, ok := resultMap["hyperv_enlightenments"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HypervEnlightenments = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Bootloader.IsNull() && !data.Bootloader.IsUnknown() {
+		if v, ok := resultMap["bootloader"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Bootloader = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Bootloader = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Bootloader = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Autostart.IsNull() && !data.Autostart.IsUnknown() {
+		if v, ok := resultMap["autostart"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Autostart = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.HideFromMsr.IsNull() && !data.HideFromMsr.IsUnknown() {
+		if v, ok := resultMap["hide_from_msr"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HideFromMsr = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.EnsureDisplayDevice.IsNull() && !data.EnsureDisplayDevice.IsUnknown() {
+		if v, ok := resultMap["ensure_display_device"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.EnsureDisplayDevice = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Time.IsNull() && !data.Time.IsUnknown() {
+		if v, ok := resultMap["time"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Time = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Time = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Time = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.ShutdownTimeout.IsNull() && !data.ShutdownTimeout.IsUnknown() {
+		if v, ok := resultMap["shutdown_timeout"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.ShutdownTimeout = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.ShutdownTimeout = types.Int64Value(int64(fv))
+					}
+				}
+			}
 		}
 	}
 	if data.CommandLineArgs.IsUnknown() {

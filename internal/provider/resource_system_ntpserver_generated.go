@@ -29,6 +29,58 @@ type SystemNtpserverResourceModel struct {
 	Force   types.Bool   `tfsdk:"force"`
 }
 
+func buildSystemNtpserverCreateParams(ctx context.Context, data *SystemNtpserverResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Address.IsNull() && !data.Address.IsUnknown() {
+		params["address"] = data.Address.ValueString()
+	}
+	if !data.Burst.IsNull() && !data.Burst.IsUnknown() {
+		params["burst"] = data.Burst.ValueBool()
+	}
+	if !data.Iburst.IsNull() && !data.Iburst.IsUnknown() {
+		params["iburst"] = data.Iburst.ValueBool()
+	}
+	if !data.Prefer.IsNull() && !data.Prefer.IsUnknown() {
+		params["prefer"] = data.Prefer.ValueBool()
+	}
+	if !data.Minpoll.IsNull() && !data.Minpoll.IsUnknown() {
+		params["minpoll"] = data.Minpoll.ValueInt64()
+	}
+	if !data.Maxpoll.IsNull() && !data.Maxpoll.IsUnknown() {
+		params["maxpoll"] = data.Maxpoll.ValueInt64()
+	}
+	if !data.Force.IsNull() && !data.Force.IsUnknown() {
+		params["force"] = data.Force.ValueBool()
+	}
+	return params, nil
+}
+
+func buildSystemNtpserverUpdateParams(ctx context.Context, data *SystemNtpserverResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Address.IsNull() && !data.Address.IsUnknown() {
+		params["address"] = data.Address.ValueString()
+	}
+	if !data.Burst.IsNull() && !data.Burst.IsUnknown() {
+		params["burst"] = data.Burst.ValueBool()
+	}
+	if !data.Iburst.IsNull() && !data.Iburst.IsUnknown() {
+		params["iburst"] = data.Iburst.ValueBool()
+	}
+	if !data.Prefer.IsNull() && !data.Prefer.IsUnknown() {
+		params["prefer"] = data.Prefer.ValueBool()
+	}
+	if !data.Minpoll.IsNull() && !data.Minpoll.IsUnknown() {
+		params["minpoll"] = data.Minpoll.ValueInt64()
+	}
+	if !data.Maxpoll.IsNull() && !data.Maxpoll.IsUnknown() {
+		params["maxpoll"] = data.Maxpoll.ValueInt64()
+	}
+	if !data.Force.IsNull() && !data.Force.IsUnknown() {
+		params["force"] = data.Force.ValueBool()
+	}
+	return params, nil
+}
+
 func NewSystemNtpserverResource() resource.Resource {
 	return &SystemNtpserverResource{}
 }
@@ -104,27 +156,10 @@ func (r *SystemNtpserverResource) Create(ctx context.Context, req resource.Creat
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Address.IsNull() && !data.Address.IsUnknown() {
-		params["address"] = data.Address.ValueString()
-	}
-	if !data.Burst.IsNull() && !data.Burst.IsUnknown() {
-		params["burst"] = data.Burst.ValueBool()
-	}
-	if !data.Iburst.IsNull() && !data.Iburst.IsUnknown() {
-		params["iburst"] = data.Iburst.ValueBool()
-	}
-	if !data.Prefer.IsNull() && !data.Prefer.IsUnknown() {
-		params["prefer"] = data.Prefer.ValueBool()
-	}
-	if !data.Minpoll.IsNull() && !data.Minpoll.IsUnknown() {
-		params["minpoll"] = data.Minpoll.ValueInt64()
-	}
-	if !data.Maxpoll.IsNull() && !data.Maxpoll.IsUnknown() {
-		params["maxpoll"] = data.Maxpoll.ValueInt64()
-	}
-	if !data.Force.IsNull() && !data.Force.IsUnknown() {
-		params["force"] = data.Force.ValueBool()
+	params, err := buildSystemNtpserverCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("system.ntpserver.create", params)
@@ -176,6 +211,62 @@ func (r *SystemNtpserverResource) Create(ctx context.Context, req resource.Creat
 			}
 		default:
 			data.Address = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Burst.IsNull() && !data.Burst.IsUnknown() {
+		if v, ok := resultMap["burst"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Burst = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Iburst.IsNull() && !data.Iburst.IsUnknown() {
+		if v, ok := resultMap["iburst"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Iburst = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Prefer.IsNull() && !data.Prefer.IsUnknown() {
+		if v, ok := resultMap["prefer"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Prefer = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Minpoll.IsNull() && !data.Minpoll.IsUnknown() {
+		if v, ok := resultMap["minpoll"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Minpoll = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Minpoll = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Maxpoll.IsNull() && !data.Maxpoll.IsUnknown() {
+		if v, ok := resultMap["maxpoll"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Maxpoll = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Maxpoll = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Force.IsNull() && !data.Force.IsUnknown() {
+		if v, ok := resultMap["force"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Force = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Burst.IsUnknown() {
@@ -236,6 +327,7 @@ func (r *SystemNtpserverResource) Read(ctx context.Context, req resource.ReadReq
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Address.IsNull() && data.Burst.IsNull() && data.Iburst.IsNull() && data.Prefer.IsNull() && data.Minpoll.IsNull() && data.Maxpoll.IsNull() && data.Force.IsNull()
 	if v, ok := resultMap["address"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -246,6 +338,62 @@ func (r *SystemNtpserverResource) Read(ctx context.Context, req resource.ReadReq
 			}
 		default:
 			data.Address = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.Burst.IsNull() && !data.Burst.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["burst"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Burst = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Iburst.IsNull() && !data.Iburst.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["iburst"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Iburst = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Prefer.IsNull() && !data.Prefer.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["prefer"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Prefer = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Minpoll.IsNull() && !data.Minpoll.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["minpoll"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Minpoll = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Minpoll = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Maxpoll.IsNull() && !data.Maxpoll.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["maxpoll"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Maxpoll = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Maxpoll = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Force.IsNull() && !data.Force.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["force"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Force = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Burst.IsUnknown() {
@@ -291,27 +439,10 @@ func (r *SystemNtpserverResource) Update(ctx context.Context, req resource.Updat
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Address.IsNull() && !data.Address.IsUnknown() {
-		params["address"] = data.Address.ValueString()
-	}
-	if !data.Burst.IsNull() && !data.Burst.IsUnknown() {
-		params["burst"] = data.Burst.ValueBool()
-	}
-	if !data.Iburst.IsNull() && !data.Iburst.IsUnknown() {
-		params["iburst"] = data.Iburst.ValueBool()
-	}
-	if !data.Prefer.IsNull() && !data.Prefer.IsUnknown() {
-		params["prefer"] = data.Prefer.ValueBool()
-	}
-	if !data.Minpoll.IsNull() && !data.Minpoll.IsUnknown() {
-		params["minpoll"] = data.Minpoll.ValueInt64()
-	}
-	if !data.Maxpoll.IsNull() && !data.Maxpoll.IsUnknown() {
-		params["maxpoll"] = data.Maxpoll.ValueInt64()
-	}
-	if !data.Force.IsNull() && !data.Force.IsUnknown() {
-		params["force"] = data.Force.ValueBool()
+	params, err := buildSystemNtpserverUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("system.ntpserver.update", []interface{}{id, params})
@@ -347,6 +478,62 @@ func (r *SystemNtpserverResource) Update(ctx context.Context, req resource.Updat
 			}
 		default:
 			data.Address = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Burst.IsNull() && !data.Burst.IsUnknown() {
+		if v, ok := resultMap["burst"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Burst = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Iburst.IsNull() && !data.Iburst.IsUnknown() {
+		if v, ok := resultMap["iburst"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Iburst = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Prefer.IsNull() && !data.Prefer.IsUnknown() {
+		if v, ok := resultMap["prefer"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Prefer = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Minpoll.IsNull() && !data.Minpoll.IsUnknown() {
+		if v, ok := resultMap["minpoll"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Minpoll = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Minpoll = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Maxpoll.IsNull() && !data.Maxpoll.IsUnknown() {
+		if v, ok := resultMap["maxpoll"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Maxpoll = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Maxpoll = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Force.IsNull() && !data.Force.IsUnknown() {
+		if v, ok := resultMap["force"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Force = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Burst.IsUnknown() {

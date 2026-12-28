@@ -28,6 +28,42 @@ type VmDeviceResourceModel struct {
 	Order      types.Int64  `tfsdk:"order"`
 }
 
+func buildVmDeviceCreateParams(ctx context.Context, data *VmDeviceResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	if !data.Vm.IsNull() && !data.Vm.IsUnknown() {
+		params["vm"] = data.Vm.ValueInt64()
+	}
+	if !data.Order.IsNull() && !data.Order.IsUnknown() {
+		params["order"] = data.Order.ValueInt64()
+	}
+	return params, nil
+}
+
+func buildVmDeviceUpdateParams(ctx context.Context, data *VmDeviceResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	if !data.Vm.IsNull() && !data.Vm.IsUnknown() {
+		params["vm"] = data.Vm.ValueInt64()
+	}
+	if !data.Order.IsNull() && !data.Order.IsUnknown() {
+		params["order"] = data.Order.ValueInt64()
+	}
+	return params, nil
+}
+
 func NewVmDeviceResource() resource.Resource {
 	return &VmDeviceResource{}
 }
@@ -83,20 +119,10 @@ func (r *VmDeviceResource) Create(ctx context.Context, req resource.CreateReques
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
-	}
-	if !data.Vm.IsNull() && !data.Vm.IsUnknown() {
-		params["vm"] = data.Vm.ValueInt64()
-	}
-	if !data.Order.IsNull() && !data.Order.IsUnknown() {
-		params["order"] = data.Order.ValueInt64()
+	params, err := buildVmDeviceCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("vm.device.create", params)
@@ -150,20 +176,10 @@ func (r *VmDeviceResource) Update(ctx context.Context, req resource.UpdateReques
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
-	}
-	if !data.Vm.IsNull() && !data.Vm.IsUnknown() {
-		params["vm"] = data.Vm.ValueInt64()
-	}
-	if !data.Order.IsNull() && !data.Order.IsUnknown() {
-		params["order"] = data.Order.ValueInt64()
+	params, err := buildVmDeviceUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	// Convert string ID to integer for TrueNAS API

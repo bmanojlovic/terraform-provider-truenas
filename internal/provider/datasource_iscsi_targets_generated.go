@@ -131,7 +131,7 @@ func (d *IscsiTargetsDataSource) Read(ctx context.Context, req datasource.ReadRe
 			}
 		}
 		if v, ok := resultMap["iscsi_parameters"]; ok && v != nil {
-			itemModel.IscsiParameters = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.IscsiParameters = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

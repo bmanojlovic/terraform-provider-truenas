@@ -27,6 +27,44 @@ type FilesystemAcltemplateResourceModel struct {
 	Comment types.String `tfsdk:"comment"`
 }
 
+func buildFilesystemAcltemplateCreateParams(ctx context.Context, data *FilesystemAcltemplateResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Acltype.IsNull() && !data.Acltype.IsUnknown() {
+		params["acltype"] = data.Acltype.ValueString()
+	}
+	if !data.Acl.IsNull() && !data.Acl.IsUnknown() {
+		var aclList []string
+		data.Acl.ElementsAs(ctx, &aclList, false)
+		params["acl"] = aclList
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	return params, nil
+}
+
+func buildFilesystemAcltemplateUpdateParams(ctx context.Context, data *FilesystemAcltemplateResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Acltype.IsNull() && !data.Acltype.IsUnknown() {
+		params["acltype"] = data.Acltype.ValueString()
+	}
+	if !data.Acl.IsNull() && !data.Acl.IsUnknown() {
+		var aclList []string
+		data.Acl.ElementsAs(ctx, &aclList, false)
+		params["acl"] = aclList
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	return params, nil
+}
+
 func NewFilesystemAcltemplateResource() resource.Resource {
 	return &FilesystemAcltemplateResource{}
 }
@@ -88,20 +126,10 @@ func (r *FilesystemAcltemplateResource) Create(ctx context.Context, req resource
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Acltype.IsNull() && !data.Acltype.IsUnknown() {
-		params["acltype"] = data.Acltype.ValueString()
-	}
-	if !data.Acl.IsNull() && !data.Acl.IsUnknown() {
-		var aclList []string
-		data.Acl.ElementsAs(ctx, &aclList, false)
-		params["acl"] = aclList
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
+	params, err := buildFilesystemAcltemplateCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("filesystem.acltemplate.create", params)
@@ -176,6 +204,20 @@ func (r *FilesystemAcltemplateResource) Create(ctx context.Context, req resource
 			data.Acl, _ = types.ListValue(types.StringType, strVals)
 		}
 	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Comment.IsUnknown() {
 		data.Comment = types.StringNull()
 	}
@@ -219,6 +261,7 @@ func (r *FilesystemAcltemplateResource) Read(ctx context.Context, req resource.R
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Acltype.IsNull() && data.Acl.IsNull() && data.Comment.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -252,6 +295,20 @@ func (r *FilesystemAcltemplateResource) Read(ctx context.Context, req resource.R
 			data.Acl, _ = types.ListValue(types.StringType, strVals)
 		}
 	}
+	if (!data.Comment.IsNull() && !data.Comment.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Comment.IsUnknown() {
 		data.Comment = types.StringNull()
 	}
@@ -280,20 +337,10 @@ func (r *FilesystemAcltemplateResource) Update(ctx context.Context, req resource
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Acltype.IsNull() && !data.Acltype.IsUnknown() {
-		params["acltype"] = data.Acltype.ValueString()
-	}
-	if !data.Acl.IsNull() && !data.Acl.IsUnknown() {
-		var aclList []string
-		data.Acl.ElementsAs(ctx, &aclList, false)
-		params["acl"] = aclList
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
+	params, err := buildFilesystemAcltemplateUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("filesystem.acltemplate.update", []interface{}{id, params})
@@ -350,6 +397,20 @@ func (r *FilesystemAcltemplateResource) Update(ctx context.Context, req resource
 				strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
 			}
 			data.Acl, _ = types.ListValue(types.StringType, strVals)
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
 		}
 	}
 	if data.Comment.IsUnknown() {

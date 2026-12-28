@@ -137,7 +137,7 @@ func (d *VirtVolumesDataSource) Read(ctx context.Context, req datasource.ReadReq
 			itemModel.Type = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["config"]; ok && v != nil {
-			itemModel.Config = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Config = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

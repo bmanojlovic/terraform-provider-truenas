@@ -25,6 +25,8 @@ type {resource_name}ResourceModel struct {{
 {fields}
 }}
 
+{params_helpers}
+
 func New{resource_name}Resource() resource.Resource {{
 	return &{resource_name}Resource{{}}
 }}
@@ -65,7 +67,6 @@ func (r *{resource_name}Resource) Create(ctx context.Context, req resource.Creat
 		return
 	}}
 
-	params := map[string]interface{{}}{{}}
 {create_params}
 
 	result, err := r.client.Call("{api_name}.create", params)
@@ -119,8 +120,7 @@ func (r *{resource_name}Resource) Update(ctx context.Context, req resource.Updat
 		return
 	}}
 
-	params := map[string]interface{{}}{{}}
-{create_params}
+{update_params}
 
 	// Convert string ID to integer for TrueNAS API
 	resourceID, err := strconv.Atoi(state.ID.ValueString())

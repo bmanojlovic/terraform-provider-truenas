@@ -203,13 +203,13 @@ func (d *CloudsyncsDataSource) Read(ctx context.Context, req datasource.ReadRequ
 			itemModel.Path = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["credentials"]; ok && v != nil {
-			itemModel.Credentials = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Credentials = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["attributes"]; ok && v != nil {
-			itemModel.Attributes = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Attributes = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["schedule"]; ok && v != nil {
-			itemModel.Schedule = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Schedule = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["pre_script"]; ok && v != nil {
 			itemModel.PreScript = types.StringValue(fmt.Sprintf("%v", v))
@@ -231,7 +231,7 @@ func (d *CloudsyncsDataSource) Read(ctx context.Context, req datasource.ReadRequ
 			}
 		}
 		if v, ok := resultMap["job"]; ok && v != nil {
-			itemModel.Job = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Job = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["locked"]; ok && v != nil {
 			if bv, ok := v.(bool); ok {

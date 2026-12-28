@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 
 from generator.schema import get_tf_type, merge_anyof_schema, has_complex_objects, get_array_item_schema, is_complex_object, to_field_name, is_flattenable, flatten_schema
-from generator.codegen import gen_schema_attrs, gen_fields, gen_create_params, gen_read_mapping, will_read_field
+from generator.codegen import gen_schema_attrs, gen_fields, gen_create_params, gen_create_params_builder, gen_create_params_call, gen_read_mapping, will_read_field
 from generator.docs import gen_resource_docs, gen_datasource_docs, gen_action_docs
 
 TEMPLATE_DIR = Path(__file__).parent / "templates"
@@ -152,7 +152,19 @@ def gen_resource(base_name, methods, templates, config):
             or n not in set(required)  # optional Lists get null-setter too
         )
     )
-    has_json = has_complex_objects(properties)
+    has_json = False
+    for n, prop in properties.items():
+        if n == "provider":
+            continue
+        tf_type = get_tf_type(prop)
+        if tf_type == "String" and is_complex_object(prop):
+            has_json = True
+            break
+        if tf_type == "List":
+            item = get_array_item_schema(prop) if isinstance(prop, dict) else {}
+            if isinstance(item, dict) and item.get("type") == "object":
+                has_json = True
+                break
 
     imports = []
     if needs_strconv: imports.append('"strconv"')
@@ -179,13 +191,21 @@ def gen_resource(base_name, methods, templates, config):
 
     template = templates["resource_vm_device.go"] if api_name == "vm.device" else templates["resource.go"]
 
+    create_params_func = f"build{resource_name}CreateParams"
+    update_params_func = f"build{resource_name}UpdateParams"
+    create_params_builder = gen_create_params_builder(create_params_func, resource_name, properties)
+    update_params_builder = gen_create_params_builder(update_params_func, resource_name, update_props or properties)
+    field_mapping = config.get('resources', {}).get('field_mapping', {}).get(base_name, {})
+
     return template.format(
         resource_name=resource_name, name=tf_name, api_name=api_name, description=desc,
         fields=gen_fields(properties, has_start),
         schema_attrs=gen_schema_attrs(properties, required, has_start, create_only, response_fields),
-        create_params=gen_create_params(properties),
-        update_params=gen_create_params(update_props or properties),
-        read_mapping=gen_read_mapping(create_properties, create_only=create_only, required=set(required), response_fields=response_fields, field_mapping=config.get('resources', {}).get('field_mapping', {}).get(base_name, {})),  # Use create_properties
+        create_params=gen_create_params_call(create_params_func),
+        update_params=gen_create_params_call(update_params_func),
+        params_helpers=create_params_builder + "\n\n" + update_params_builder,
+        read_mapping=gen_read_mapping(create_properties, create_only=create_only, required=set(required), response_fields=response_fields, field_mapping=field_mapping, detect_import=False),  # Use create_properties
+        read_mapping_read=gen_read_mapping(create_properties, create_only=create_only, required=set(required), response_fields=response_fields, field_mapping=field_mapping, detect_import=True),
         lifecycle_code=lifecycle, predelete_code=predelete,
         id_read_code=id_read, id_read_code_create=id_read_create, id_update_code=id_update, id_delete_code=id_delete,
         delete_err_assign=delete_err_assign,
@@ -632,7 +652,11 @@ def gen_lookup_datasource(method_name, methods, templates):
         elif tf_type == "Float64":
             read_lines.append(f'\tif v, ok := resultMap["{name}"]; ok {{ if fv, ok := v.(float64); ok {{ data.{field} = types.Float64Value(fv) }} }}')
         else:
-            read_lines.append(f'\tif v, ok := resultMap["{name}"]; ok {{ data.{field} = types.StringValue(fmt.Sprintf("%v", v)) }}')
+            lookup_prop = prop if not isinstance(prop, list) else prop[0]
+            if is_complex_object(lookup_prop):
+                read_lines.append(f'\tif v, ok := resultMap["{name}"]; ok {{ data.{field} = jsonKeepPriorIfSubset(types.StringNull(), v) }}')
+            else:
+                read_lines.append(f'\tif v, ok := resultMap["{name}"]; ok {{ data.{field} = types.StringValue(fmt.Sprintf("%v", v)) }}')
 
     # Use datasource template with method_name as the API call
     template = templates["datasource.go"]
@@ -697,6 +721,8 @@ def gen_query_datasource(base_name, methods, templates):
             read_lines.append(f"\t\t\tif fv, ok := v.(float64); ok {{ itemModel.{field} = types.Int64Value(int64(fv)) }}")
         elif tf_type == "Float64":
             read_lines.append(f"\t\t\tif fv, ok := v.(float64); ok {{ itemModel.{field} = types.Float64Value(fv) }}")
+        elif is_complex_object(p):
+            read_lines.append(f'\t\t\titemModel.{field} = jsonKeepPriorIfSubset(types.StringNull(), v)')
         else:
             read_lines.append(f'\t\t\titemModel.{field} = types.StringValue(fmt.Sprintf("%v", v))')
         read_lines.append("\t\t}")

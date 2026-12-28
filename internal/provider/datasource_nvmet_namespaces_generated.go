@@ -142,7 +142,7 @@ func (d *NvmetNamespacesDataSource) Read(ctx context.Context, req datasource.Rea
 			}
 		}
 		if v, ok := resultMap["subsys"]; ok && v != nil {
-			itemModel.Subsys = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Subsys = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["device_type"]; ok && v != nil {
 			itemModel.DeviceType = types.StringValue(fmt.Sprintf("%v", v))

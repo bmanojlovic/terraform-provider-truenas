@@ -137,7 +137,7 @@ func (d *PoolSnapshotsDataSource) Read(ctx context.Context, req datasource.ReadR
 			itemModel.ID = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["properties"]; ok && v != nil {
-			itemModel.Properties = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Properties = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["pool"]; ok && v != nil {
 			itemModel.Pool = types.StringValue(fmt.Sprintf("%v", v))
@@ -158,10 +158,10 @@ func (d *PoolSnapshotsDataSource) Read(ctx context.Context, req datasource.ReadR
 			itemModel.Createtxg = types.StringValue(fmt.Sprintf("%v", v))
 		}
 		if v, ok := resultMap["holds"]; ok && v != nil {
-			itemModel.Holds = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Holds = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["retention"]; ok && v != nil {
-			itemModel.Retention = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Retention = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		items = append(items, itemModel)
 	}

@@ -25,6 +25,31 @@ type VirtVolumeResourceModel struct {
 	StoragePool types.String `tfsdk:"storage_pool"`
 }
 
+func buildVirtVolumeCreateParams(ctx context.Context, data *VirtVolumeResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.ContentType.IsNull() && !data.ContentType.IsUnknown() {
+		params["content_type"] = data.ContentType.ValueString()
+	}
+	if !data.Size.IsNull() && !data.Size.IsUnknown() {
+		params["size"] = data.Size.ValueInt64()
+	}
+	if !data.StoragePool.IsNull() && !data.StoragePool.IsUnknown() {
+		params["storage_pool"] = data.StoragePool.ValueString()
+	}
+	return params, nil
+}
+
+func buildVirtVolumeUpdateParams(ctx context.Context, data *VirtVolumeResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Size.IsNull() && !data.Size.IsUnknown() {
+		params["size"] = data.Size.ValueInt64()
+	}
+	return params, nil
+}
+
 func NewVirtVolumeResource() resource.Resource {
 	return &VirtVolumeResource{}
 }
@@ -87,18 +112,10 @@ func (r *VirtVolumeResource) Create(ctx context.Context, req resource.CreateRequ
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.ContentType.IsNull() && !data.ContentType.IsUnknown() {
-		params["content_type"] = data.ContentType.ValueString()
-	}
-	if !data.Size.IsNull() && !data.Size.IsUnknown() {
-		params["size"] = data.Size.ValueInt64()
-	}
-	if !data.StoragePool.IsNull() && !data.StoragePool.IsUnknown() {
-		params["storage_pool"] = data.StoragePool.ValueString()
+	params, err := buildVirtVolumeCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("virt.volume.create", params)
@@ -176,6 +193,20 @@ func (r *VirtVolumeResource) Create(ctx context.Context, req resource.CreateRequ
 			}
 		}
 	}
+	if !data.Size.IsNull() && !data.Size.IsUnknown() {
+		if v, ok := resultMap["size"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Size = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Size = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
 	if data.ContentType.IsUnknown() {
 		data.ContentType = types.StringNull()
 	}
@@ -221,6 +252,7 @@ func (r *VirtVolumeResource) Read(ctx context.Context, req resource.ReadRequest,
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.ContentType.IsNull() && data.Size.IsNull() && data.StoragePool.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -261,6 +293,20 @@ func (r *VirtVolumeResource) Read(ctx context.Context, req resource.ReadRequest,
 			}
 		}
 	}
+	if (!data.Size.IsNull() && !data.Size.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["size"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Size = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Size = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
 	if data.ContentType.IsUnknown() {
 		data.ContentType = types.StringNull()
 	}
@@ -291,9 +337,10 @@ func (r *VirtVolumeResource) Update(ctx context.Context, req resource.UpdateRequ
 	var err error
 	id = state.ID.ValueString()
 
-	params := map[string]interface{}{}
-	if !data.Size.IsNull() && !data.Size.IsUnknown() {
-		params["size"] = data.Size.ValueInt64()
+	params, err := buildVirtVolumeUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("virt.volume.update", []interface{}{id, params})
@@ -356,6 +403,20 @@ func (r *VirtVolumeResource) Update(ctx context.Context, req resource.UpdateRequ
 				}
 			default:
 				data.StoragePool = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Size.IsNull() && !data.Size.IsUnknown() {
+		if v, ok := resultMap["size"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Size = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Size = types.Int64Value(int64(fv))
+					}
+				}
 			}
 		}
 	}

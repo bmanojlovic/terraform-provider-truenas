@@ -30,6 +30,84 @@ type IscsiTargetResourceModel struct {
 	IscsiParameters types.String `tfsdk:"iscsi_parameters"`
 }
 
+func buildIscsiTargetCreateParams(ctx context.Context, data *IscsiTargetResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Alias.IsNull() && !data.Alias.IsUnknown() {
+		params["alias"] = data.Alias.ValueString()
+	}
+	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
+		params["mode"] = data.Mode.ValueString()
+	}
+	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
+		var groupsList []string
+		data.Groups.ElementsAs(ctx, &groupsList, false)
+		var groupsObjs []map[string]interface{}
+		for _, jsonStr := range groupsList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse groups item: %s", err)
+			}
+			groupsObjs = append(groupsObjs, obj)
+		}
+		params["groups"] = groupsObjs
+	}
+	if !data.AuthNetworks.IsNull() && !data.AuthNetworks.IsUnknown() {
+		var auth_networksList []string
+		data.AuthNetworks.ElementsAs(ctx, &auth_networksList, false)
+		params["auth_networks"] = auth_networksList
+	}
+	if !data.IscsiParameters.IsNull() && !data.IscsiParameters.IsUnknown() {
+		var iscsi_parametersObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.IscsiParameters.ValueString()), &iscsi_parametersObj); err != nil {
+			return nil, fmt.Errorf("failed to parse iscsi_parameters: %s", err)
+		}
+		params["iscsi_parameters"] = iscsi_parametersObj
+	}
+	return params, nil
+}
+
+func buildIscsiTargetUpdateParams(ctx context.Context, data *IscsiTargetResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Alias.IsNull() && !data.Alias.IsUnknown() {
+		params["alias"] = data.Alias.ValueString()
+	}
+	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
+		params["mode"] = data.Mode.ValueString()
+	}
+	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
+		var groupsList []string
+		data.Groups.ElementsAs(ctx, &groupsList, false)
+		var groupsObjs []map[string]interface{}
+		for _, jsonStr := range groupsList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse groups item: %s", err)
+			}
+			groupsObjs = append(groupsObjs, obj)
+		}
+		params["groups"] = groupsObjs
+	}
+	if !data.AuthNetworks.IsNull() && !data.AuthNetworks.IsUnknown() {
+		var auth_networksList []string
+		data.AuthNetworks.ElementsAs(ctx, &auth_networksList, false)
+		params["auth_networks"] = auth_networksList
+	}
+	if !data.IscsiParameters.IsNull() && !data.IscsiParameters.IsUnknown() {
+		var iscsi_parametersObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.IscsiParameters.ValueString()), &iscsi_parametersObj); err != nil {
+			return nil, fmt.Errorf("failed to parse iscsi_parameters: %s", err)
+		}
+		params["iscsi_parameters"] = iscsi_parametersObj
+	}
+	return params, nil
+}
+
 func NewIscsiTargetResource() resource.Resource {
 	return &IscsiTargetResource{}
 }
@@ -102,42 +180,10 @@ func (r *IscsiTargetResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Alias.IsNull() && !data.Alias.IsUnknown() {
-		params["alias"] = data.Alias.ValueString()
-	}
-	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
-		params["mode"] = data.Mode.ValueString()
-	}
-	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
-		var groupsList []string
-		data.Groups.ElementsAs(ctx, &groupsList, false)
-		var groupsObjs []map[string]interface{}
-		for _, jsonStr := range groupsList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse groups item: %s", err))
-				return
-			}
-			groupsObjs = append(groupsObjs, obj)
-		}
-		params["groups"] = groupsObjs
-	}
-	if !data.AuthNetworks.IsNull() && !data.AuthNetworks.IsUnknown() {
-		var auth_networksList []string
-		data.AuthNetworks.ElementsAs(ctx, &auth_networksList, false)
-		params["auth_networks"] = auth_networksList
-	}
-	if !data.IscsiParameters.IsNull() && !data.IscsiParameters.IsUnknown() {
-		var iscsi_parametersObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.IscsiParameters.ValueString()), &iscsi_parametersObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse iscsi_parameters: %s", err))
-			return
-		}
-		params["iscsi_parameters"] = iscsi_parametersObj
+	params, err := buildIscsiTargetCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("iscsi.target.create", params)
@@ -208,18 +254,41 @@ func (r *IscsiTargetResource) Create(ctx context.Context, req resource.CreateReq
 		}
 	}
 	if v, ok := resultMap["iscsi_parameters"]; ok {
-		if v == nil {
-			data.IscsiParameters = types.StringNull()
-		} else {
+		data.IscsiParameters = jsonKeepPriorIfSubset(data.IscsiParameters, v)
+	}
+	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
+		if v, ok := resultMap["mode"]; ok {
 			switch val := v.(type) {
 			case string:
-				data.IscsiParameters = types.StringValue(val)
+				data.Mode = types.StringValue(val)
 			case map[string]interface{}:
 				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.IscsiParameters = types.StringValue(fmt.Sprintf("%v", strVal))
+					data.Mode = types.StringValue(fmt.Sprintf("%v", strVal))
 				}
 			default:
-				data.IscsiParameters = types.StringValue(fmt.Sprintf("%v", v))
+				data.Mode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
+		if v, ok := resultMap["groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Groups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.AuthNetworks.IsNull() && !data.AuthNetworks.IsUnknown() {
+		if v, ok := resultMap["auth_networks"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.AuthNetworks, _ = types.ListValue(types.StringType, strVals)
 			}
 		}
 	}
@@ -278,6 +347,7 @@ func (r *IscsiTargetResource) Read(ctx context.Context, req resource.ReadRequest
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Alias.IsNull() && data.Mode.IsNull() && data.Groups.IsNull() && data.AuthNetworks.IsNull() && data.IscsiParameters.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -307,18 +377,41 @@ func (r *IscsiTargetResource) Read(ctx context.Context, req resource.ReadRequest
 		}
 	}
 	if v, ok := resultMap["iscsi_parameters"]; ok {
-		if v == nil {
-			data.IscsiParameters = types.StringNull()
-		} else {
+		data.IscsiParameters = jsonKeepPriorIfSubset(data.IscsiParameters, v)
+	}
+	if (!data.Mode.IsNull() && !data.Mode.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["mode"]; ok {
 			switch val := v.(type) {
 			case string:
-				data.IscsiParameters = types.StringValue(val)
+				data.Mode = types.StringValue(val)
 			case map[string]interface{}:
 				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.IscsiParameters = types.StringValue(fmt.Sprintf("%v", strVal))
+					data.Mode = types.StringValue(fmt.Sprintf("%v", strVal))
 				}
 			default:
-				data.IscsiParameters = types.StringValue(fmt.Sprintf("%v", v))
+				data.Mode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Groups.IsNull() && !data.Groups.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Groups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.AuthNetworks.IsNull() && !data.AuthNetworks.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["auth_networks"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.AuthNetworks, _ = types.ListValue(types.StringType, strVals)
 			}
 		}
 	}
@@ -362,42 +455,10 @@ func (r *IscsiTargetResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Alias.IsNull() && !data.Alias.IsUnknown() {
-		params["alias"] = data.Alias.ValueString()
-	}
-	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
-		params["mode"] = data.Mode.ValueString()
-	}
-	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
-		var groupsList []string
-		data.Groups.ElementsAs(ctx, &groupsList, false)
-		var groupsObjs []map[string]interface{}
-		for _, jsonStr := range groupsList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse groups item: %s", err))
-				return
-			}
-			groupsObjs = append(groupsObjs, obj)
-		}
-		params["groups"] = groupsObjs
-	}
-	if !data.AuthNetworks.IsNull() && !data.AuthNetworks.IsUnknown() {
-		var auth_networksList []string
-		data.AuthNetworks.ElementsAs(ctx, &auth_networksList, false)
-		params["auth_networks"] = auth_networksList
-	}
-	if !data.IscsiParameters.IsNull() && !data.IscsiParameters.IsUnknown() {
-		var iscsi_parametersObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.IscsiParameters.ValueString()), &iscsi_parametersObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse iscsi_parameters: %s", err))
-			return
-		}
-		params["iscsi_parameters"] = iscsi_parametersObj
+	params, err := buildIscsiTargetUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("iscsi.target.update", []interface{}{id, params})
@@ -452,18 +513,41 @@ func (r *IscsiTargetResource) Update(ctx context.Context, req resource.UpdateReq
 		}
 	}
 	if v, ok := resultMap["iscsi_parameters"]; ok {
-		if v == nil {
-			data.IscsiParameters = types.StringNull()
-		} else {
+		data.IscsiParameters = jsonKeepPriorIfSubset(data.IscsiParameters, v)
+	}
+	if !data.Mode.IsNull() && !data.Mode.IsUnknown() {
+		if v, ok := resultMap["mode"]; ok {
 			switch val := v.(type) {
 			case string:
-				data.IscsiParameters = types.StringValue(val)
+				data.Mode = types.StringValue(val)
 			case map[string]interface{}:
 				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.IscsiParameters = types.StringValue(fmt.Sprintf("%v", strVal))
+					data.Mode = types.StringValue(fmt.Sprintf("%v", strVal))
 				}
 			default:
-				data.IscsiParameters = types.StringValue(fmt.Sprintf("%v", v))
+				data.Mode = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Groups.IsNull() && !data.Groups.IsUnknown() {
+		if v, ok := resultMap["groups"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Groups, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.AuthNetworks.IsNull() && !data.AuthNetworks.IsUnknown() {
+		if v, ok := resultMap["auth_networks"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.AuthNetworks, _ = types.ListValue(types.StringType, strVals)
 			}
 		}
 	}

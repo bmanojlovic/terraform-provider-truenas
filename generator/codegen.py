@@ -1,6 +1,6 @@
 """Code generation - Go code for resources, actions, datasources."""
 
-from .schema import get_tf_type, to_field_name, is_complex_object, has_complex_objects, get_array_item_schema, merge_anyof_schema
+from .schema import get_tf_type, to_field_name, is_complex_object, discriminator_keys, has_complex_objects, get_array_item_schema, merge_anyof_schema
 
 
 def gen_schema_attrs(properties, required, has_start=False, create_only=None, response_fields=None):
@@ -117,8 +117,8 @@ def gen_fields(properties, has_start=False):
     return "\n".join(lines)
 
 
-def gen_create_params(properties):
-    """Generate parameter building code."""
+def _gen_create_params_lines(properties, in_builder=False):
+    """Generate parameter building statements."""
     lines = []
     for name, prop in properties.items():
         if name in ("provider", "id"):
@@ -144,11 +144,16 @@ def gen_create_params(properties):
                     f"\t\tfor _, jsonStr := range {name}List {{",
                     f"\t\t\tvar obj map[string]interface{{}}",
                     f"\t\t\tif err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {{",
-                    f'\t\t\t\tresp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse {name} item: %s", err))',
-                    f"\t\t\t\treturn",
-                    f"\t\t\t}}",
+                ])
+                if in_builder:
+                    lines.append(f'\t\t\t\treturn nil, fmt.Errorf("failed to parse {name} item: %s", err)')
+                else:
+                    lines.append(f'\t\t\t\tresp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse {name} item: %s", err))')
+                    lines.append("\t\t\t\treturn")
+                lines.extend([
+                    "\t\t\t}",
                     f"\t\t\t{name}Objs = append({name}Objs, obj)",
-                    f"\t\t}}",
+                    "\t\t}",
                     f'\t\tparams["{name}"] = {name}Objs',
                 ])
             else:
@@ -161,9 +166,14 @@ def gen_create_params(properties):
             lines.extend([
                 f"\t\tvar {name}Obj map[string]interface{{}}",
                 f"\t\tif err := json.Unmarshal([]byte(data.{field}.ValueString()), &{name}Obj); err != nil {{",
-                f'\t\t\tresp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse {name}: %s", err))',
-                f"\t\t\treturn",
-                f"\t\t}}",
+            ])
+            if in_builder:
+                lines.append(f'\t\t\treturn nil, fmt.Errorf("failed to parse {name}: %s", err)')
+            else:
+                lines.append(f'\t\t\tresp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse {name}: %s", err))')
+                lines.append("\t\t\treturn")
+            lines.extend([
+                "\t\t}",
                 f'\t\tparams["{name}"] = {name}Obj',
             ])
         else:
@@ -171,6 +181,34 @@ def gen_create_params(properties):
 
         lines.append("\t}")
     return "\n".join(lines)
+
+
+def gen_create_params(properties):
+    """Generate parameter building code (inline in resource methods)."""
+    return _gen_create_params_lines(properties, in_builder=False)
+
+
+def gen_create_params_builder(func_name, resource_name, properties):
+    """Generate a testable helper function that builds create/update params."""
+    body = _gen_create_params_lines(properties, in_builder=True)
+    return "\n".join([
+        f"func {func_name}(ctx context.Context, data *{resource_name}ResourceModel) (map[string]interface{{}}, error) {{",
+        "\tparams := map[string]interface{}{}",
+        body,
+        "\treturn params, nil",
+        "}",
+    ])
+
+
+def gen_create_params_call(func_name):
+    """Generate code calling a generated params builder function."""
+    return "\n".join([
+        f"\tparams, err := {func_name}(ctx, &data)",
+        "\tif err != nil {",
+        '\t\tresp.Diagnostics.AddError("Params Error", err.Error())',
+        "\t\treturn",
+        "\t}",
+    ])
 
 
 def will_read_field(name, properties, create_only, required, response_fields):
@@ -189,7 +227,7 @@ def will_read_field(name, properties, create_only, required, response_fields):
     return True
 
 
-def gen_read_mapping(properties, skip_id=False, create_only=None, required=None, response_fields=None, field_mapping=None):
+def gen_read_mapping(properties, skip_id=False, create_only=None, required=None, response_fields=None, field_mapping=None, detect_import=False):
     """Generate code to map API response to state."""
     create_only = create_only or set()
     response_fields = response_fields or set()
@@ -200,7 +238,15 @@ def gen_read_mapping(properties, skip_id=False, create_only=None, required=None,
         return will_read_field(name, properties, create_only, required, response_fields)
 
     fields_to_read = [n for n in properties if should_read_field(n)]
-    has_fields = not skip_id or bool(fields_to_read)
+    conditional_fields = []
+    if required is not None:
+        for n in properties:
+            if n in ("provider", "id") or n in fields_to_read or n in create_only:
+                continue
+            if n not in required and n != "type":
+                conditional_fields.append(n)
+
+    has_fields = not skip_id or bool(fields_to_read) or bool(conditional_fields)
 
     if has_fields:
         lines.extend([
@@ -222,79 +268,103 @@ def gen_read_mapping(properties, skip_id=False, create_only=None, required=None,
             "\t\t}",
         ])
 
-    for name in fields_to_read:
+    if conditional_fields and detect_import:
+        checks = [
+            f"data.{to_field_name(n)}.IsNull()"
+            for n in properties
+            if n not in ("provider", "id")
+        ]
+        if checks:
+            lines.append("\tisImportRead := " + " && ".join(checks))
+        else:
+            lines.append("\tisImportRead := false")
+
+    def mapping_lines(name, base):
         prop = properties[name]
+        prop_obj = prop[0] if isinstance(prop, list) else prop
         field = to_field_name(name)
         tf_type = get_tf_type(prop)
-        
-        # Check if field is nullable (anyOf with null)
+
         is_nullable = False
-        if isinstance(prop, dict):
-            any_of = prop.get("anyOf", [])
+        if isinstance(prop_obj, dict):
+            any_of = prop_obj.get("anyOf", [])
             is_nullable = any(t.get("type") == "null" for t in any_of if isinstance(t, dict))
 
-        # Use field_mapping if configured (e.g., TF 'name' reads from API 'snapshot_name')
         api_field = field_mapping.get(name, name)
-        lines.append(f'\t\tif v, ok := resultMap["{api_field}"]; ok {{')
-        
-        # Handle null values for nullable fields
+        out = [f'{base}if v, ok := resultMap["{api_field}"]; ok {{']
+
+        if is_complex_object(prop_obj) and tf_type == "String":
+            extra = "".join(f', "{k}"' for k in discriminator_keys(prop_obj))
+            out.append(f"{base}\tdata.{field} = jsonKeepPriorIfSubset(data.{field}, v{extra})")
+            out.append(f"{base}}}")
+            return out
+
         if is_nullable:
-            lines.append(f'\t\t\tif v == nil {{')
+            out.append(f"{base}\tif v == nil {{")
             if tf_type == "String":
-                lines.append(f'\t\t\t\tdata.{field} = types.StringNull()')
+                out.append(f"{base}\t\tdata.{field} = types.StringNull()")
             elif tf_type == "Int64":
-                lines.append(f'\t\t\t\tdata.{field} = types.Int64Null()')
+                out.append(f"{base}\t\tdata.{field} = types.Int64Null()")
             elif tf_type == "Bool":
-                lines.append(f'\t\t\t\tdata.{field} = types.BoolNull()')
+                out.append(f"{base}\t\tdata.{field} = types.BoolNull()")
             elif tf_type == "Float64":
-                lines.append(f'\t\t\t\tdata.{field} = types.Float64Null()')
-            lines.append(f'\t\t\t}} else {{')
+                out.append(f"{base}\t\tdata.{field} = types.Float64Null()")
+            out.append(f"{base}\t}} else {{")
+
+        inner = base + ("\t\t" if is_nullable else "\t")
 
         if tf_type == "Bool":
-            indent = "\t\t\t" if is_nullable else "\t\t"
-            lines.append(f"{indent}\tif bv, ok := v.(bool); ok {{ data.{field} = types.BoolValue(bv) }}")
+            out.append(f"{inner}if bv, ok := v.(bool); ok {{ data.{field} = types.BoolValue(bv) }}")
         elif tf_type == "Int64":
-            indent = "\t\t\t" if is_nullable else "\t\t"
-            lines.extend([
-                f"{indent}\tswitch val := v.(type) {{",
-                f"{indent}\tcase float64:",
-                f"{indent}\t\tdata.{field} = types.Int64Value(int64(val))",
-                f"{indent}\tcase map[string]interface{{}}:",
-                f'{indent}\t\tif parsed, ok := val["parsed"]; ok && parsed != nil {{',
-                f"{indent}\t\t\tif fv, ok := parsed.(float64); ok {{ data.{field} = types.Int64Value(int64(fv)) }}",
-                f"{indent}\t\t}}",
-                f"{indent}\t}}",
+            out.extend([
+                f"{inner}switch val := v.(type) {{",
+                f"{inner}case float64:",
+                f"{inner}\tdata.{field} = types.Int64Value(int64(val))",
+                f"{inner}case map[string]interface{{}}:",
+                f'{inner}\tif parsed, ok := val["parsed"]; ok && parsed != nil {{',
+                f"{inner}\t\tif fv, ok := parsed.(float64); ok {{ data.{field} = types.Int64Value(int64(fv)) }}",
+                f"{inner}\t}}",
+                f"{inner}}}",
             ])
         elif tf_type == "Float64":
-            indent = "\t\t\t" if is_nullable else "\t\t"
-            lines.append(f"{indent}\tif fv, ok := v.(float64); ok {{ data.{field} = types.Float64Value(fv) }}")
+            out.append(f"{inner}if fv, ok := v.(float64); ok {{ data.{field} = types.Float64Value(fv) }}")
         elif tf_type == "List":
-            indent = "\t\t\t" if is_nullable else "\t\t"
-            lines.extend([
-                f"{indent}\tif arr, ok := v.([]interface{{}}); ok {{",
-                f"{indent}\t\tstrVals := make([]attr.Value, len(arr))",
-                f'{indent}\t\tfor i, item := range arr {{ strVals[i] = types.StringValue(fmt.Sprintf("%v", item)) }}',
-                f"{indent}\t\tdata.{field}, _ = types.ListValue(types.StringType, strVals)",
-                f"{indent}\t}}",
+            out.extend([
+                f"{inner}if arr, ok := v.([]interface{{}}); ok {{",
+                f"{inner}\tstrVals := make([]attr.Value, len(arr))",
+                f'{inner}\tfor i, item := range arr {{ strVals[i] = types.StringValue(fmt.Sprintf("%v", item)) }}',
+                f"{inner}\tdata.{field}, _ = types.ListValue(types.StringType, strVals)",
+                f"{inner}}}",
             ])
         else:
-            indent = "\t\t\t" if is_nullable else "\t\t"
-            lines.extend([
-                f"{indent}\tswitch val := v.(type) {{",
-                f"{indent}\tcase string:",
-                f"{indent}\t\tdata.{field} = types.StringValue(val)",
-                f"{indent}\tcase map[string]interface{{}}:",
-                f'{indent}\t\tif strVal, ok := val["value"]; ok && strVal != nil {{',
-                f'{indent}\t\t\tdata.{field} = types.StringValue(fmt.Sprintf("%v", strVal))',
-                f"{indent}\t\t}}",
-                f"{indent}\tdefault:",
-                f'{indent}\t\tdata.{field} = types.StringValue(fmt.Sprintf("%v", v))',
-                f"{indent}\t}}",
+            out.extend([
+                f"{inner}switch val := v.(type) {{",
+                f"{inner}case string:",
+                f"{inner}\tdata.{field} = types.StringValue(val)",
+                f"{inner}case map[string]interface{{}}:",
+                f'{inner}\tif strVal, ok := val["value"]; ok && strVal != nil {{',
+                f'{inner}\t\tdata.{field} = types.StringValue(fmt.Sprintf("%v", strVal))',
+                f"{inner}\t}}",
+                f"{inner}default:",
+                f'{inner}\tdata.{field} = types.StringValue(fmt.Sprintf("%v", v))',
+                f"{inner}}}",
             ])
-        
-        if is_nullable:
-            lines.append('\t\t\t}')
 
+        if is_nullable:
+            out.append(f"{base}\t}}")
+        out.append(f"{base}}}")
+        return out
+
+    for name in fields_to_read:
+        lines.extend(mapping_lines(name, "\t\t"))
+
+    for name in conditional_fields:
+        field = to_field_name(name)
+        if detect_import:
+            lines.append(f"\t\tif (!data.{field}.IsNull() && !data.{field}.IsUnknown()) || isImportRead {{")
+        else:
+            lines.append(f"\t\tif !data.{field}.IsNull() && !data.{field}.IsUnknown() {{")
+        lines.extend(mapping_lines(name, "\t\t\t"))
         lines.append("\t\t}")
 
     # Null any Optional field still Unknown after readback.

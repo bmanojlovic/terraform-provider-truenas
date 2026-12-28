@@ -28,6 +28,52 @@ type NvmetNamespaceResourceModel struct {
 	SubsysId   types.Int64  `tfsdk:"subsys_id"`
 }
 
+func buildNvmetNamespaceCreateParams(ctx context.Context, data *NvmetNamespaceResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Nsid.IsNull() && !data.Nsid.IsUnknown() {
+		params["nsid"] = data.Nsid.ValueInt64()
+	}
+	if !data.DeviceType.IsNull() && !data.DeviceType.IsUnknown() {
+		params["device_type"] = data.DeviceType.ValueString()
+	}
+	if !data.DevicePath.IsNull() && !data.DevicePath.IsUnknown() {
+		params["device_path"] = data.DevicePath.ValueString()
+	}
+	if !data.Filesize.IsNull() && !data.Filesize.IsUnknown() {
+		params["filesize"] = data.Filesize.ValueInt64()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.SubsysId.IsNull() && !data.SubsysId.IsUnknown() {
+		params["subsys_id"] = data.SubsysId.ValueInt64()
+	}
+	return params, nil
+}
+
+func buildNvmetNamespaceUpdateParams(ctx context.Context, data *NvmetNamespaceResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Nsid.IsNull() && !data.Nsid.IsUnknown() {
+		params["nsid"] = data.Nsid.ValueInt64()
+	}
+	if !data.DeviceType.IsNull() && !data.DeviceType.IsUnknown() {
+		params["device_type"] = data.DeviceType.ValueString()
+	}
+	if !data.DevicePath.IsNull() && !data.DevicePath.IsUnknown() {
+		params["device_path"] = data.DevicePath.ValueString()
+	}
+	if !data.Filesize.IsNull() && !data.Filesize.IsUnknown() {
+		params["filesize"] = data.Filesize.ValueInt64()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.SubsysId.IsNull() && !data.SubsysId.IsUnknown() {
+		params["subsys_id"] = data.SubsysId.ValueInt64()
+	}
+	return params, nil
+}
+
 func NewNvmetNamespaceResource() resource.Resource {
 	return &NvmetNamespaceResource{}
 }
@@ -98,24 +144,10 @@ func (r *NvmetNamespaceResource) Create(ctx context.Context, req resource.Create
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Nsid.IsNull() && !data.Nsid.IsUnknown() {
-		params["nsid"] = data.Nsid.ValueInt64()
-	}
-	if !data.DeviceType.IsNull() && !data.DeviceType.IsUnknown() {
-		params["device_type"] = data.DeviceType.ValueString()
-	}
-	if !data.DevicePath.IsNull() && !data.DevicePath.IsUnknown() {
-		params["device_path"] = data.DevicePath.ValueString()
-	}
-	if !data.Filesize.IsNull() && !data.Filesize.IsUnknown() {
-		params["filesize"] = data.Filesize.ValueInt64()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.SubsysId.IsNull() && !data.SubsysId.IsUnknown() {
-		params["subsys_id"] = data.SubsysId.ValueInt64()
+	params, err := buildNvmetNamespaceCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("nvmet.namespace.create", params)
@@ -225,6 +257,13 @@ func (r *NvmetNamespaceResource) Create(ctx context.Context, req resource.Create
 			}
 		}
 	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Nsid.IsUnknown() {
 		data.Nsid = types.Int64Null()
 	}
@@ -274,6 +313,7 @@ func (r *NvmetNamespaceResource) Read(ctx context.Context, req resource.ReadRequ
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Nsid.IsNull() && data.DeviceType.IsNull() && data.DevicePath.IsNull() && data.Filesize.IsNull() && data.Enabled.IsNull() && data.SubsysId.IsNull()
 	if v, ok := resultMap["nsid"]; ok {
 		if v == nil {
 			data.Nsid = types.Int64Null()
@@ -342,6 +382,13 @@ func (r *NvmetNamespaceResource) Read(ctx context.Context, req resource.ReadRequ
 			}
 		}
 	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
 	if data.Nsid.IsUnknown() {
 		data.Nsid = types.Int64Null()
 	}
@@ -376,24 +423,10 @@ func (r *NvmetNamespaceResource) Update(ctx context.Context, req resource.Update
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Nsid.IsNull() && !data.Nsid.IsUnknown() {
-		params["nsid"] = data.Nsid.ValueInt64()
-	}
-	if !data.DeviceType.IsNull() && !data.DeviceType.IsUnknown() {
-		params["device_type"] = data.DeviceType.ValueString()
-	}
-	if !data.DevicePath.IsNull() && !data.DevicePath.IsUnknown() {
-		params["device_path"] = data.DevicePath.ValueString()
-	}
-	if !data.Filesize.IsNull() && !data.Filesize.IsUnknown() {
-		params["filesize"] = data.Filesize.ValueInt64()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.SubsysId.IsNull() && !data.SubsysId.IsUnknown() {
-		params["subsys_id"] = data.SubsysId.ValueInt64()
+	params, err := buildNvmetNamespaceUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("nvmet.namespace.update", []interface{}{id, params})
@@ -484,6 +517,13 @@ func (r *NvmetNamespaceResource) Update(ctx context.Context, req resource.Update
 				if fv, ok := parsed.(float64); ok {
 					data.SubsysId = types.Int64Value(int64(fv))
 				}
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
 			}
 		}
 	}

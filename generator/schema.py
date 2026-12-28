@@ -39,17 +39,23 @@ def is_complex_object(prop):
     """Check if property needs JSON parsing."""
     if not isinstance(prop, dict):
         return False
-    if prop.get("type") == "object":
+    if prop.get("type") == "object" or "properties" in prop or "discriminator" in prop:
         return True
     for key in ["anyOf", "oneOf"]:
-        if any(v.get("type") == "object" for v in prop.get(key, [])):
-            return True
-    if "discriminator" in prop:
-        return True
+        variants = prop.get(key, [])
+        if not isinstance(variants, list):
+            continue
+        for variant in variants:
+            if not isinstance(variant, dict):
+                continue
+            if variant.get("type") == "null":
+                continue
+            if is_complex_object(variant):
+                return True
     if prop.get("type") == "array":
         items = prop.get("items", {})
         item = items[0] if isinstance(items, list) else items
-        return isinstance(item, dict) and item.get("type") == "object"
+        return is_complex_object(item)
     return False
 
 
@@ -176,3 +182,23 @@ def flatten_schema(accepts):
             result.append((name, prop))
     
     return result
+
+
+def discriminator_keys(prop):
+    """Discriminator property names of a (possibly nested) union schema.
+
+    TrueNAS validates the discriminator inside the object (e.g. sharing.smb
+    options.purpose) but does not echo it back, so read-back must ignore it.
+    """
+    keys = []
+    if not isinstance(prop, dict):
+        return keys
+    disc = prop.get("discriminator")
+    if isinstance(disc, dict) and disc.get("propertyName"):
+        keys.append(disc["propertyName"])
+    for key in ("anyOf", "oneOf"):
+        for variant in prop.get(key, []) or []:
+            for k in discriminator_keys(variant):
+                if k not in keys:
+                    keys.append(k)
+    return keys

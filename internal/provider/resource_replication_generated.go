@@ -70,6 +70,360 @@ type ReplicationResourceModel struct {
 	Enabled                         types.Bool   `tfsdk:"enabled"`
 }
 
+func buildReplicationCreateParams(ctx context.Context, data *ReplicationResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
+		params["direction"] = data.Direction.ValueString()
+	}
+	if !data.Transport.IsNull() && !data.Transport.IsUnknown() {
+		params["transport"] = data.Transport.ValueString()
+	}
+	if !data.SshCredentials.IsNull() && !data.SshCredentials.IsUnknown() {
+		params["ssh_credentials"] = data.SshCredentials.ValueInt64()
+	}
+	if !data.NetcatActiveSide.IsNull() && !data.NetcatActiveSide.IsUnknown() {
+		params["netcat_active_side"] = data.NetcatActiveSide.ValueString()
+	}
+	if !data.NetcatActiveSideListenAddress.IsNull() && !data.NetcatActiveSideListenAddress.IsUnknown() {
+		params["netcat_active_side_listen_address"] = data.NetcatActiveSideListenAddress.ValueString()
+	}
+	if !data.NetcatActiveSidePortMin.IsNull() && !data.NetcatActiveSidePortMin.IsUnknown() {
+		params["netcat_active_side_port_min"] = data.NetcatActiveSidePortMin.ValueInt64()
+	}
+	if !data.NetcatActiveSidePortMax.IsNull() && !data.NetcatActiveSidePortMax.IsUnknown() {
+		params["netcat_active_side_port_max"] = data.NetcatActiveSidePortMax.ValueInt64()
+	}
+	if !data.NetcatPassiveSideConnectAddress.IsNull() && !data.NetcatPassiveSideConnectAddress.IsUnknown() {
+		params["netcat_passive_side_connect_address"] = data.NetcatPassiveSideConnectAddress.ValueString()
+	}
+	if !data.Sudo.IsNull() && !data.Sudo.IsUnknown() {
+		params["sudo"] = data.Sudo.ValueBool()
+	}
+	if !data.SourceDatasets.IsNull() && !data.SourceDatasets.IsUnknown() {
+		var source_datasetsList []string
+		data.SourceDatasets.ElementsAs(ctx, &source_datasetsList, false)
+		params["source_datasets"] = source_datasetsList
+	}
+	if !data.TargetDataset.IsNull() && !data.TargetDataset.IsUnknown() {
+		params["target_dataset"] = data.TargetDataset.ValueString()
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		params["recursive"] = data.Recursive.ValueBool()
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		var excludeList []string
+		data.Exclude.ElementsAs(ctx, &excludeList, false)
+		params["exclude"] = excludeList
+	}
+	if !data.Properties.IsNull() && !data.Properties.IsUnknown() {
+		params["properties"] = data.Properties.ValueBool()
+	}
+	if !data.PropertiesExclude.IsNull() && !data.PropertiesExclude.IsUnknown() {
+		var properties_excludeList []string
+		data.PropertiesExclude.ElementsAs(ctx, &properties_excludeList, false)
+		params["properties_exclude"] = properties_excludeList
+	}
+	if !data.PropertiesOverride.IsNull() && !data.PropertiesOverride.IsUnknown() {
+		var properties_overrideObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.PropertiesOverride.ValueString()), &properties_overrideObj); err != nil {
+			return nil, fmt.Errorf("failed to parse properties_override: %s", err)
+		}
+		params["properties_override"] = properties_overrideObj
+	}
+	if !data.Replicate.IsNull() && !data.Replicate.IsUnknown() {
+		params["replicate"] = data.Replicate.ValueBool()
+	}
+	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
+		params["encryption"] = data.Encryption.ValueBool()
+	}
+	if !data.EncryptionInherit.IsNull() && !data.EncryptionInherit.IsUnknown() {
+		params["encryption_inherit"] = data.EncryptionInherit.ValueBool()
+	}
+	if !data.EncryptionKey.IsNull() && !data.EncryptionKey.IsUnknown() {
+		params["encryption_key"] = data.EncryptionKey.ValueString()
+	}
+	if !data.EncryptionKeyFormat.IsNull() && !data.EncryptionKeyFormat.IsUnknown() {
+		params["encryption_key_format"] = data.EncryptionKeyFormat.ValueString()
+	}
+	if !data.EncryptionKeyLocation.IsNull() && !data.EncryptionKeyLocation.IsUnknown() {
+		params["encryption_key_location"] = data.EncryptionKeyLocation.ValueString()
+	}
+	if !data.PeriodicSnapshotTasks.IsNull() && !data.PeriodicSnapshotTasks.IsUnknown() {
+		var periodic_snapshot_tasksList []string
+		data.PeriodicSnapshotTasks.ElementsAs(ctx, &periodic_snapshot_tasksList, false)
+		params["periodic_snapshot_tasks"] = periodic_snapshot_tasksList
+	}
+	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
+		var naming_schemaList []string
+		data.NamingSchema.ElementsAs(ctx, &naming_schemaList, false)
+		params["naming_schema"] = naming_schemaList
+	}
+	if !data.AlsoIncludeNamingSchema.IsNull() && !data.AlsoIncludeNamingSchema.IsUnknown() {
+		var also_include_naming_schemaList []string
+		data.AlsoIncludeNamingSchema.ElementsAs(ctx, &also_include_naming_schemaList, false)
+		params["also_include_naming_schema"] = also_include_naming_schemaList
+	}
+	if !data.NameRegex.IsNull() && !data.NameRegex.IsUnknown() {
+		params["name_regex"] = data.NameRegex.ValueString()
+	}
+	if !data.Auto.IsNull() && !data.Auto.IsUnknown() {
+		params["auto"] = data.Auto.ValueBool()
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.RestrictSchedule.IsNull() && !data.RestrictSchedule.IsUnknown() {
+		var restrict_scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.RestrictSchedule.ValueString()), &restrict_scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse restrict_schedule: %s", err)
+		}
+		params["restrict_schedule"] = restrict_scheduleObj
+	}
+	if !data.OnlyMatchingSchedule.IsNull() && !data.OnlyMatchingSchedule.IsUnknown() {
+		params["only_matching_schedule"] = data.OnlyMatchingSchedule.ValueBool()
+	}
+	if !data.AllowFromScratch.IsNull() && !data.AllowFromScratch.IsUnknown() {
+		params["allow_from_scratch"] = data.AllowFromScratch.ValueBool()
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		params["readonly"] = data.Readonly.ValueString()
+	}
+	if !data.HoldPendingSnapshots.IsNull() && !data.HoldPendingSnapshots.IsUnknown() {
+		params["hold_pending_snapshots"] = data.HoldPendingSnapshots.ValueBool()
+	}
+	if !data.RetentionPolicy.IsNull() && !data.RetentionPolicy.IsUnknown() {
+		params["retention_policy"] = data.RetentionPolicy.ValueString()
+	}
+	if !data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown() {
+		params["lifetime_value"] = data.LifetimeValue.ValueInt64()
+	}
+	if !data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown() {
+		params["lifetime_unit"] = data.LifetimeUnit.ValueString()
+	}
+	if !data.Lifetimes.IsNull() && !data.Lifetimes.IsUnknown() {
+		var lifetimesList []string
+		data.Lifetimes.ElementsAs(ctx, &lifetimesList, false)
+		var lifetimesObjs []map[string]interface{}
+		for _, jsonStr := range lifetimesList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse lifetimes item: %s", err)
+			}
+			lifetimesObjs = append(lifetimesObjs, obj)
+		}
+		params["lifetimes"] = lifetimesObjs
+	}
+	if !data.Compression.IsNull() && !data.Compression.IsUnknown() {
+		params["compression"] = data.Compression.ValueString()
+	}
+	if !data.SpeedLimit.IsNull() && !data.SpeedLimit.IsUnknown() {
+		params["speed_limit"] = data.SpeedLimit.ValueInt64()
+	}
+	if !data.LargeBlock.IsNull() && !data.LargeBlock.IsUnknown() {
+		params["large_block"] = data.LargeBlock.ValueBool()
+	}
+	if !data.Embed.IsNull() && !data.Embed.IsUnknown() {
+		params["embed"] = data.Embed.ValueBool()
+	}
+	if !data.Compressed.IsNull() && !data.Compressed.IsUnknown() {
+		params["compressed"] = data.Compressed.ValueBool()
+	}
+	if !data.Retries.IsNull() && !data.Retries.IsUnknown() {
+		params["retries"] = data.Retries.ValueInt64()
+	}
+	if !data.LoggingLevel.IsNull() && !data.LoggingLevel.IsUnknown() {
+		params["logging_level"] = data.LoggingLevel.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	return params, nil
+}
+
+func buildReplicationUpdateParams(ctx context.Context, data *ReplicationResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
+		params["direction"] = data.Direction.ValueString()
+	}
+	if !data.Transport.IsNull() && !data.Transport.IsUnknown() {
+		params["transport"] = data.Transport.ValueString()
+	}
+	if !data.SshCredentials.IsNull() && !data.SshCredentials.IsUnknown() {
+		params["ssh_credentials"] = data.SshCredentials.ValueInt64()
+	}
+	if !data.NetcatActiveSide.IsNull() && !data.NetcatActiveSide.IsUnknown() {
+		params["netcat_active_side"] = data.NetcatActiveSide.ValueString()
+	}
+	if !data.NetcatActiveSideListenAddress.IsNull() && !data.NetcatActiveSideListenAddress.IsUnknown() {
+		params["netcat_active_side_listen_address"] = data.NetcatActiveSideListenAddress.ValueString()
+	}
+	if !data.NetcatActiveSidePortMin.IsNull() && !data.NetcatActiveSidePortMin.IsUnknown() {
+		params["netcat_active_side_port_min"] = data.NetcatActiveSidePortMin.ValueInt64()
+	}
+	if !data.NetcatActiveSidePortMax.IsNull() && !data.NetcatActiveSidePortMax.IsUnknown() {
+		params["netcat_active_side_port_max"] = data.NetcatActiveSidePortMax.ValueInt64()
+	}
+	if !data.NetcatPassiveSideConnectAddress.IsNull() && !data.NetcatPassiveSideConnectAddress.IsUnknown() {
+		params["netcat_passive_side_connect_address"] = data.NetcatPassiveSideConnectAddress.ValueString()
+	}
+	if !data.Sudo.IsNull() && !data.Sudo.IsUnknown() {
+		params["sudo"] = data.Sudo.ValueBool()
+	}
+	if !data.SourceDatasets.IsNull() && !data.SourceDatasets.IsUnknown() {
+		var source_datasetsList []string
+		data.SourceDatasets.ElementsAs(ctx, &source_datasetsList, false)
+		params["source_datasets"] = source_datasetsList
+	}
+	if !data.TargetDataset.IsNull() && !data.TargetDataset.IsUnknown() {
+		params["target_dataset"] = data.TargetDataset.ValueString()
+	}
+	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
+		params["recursive"] = data.Recursive.ValueBool()
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		var excludeList []string
+		data.Exclude.ElementsAs(ctx, &excludeList, false)
+		params["exclude"] = excludeList
+	}
+	if !data.Properties.IsNull() && !data.Properties.IsUnknown() {
+		params["properties"] = data.Properties.ValueBool()
+	}
+	if !data.PropertiesExclude.IsNull() && !data.PropertiesExclude.IsUnknown() {
+		var properties_excludeList []string
+		data.PropertiesExclude.ElementsAs(ctx, &properties_excludeList, false)
+		params["properties_exclude"] = properties_excludeList
+	}
+	if !data.PropertiesOverride.IsNull() && !data.PropertiesOverride.IsUnknown() {
+		var properties_overrideObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.PropertiesOverride.ValueString()), &properties_overrideObj); err != nil {
+			return nil, fmt.Errorf("failed to parse properties_override: %s", err)
+		}
+		params["properties_override"] = properties_overrideObj
+	}
+	if !data.Replicate.IsNull() && !data.Replicate.IsUnknown() {
+		params["replicate"] = data.Replicate.ValueBool()
+	}
+	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
+		params["encryption"] = data.Encryption.ValueBool()
+	}
+	if !data.EncryptionInherit.IsNull() && !data.EncryptionInherit.IsUnknown() {
+		params["encryption_inherit"] = data.EncryptionInherit.ValueBool()
+	}
+	if !data.EncryptionKey.IsNull() && !data.EncryptionKey.IsUnknown() {
+		params["encryption_key"] = data.EncryptionKey.ValueString()
+	}
+	if !data.EncryptionKeyFormat.IsNull() && !data.EncryptionKeyFormat.IsUnknown() {
+		params["encryption_key_format"] = data.EncryptionKeyFormat.ValueString()
+	}
+	if !data.EncryptionKeyLocation.IsNull() && !data.EncryptionKeyLocation.IsUnknown() {
+		params["encryption_key_location"] = data.EncryptionKeyLocation.ValueString()
+	}
+	if !data.PeriodicSnapshotTasks.IsNull() && !data.PeriodicSnapshotTasks.IsUnknown() {
+		var periodic_snapshot_tasksList []string
+		data.PeriodicSnapshotTasks.ElementsAs(ctx, &periodic_snapshot_tasksList, false)
+		params["periodic_snapshot_tasks"] = periodic_snapshot_tasksList
+	}
+	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
+		var naming_schemaList []string
+		data.NamingSchema.ElementsAs(ctx, &naming_schemaList, false)
+		params["naming_schema"] = naming_schemaList
+	}
+	if !data.AlsoIncludeNamingSchema.IsNull() && !data.AlsoIncludeNamingSchema.IsUnknown() {
+		var also_include_naming_schemaList []string
+		data.AlsoIncludeNamingSchema.ElementsAs(ctx, &also_include_naming_schemaList, false)
+		params["also_include_naming_schema"] = also_include_naming_schemaList
+	}
+	if !data.NameRegex.IsNull() && !data.NameRegex.IsUnknown() {
+		params["name_regex"] = data.NameRegex.ValueString()
+	}
+	if !data.Auto.IsNull() && !data.Auto.IsUnknown() {
+		params["auto"] = data.Auto.ValueBool()
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.RestrictSchedule.IsNull() && !data.RestrictSchedule.IsUnknown() {
+		var restrict_scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.RestrictSchedule.ValueString()), &restrict_scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse restrict_schedule: %s", err)
+		}
+		params["restrict_schedule"] = restrict_scheduleObj
+	}
+	if !data.OnlyMatchingSchedule.IsNull() && !data.OnlyMatchingSchedule.IsUnknown() {
+		params["only_matching_schedule"] = data.OnlyMatchingSchedule.ValueBool()
+	}
+	if !data.AllowFromScratch.IsNull() && !data.AllowFromScratch.IsUnknown() {
+		params["allow_from_scratch"] = data.AllowFromScratch.ValueBool()
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		params["readonly"] = data.Readonly.ValueString()
+	}
+	if !data.HoldPendingSnapshots.IsNull() && !data.HoldPendingSnapshots.IsUnknown() {
+		params["hold_pending_snapshots"] = data.HoldPendingSnapshots.ValueBool()
+	}
+	if !data.RetentionPolicy.IsNull() && !data.RetentionPolicy.IsUnknown() {
+		params["retention_policy"] = data.RetentionPolicy.ValueString()
+	}
+	if !data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown() {
+		params["lifetime_value"] = data.LifetimeValue.ValueInt64()
+	}
+	if !data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown() {
+		params["lifetime_unit"] = data.LifetimeUnit.ValueString()
+	}
+	if !data.Lifetimes.IsNull() && !data.Lifetimes.IsUnknown() {
+		var lifetimesList []string
+		data.Lifetimes.ElementsAs(ctx, &lifetimesList, false)
+		var lifetimesObjs []map[string]interface{}
+		for _, jsonStr := range lifetimesList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse lifetimes item: %s", err)
+			}
+			lifetimesObjs = append(lifetimesObjs, obj)
+		}
+		params["lifetimes"] = lifetimesObjs
+	}
+	if !data.Compression.IsNull() && !data.Compression.IsUnknown() {
+		params["compression"] = data.Compression.ValueString()
+	}
+	if !data.SpeedLimit.IsNull() && !data.SpeedLimit.IsUnknown() {
+		params["speed_limit"] = data.SpeedLimit.ValueInt64()
+	}
+	if !data.LargeBlock.IsNull() && !data.LargeBlock.IsUnknown() {
+		params["large_block"] = data.LargeBlock.ValueBool()
+	}
+	if !data.Embed.IsNull() && !data.Embed.IsUnknown() {
+		params["embed"] = data.Embed.ValueBool()
+	}
+	if !data.Compressed.IsNull() && !data.Compressed.IsUnknown() {
+		params["compressed"] = data.Compressed.ValueBool()
+	}
+	if !data.Retries.IsNull() && !data.Retries.IsUnknown() {
+		params["retries"] = data.Retries.ValueInt64()
+	}
+	if !data.LoggingLevel.IsNull() && !data.LoggingLevel.IsUnknown() {
+		params["logging_level"] = data.LoggingLevel.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	return params, nil
+}
+
 func NewReplicationResource() resource.Resource {
 	return &ReplicationResource{}
 }
@@ -347,182 +701,10 @@ func (r *ReplicationResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
-		params["direction"] = data.Direction.ValueString()
-	}
-	if !data.Transport.IsNull() && !data.Transport.IsUnknown() {
-		params["transport"] = data.Transport.ValueString()
-	}
-	if !data.SshCredentials.IsNull() && !data.SshCredentials.IsUnknown() {
-		params["ssh_credentials"] = data.SshCredentials.ValueInt64()
-	}
-	if !data.NetcatActiveSide.IsNull() && !data.NetcatActiveSide.IsUnknown() {
-		params["netcat_active_side"] = data.NetcatActiveSide.ValueString()
-	}
-	if !data.NetcatActiveSideListenAddress.IsNull() && !data.NetcatActiveSideListenAddress.IsUnknown() {
-		params["netcat_active_side_listen_address"] = data.NetcatActiveSideListenAddress.ValueString()
-	}
-	if !data.NetcatActiveSidePortMin.IsNull() && !data.NetcatActiveSidePortMin.IsUnknown() {
-		params["netcat_active_side_port_min"] = data.NetcatActiveSidePortMin.ValueInt64()
-	}
-	if !data.NetcatActiveSidePortMax.IsNull() && !data.NetcatActiveSidePortMax.IsUnknown() {
-		params["netcat_active_side_port_max"] = data.NetcatActiveSidePortMax.ValueInt64()
-	}
-	if !data.NetcatPassiveSideConnectAddress.IsNull() && !data.NetcatPassiveSideConnectAddress.IsUnknown() {
-		params["netcat_passive_side_connect_address"] = data.NetcatPassiveSideConnectAddress.ValueString()
-	}
-	if !data.Sudo.IsNull() && !data.Sudo.IsUnknown() {
-		params["sudo"] = data.Sudo.ValueBool()
-	}
-	if !data.SourceDatasets.IsNull() && !data.SourceDatasets.IsUnknown() {
-		var source_datasetsList []string
-		data.SourceDatasets.ElementsAs(ctx, &source_datasetsList, false)
-		params["source_datasets"] = source_datasetsList
-	}
-	if !data.TargetDataset.IsNull() && !data.TargetDataset.IsUnknown() {
-		params["target_dataset"] = data.TargetDataset.ValueString()
-	}
-	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
-		params["recursive"] = data.Recursive.ValueBool()
-	}
-	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
-		var excludeList []string
-		data.Exclude.ElementsAs(ctx, &excludeList, false)
-		params["exclude"] = excludeList
-	}
-	if !data.Properties.IsNull() && !data.Properties.IsUnknown() {
-		params["properties"] = data.Properties.ValueBool()
-	}
-	if !data.PropertiesExclude.IsNull() && !data.PropertiesExclude.IsUnknown() {
-		var properties_excludeList []string
-		data.PropertiesExclude.ElementsAs(ctx, &properties_excludeList, false)
-		params["properties_exclude"] = properties_excludeList
-	}
-	if !data.PropertiesOverride.IsNull() && !data.PropertiesOverride.IsUnknown() {
-		var properties_overrideObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.PropertiesOverride.ValueString()), &properties_overrideObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse properties_override: %s", err))
-			return
-		}
-		params["properties_override"] = properties_overrideObj
-	}
-	if !data.Replicate.IsNull() && !data.Replicate.IsUnknown() {
-		params["replicate"] = data.Replicate.ValueBool()
-	}
-	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
-		params["encryption"] = data.Encryption.ValueBool()
-	}
-	if !data.EncryptionInherit.IsNull() && !data.EncryptionInherit.IsUnknown() {
-		params["encryption_inherit"] = data.EncryptionInherit.ValueBool()
-	}
-	if !data.EncryptionKey.IsNull() && !data.EncryptionKey.IsUnknown() {
-		params["encryption_key"] = data.EncryptionKey.ValueString()
-	}
-	if !data.EncryptionKeyFormat.IsNull() && !data.EncryptionKeyFormat.IsUnknown() {
-		params["encryption_key_format"] = data.EncryptionKeyFormat.ValueString()
-	}
-	if !data.EncryptionKeyLocation.IsNull() && !data.EncryptionKeyLocation.IsUnknown() {
-		params["encryption_key_location"] = data.EncryptionKeyLocation.ValueString()
-	}
-	if !data.PeriodicSnapshotTasks.IsNull() && !data.PeriodicSnapshotTasks.IsUnknown() {
-		var periodic_snapshot_tasksList []string
-		data.PeriodicSnapshotTasks.ElementsAs(ctx, &periodic_snapshot_tasksList, false)
-		params["periodic_snapshot_tasks"] = periodic_snapshot_tasksList
-	}
-	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
-		var naming_schemaList []string
-		data.NamingSchema.ElementsAs(ctx, &naming_schemaList, false)
-		params["naming_schema"] = naming_schemaList
-	}
-	if !data.AlsoIncludeNamingSchema.IsNull() && !data.AlsoIncludeNamingSchema.IsUnknown() {
-		var also_include_naming_schemaList []string
-		data.AlsoIncludeNamingSchema.ElementsAs(ctx, &also_include_naming_schemaList, false)
-		params["also_include_naming_schema"] = also_include_naming_schemaList
-	}
-	if !data.NameRegex.IsNull() && !data.NameRegex.IsUnknown() {
-		params["name_regex"] = data.NameRegex.ValueString()
-	}
-	if !data.Auto.IsNull() && !data.Auto.IsUnknown() {
-		params["auto"] = data.Auto.ValueBool()
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.RestrictSchedule.IsNull() && !data.RestrictSchedule.IsUnknown() {
-		var restrict_scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.RestrictSchedule.ValueString()), &restrict_scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse restrict_schedule: %s", err))
-			return
-		}
-		params["restrict_schedule"] = restrict_scheduleObj
-	}
-	if !data.OnlyMatchingSchedule.IsNull() && !data.OnlyMatchingSchedule.IsUnknown() {
-		params["only_matching_schedule"] = data.OnlyMatchingSchedule.ValueBool()
-	}
-	if !data.AllowFromScratch.IsNull() && !data.AllowFromScratch.IsUnknown() {
-		params["allow_from_scratch"] = data.AllowFromScratch.ValueBool()
-	}
-	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
-		params["readonly"] = data.Readonly.ValueString()
-	}
-	if !data.HoldPendingSnapshots.IsNull() && !data.HoldPendingSnapshots.IsUnknown() {
-		params["hold_pending_snapshots"] = data.HoldPendingSnapshots.ValueBool()
-	}
-	if !data.RetentionPolicy.IsNull() && !data.RetentionPolicy.IsUnknown() {
-		params["retention_policy"] = data.RetentionPolicy.ValueString()
-	}
-	if !data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown() {
-		params["lifetime_value"] = data.LifetimeValue.ValueInt64()
-	}
-	if !data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown() {
-		params["lifetime_unit"] = data.LifetimeUnit.ValueString()
-	}
-	if !data.Lifetimes.IsNull() && !data.Lifetimes.IsUnknown() {
-		var lifetimesList []string
-		data.Lifetimes.ElementsAs(ctx, &lifetimesList, false)
-		var lifetimesObjs []map[string]interface{}
-		for _, jsonStr := range lifetimesList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse lifetimes item: %s", err))
-				return
-			}
-			lifetimesObjs = append(lifetimesObjs, obj)
-		}
-		params["lifetimes"] = lifetimesObjs
-	}
-	if !data.Compression.IsNull() && !data.Compression.IsUnknown() {
-		params["compression"] = data.Compression.ValueString()
-	}
-	if !data.SpeedLimit.IsNull() && !data.SpeedLimit.IsUnknown() {
-		params["speed_limit"] = data.SpeedLimit.ValueInt64()
-	}
-	if !data.LargeBlock.IsNull() && !data.LargeBlock.IsUnknown() {
-		params["large_block"] = data.LargeBlock.ValueBool()
-	}
-	if !data.Embed.IsNull() && !data.Embed.IsUnknown() {
-		params["embed"] = data.Embed.ValueBool()
-	}
-	if !data.Compressed.IsNull() && !data.Compressed.IsUnknown() {
-		params["compressed"] = data.Compressed.ValueBool()
-	}
-	if !data.Retries.IsNull() && !data.Retries.IsUnknown() {
-		params["retries"] = data.Retries.ValueInt64()
-	}
-	if !data.LoggingLevel.IsNull() && !data.LoggingLevel.IsUnknown() {
-		params["logging_level"] = data.LoggingLevel.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
+	params, err := buildReplicationCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("replication.create", params)
@@ -801,36 +983,10 @@ func (r *ReplicationResource) Create(ctx context.Context, req resource.CreateReq
 		}
 	}
 	if v, ok := resultMap["schedule"]; ok {
-		if v == nil {
-			data.Schedule = types.StringNull()
-		} else {
-			switch val := v.(type) {
-			case string:
-				data.Schedule = types.StringValue(val)
-			case map[string]interface{}:
-				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.Schedule = types.StringValue(fmt.Sprintf("%v", strVal))
-				}
-			default:
-				data.Schedule = types.StringValue(fmt.Sprintf("%v", v))
-			}
-		}
+		data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
 	}
 	if v, ok := resultMap["restrict_schedule"]; ok {
-		if v == nil {
-			data.RestrictSchedule = types.StringNull()
-		} else {
-			switch val := v.(type) {
-			case string:
-				data.RestrictSchedule = types.StringValue(val)
-			case map[string]interface{}:
-				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.RestrictSchedule = types.StringValue(fmt.Sprintf("%v", strVal))
-				}
-			default:
-				data.RestrictSchedule = types.StringValue(fmt.Sprintf("%v", v))
-			}
-		}
+		data.RestrictSchedule = jsonKeepPriorIfSubset(data.RestrictSchedule, v)
 	}
 	if v, ok := resultMap["retention_policy"]; ok {
 		switch val := v.(type) {
@@ -921,6 +1077,182 @@ func (r *ReplicationResource) Create(ctx context.Context, req resource.CreateReq
 				}
 			default:
 				data.LoggingLevel = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Sudo.IsNull() && !data.Sudo.IsUnknown() {
+		if v, ok := resultMap["sudo"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Sudo = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		if v, ok := resultMap["exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Exclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Properties.IsNull() && !data.Properties.IsUnknown() {
+		if v, ok := resultMap["properties"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Properties = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.PropertiesExclude.IsNull() && !data.PropertiesExclude.IsUnknown() {
+		if v, ok := resultMap["properties_exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.PropertiesExclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.PropertiesOverride.IsNull() && !data.PropertiesOverride.IsUnknown() {
+		if v, ok := resultMap["properties_override"]; ok {
+			data.PropertiesOverride = jsonKeepPriorIfSubset(data.PropertiesOverride, v)
+		}
+	}
+	if !data.Replicate.IsNull() && !data.Replicate.IsUnknown() {
+		if v, ok := resultMap["replicate"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Replicate = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
+		if v, ok := resultMap["encryption"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Encryption = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.PeriodicSnapshotTasks.IsNull() && !data.PeriodicSnapshotTasks.IsUnknown() {
+		if v, ok := resultMap["periodic_snapshot_tasks"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.PeriodicSnapshotTasks, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
+		if v, ok := resultMap["naming_schema"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.NamingSchema, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.AlsoIncludeNamingSchema.IsNull() && !data.AlsoIncludeNamingSchema.IsUnknown() {
+		if v, ok := resultMap["also_include_naming_schema"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.AlsoIncludeNamingSchema, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.OnlyMatchingSchedule.IsNull() && !data.OnlyMatchingSchedule.IsUnknown() {
+		if v, ok := resultMap["only_matching_schedule"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.OnlyMatchingSchedule = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.AllowFromScratch.IsNull() && !data.AllowFromScratch.IsUnknown() {
+		if v, ok := resultMap["allow_from_scratch"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowFromScratch = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		if v, ok := resultMap["readonly"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Readonly = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Readonly = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Readonly = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.HoldPendingSnapshots.IsNull() && !data.HoldPendingSnapshots.IsUnknown() {
+		if v, ok := resultMap["hold_pending_snapshots"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HoldPendingSnapshots = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Lifetimes.IsNull() && !data.Lifetimes.IsUnknown() {
+		if v, ok := resultMap["lifetimes"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Lifetimes, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.LargeBlock.IsNull() && !data.LargeBlock.IsUnknown() {
+		if v, ok := resultMap["large_block"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.LargeBlock = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Embed.IsNull() && !data.Embed.IsUnknown() {
+		if v, ok := resultMap["embed"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Embed = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Compressed.IsNull() && !data.Compressed.IsUnknown() {
+		if v, ok := resultMap["compressed"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Compressed = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Retries.IsNull() && !data.Retries.IsUnknown() {
+		if v, ok := resultMap["retries"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Retries = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Retries = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
 			}
 		}
 	}
@@ -1078,6 +1410,7 @@ func (r *ReplicationResource) Read(ctx context.Context, req resource.ReadRequest
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Direction.IsNull() && data.Transport.IsNull() && data.SshCredentials.IsNull() && data.NetcatActiveSide.IsNull() && data.NetcatActiveSideListenAddress.IsNull() && data.NetcatActiveSidePortMin.IsNull() && data.NetcatActiveSidePortMax.IsNull() && data.NetcatPassiveSideConnectAddress.IsNull() && data.Sudo.IsNull() && data.SourceDatasets.IsNull() && data.TargetDataset.IsNull() && data.Recursive.IsNull() && data.Exclude.IsNull() && data.Properties.IsNull() && data.PropertiesExclude.IsNull() && data.PropertiesOverride.IsNull() && data.Replicate.IsNull() && data.Encryption.IsNull() && data.EncryptionInherit.IsNull() && data.EncryptionKey.IsNull() && data.EncryptionKeyFormat.IsNull() && data.EncryptionKeyLocation.IsNull() && data.PeriodicSnapshotTasks.IsNull() && data.NamingSchema.IsNull() && data.AlsoIncludeNamingSchema.IsNull() && data.NameRegex.IsNull() && data.Auto.IsNull() && data.Schedule.IsNull() && data.RestrictSchedule.IsNull() && data.OnlyMatchingSchedule.IsNull() && data.AllowFromScratch.IsNull() && data.Readonly.IsNull() && data.HoldPendingSnapshots.IsNull() && data.RetentionPolicy.IsNull() && data.LifetimeValue.IsNull() && data.LifetimeUnit.IsNull() && data.Lifetimes.IsNull() && data.Compression.IsNull() && data.SpeedLimit.IsNull() && data.LargeBlock.IsNull() && data.Embed.IsNull() && data.Compressed.IsNull() && data.Retries.IsNull() && data.LoggingLevel.IsNull() && data.Enabled.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -1315,36 +1648,10 @@ func (r *ReplicationResource) Read(ctx context.Context, req resource.ReadRequest
 		}
 	}
 	if v, ok := resultMap["schedule"]; ok {
-		if v == nil {
-			data.Schedule = types.StringNull()
-		} else {
-			switch val := v.(type) {
-			case string:
-				data.Schedule = types.StringValue(val)
-			case map[string]interface{}:
-				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.Schedule = types.StringValue(fmt.Sprintf("%v", strVal))
-				}
-			default:
-				data.Schedule = types.StringValue(fmt.Sprintf("%v", v))
-			}
-		}
+		data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
 	}
 	if v, ok := resultMap["restrict_schedule"]; ok {
-		if v == nil {
-			data.RestrictSchedule = types.StringNull()
-		} else {
-			switch val := v.(type) {
-			case string:
-				data.RestrictSchedule = types.StringValue(val)
-			case map[string]interface{}:
-				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.RestrictSchedule = types.StringValue(fmt.Sprintf("%v", strVal))
-				}
-			default:
-				data.RestrictSchedule = types.StringValue(fmt.Sprintf("%v", v))
-			}
-		}
+		data.RestrictSchedule = jsonKeepPriorIfSubset(data.RestrictSchedule, v)
 	}
 	if v, ok := resultMap["retention_policy"]; ok {
 		switch val := v.(type) {
@@ -1435,6 +1742,182 @@ func (r *ReplicationResource) Read(ctx context.Context, req resource.ReadRequest
 				}
 			default:
 				data.LoggingLevel = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Sudo.IsNull() && !data.Sudo.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["sudo"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Sudo = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Exclude.IsNull() && !data.Exclude.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Exclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Properties.IsNull() && !data.Properties.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["properties"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Properties = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.PropertiesExclude.IsNull() && !data.PropertiesExclude.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["properties_exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.PropertiesExclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.PropertiesOverride.IsNull() && !data.PropertiesOverride.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["properties_override"]; ok {
+			data.PropertiesOverride = jsonKeepPriorIfSubset(data.PropertiesOverride, v)
+		}
+	}
+	if (!data.Replicate.IsNull() && !data.Replicate.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["replicate"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Replicate = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Encryption.IsNull() && !data.Encryption.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["encryption"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Encryption = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.PeriodicSnapshotTasks.IsNull() && !data.PeriodicSnapshotTasks.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["periodic_snapshot_tasks"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.PeriodicSnapshotTasks, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["naming_schema"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.NamingSchema, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.AlsoIncludeNamingSchema.IsNull() && !data.AlsoIncludeNamingSchema.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["also_include_naming_schema"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.AlsoIncludeNamingSchema, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.OnlyMatchingSchedule.IsNull() && !data.OnlyMatchingSchedule.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["only_matching_schedule"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.OnlyMatchingSchedule = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.AllowFromScratch.IsNull() && !data.AllowFromScratch.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["allow_from_scratch"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowFromScratch = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Readonly.IsNull() && !data.Readonly.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["readonly"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Readonly = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Readonly = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Readonly = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.HoldPendingSnapshots.IsNull() && !data.HoldPendingSnapshots.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["hold_pending_snapshots"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HoldPendingSnapshots = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Lifetimes.IsNull() && !data.Lifetimes.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["lifetimes"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Lifetimes, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.LargeBlock.IsNull() && !data.LargeBlock.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["large_block"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.LargeBlock = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Embed.IsNull() && !data.Embed.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["embed"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Embed = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Compressed.IsNull() && !data.Compressed.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["compressed"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Compressed = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Retries.IsNull() && !data.Retries.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["retries"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Retries = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Retries = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
 			}
 		}
 	}
@@ -1577,182 +2060,10 @@ func (r *ReplicationResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
-		params["direction"] = data.Direction.ValueString()
-	}
-	if !data.Transport.IsNull() && !data.Transport.IsUnknown() {
-		params["transport"] = data.Transport.ValueString()
-	}
-	if !data.SshCredentials.IsNull() && !data.SshCredentials.IsUnknown() {
-		params["ssh_credentials"] = data.SshCredentials.ValueInt64()
-	}
-	if !data.NetcatActiveSide.IsNull() && !data.NetcatActiveSide.IsUnknown() {
-		params["netcat_active_side"] = data.NetcatActiveSide.ValueString()
-	}
-	if !data.NetcatActiveSideListenAddress.IsNull() && !data.NetcatActiveSideListenAddress.IsUnknown() {
-		params["netcat_active_side_listen_address"] = data.NetcatActiveSideListenAddress.ValueString()
-	}
-	if !data.NetcatActiveSidePortMin.IsNull() && !data.NetcatActiveSidePortMin.IsUnknown() {
-		params["netcat_active_side_port_min"] = data.NetcatActiveSidePortMin.ValueInt64()
-	}
-	if !data.NetcatActiveSidePortMax.IsNull() && !data.NetcatActiveSidePortMax.IsUnknown() {
-		params["netcat_active_side_port_max"] = data.NetcatActiveSidePortMax.ValueInt64()
-	}
-	if !data.NetcatPassiveSideConnectAddress.IsNull() && !data.NetcatPassiveSideConnectAddress.IsUnknown() {
-		params["netcat_passive_side_connect_address"] = data.NetcatPassiveSideConnectAddress.ValueString()
-	}
-	if !data.Sudo.IsNull() && !data.Sudo.IsUnknown() {
-		params["sudo"] = data.Sudo.ValueBool()
-	}
-	if !data.SourceDatasets.IsNull() && !data.SourceDatasets.IsUnknown() {
-		var source_datasetsList []string
-		data.SourceDatasets.ElementsAs(ctx, &source_datasetsList, false)
-		params["source_datasets"] = source_datasetsList
-	}
-	if !data.TargetDataset.IsNull() && !data.TargetDataset.IsUnknown() {
-		params["target_dataset"] = data.TargetDataset.ValueString()
-	}
-	if !data.Recursive.IsNull() && !data.Recursive.IsUnknown() {
-		params["recursive"] = data.Recursive.ValueBool()
-	}
-	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
-		var excludeList []string
-		data.Exclude.ElementsAs(ctx, &excludeList, false)
-		params["exclude"] = excludeList
-	}
-	if !data.Properties.IsNull() && !data.Properties.IsUnknown() {
-		params["properties"] = data.Properties.ValueBool()
-	}
-	if !data.PropertiesExclude.IsNull() && !data.PropertiesExclude.IsUnknown() {
-		var properties_excludeList []string
-		data.PropertiesExclude.ElementsAs(ctx, &properties_excludeList, false)
-		params["properties_exclude"] = properties_excludeList
-	}
-	if !data.PropertiesOverride.IsNull() && !data.PropertiesOverride.IsUnknown() {
-		var properties_overrideObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.PropertiesOverride.ValueString()), &properties_overrideObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse properties_override: %s", err))
-			return
-		}
-		params["properties_override"] = properties_overrideObj
-	}
-	if !data.Replicate.IsNull() && !data.Replicate.IsUnknown() {
-		params["replicate"] = data.Replicate.ValueBool()
-	}
-	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
-		params["encryption"] = data.Encryption.ValueBool()
-	}
-	if !data.EncryptionInherit.IsNull() && !data.EncryptionInherit.IsUnknown() {
-		params["encryption_inherit"] = data.EncryptionInherit.ValueBool()
-	}
-	if !data.EncryptionKey.IsNull() && !data.EncryptionKey.IsUnknown() {
-		params["encryption_key"] = data.EncryptionKey.ValueString()
-	}
-	if !data.EncryptionKeyFormat.IsNull() && !data.EncryptionKeyFormat.IsUnknown() {
-		params["encryption_key_format"] = data.EncryptionKeyFormat.ValueString()
-	}
-	if !data.EncryptionKeyLocation.IsNull() && !data.EncryptionKeyLocation.IsUnknown() {
-		params["encryption_key_location"] = data.EncryptionKeyLocation.ValueString()
-	}
-	if !data.PeriodicSnapshotTasks.IsNull() && !data.PeriodicSnapshotTasks.IsUnknown() {
-		var periodic_snapshot_tasksList []string
-		data.PeriodicSnapshotTasks.ElementsAs(ctx, &periodic_snapshot_tasksList, false)
-		params["periodic_snapshot_tasks"] = periodic_snapshot_tasksList
-	}
-	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
-		var naming_schemaList []string
-		data.NamingSchema.ElementsAs(ctx, &naming_schemaList, false)
-		params["naming_schema"] = naming_schemaList
-	}
-	if !data.AlsoIncludeNamingSchema.IsNull() && !data.AlsoIncludeNamingSchema.IsUnknown() {
-		var also_include_naming_schemaList []string
-		data.AlsoIncludeNamingSchema.ElementsAs(ctx, &also_include_naming_schemaList, false)
-		params["also_include_naming_schema"] = also_include_naming_schemaList
-	}
-	if !data.NameRegex.IsNull() && !data.NameRegex.IsUnknown() {
-		params["name_regex"] = data.NameRegex.ValueString()
-	}
-	if !data.Auto.IsNull() && !data.Auto.IsUnknown() {
-		params["auto"] = data.Auto.ValueBool()
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.RestrictSchedule.IsNull() && !data.RestrictSchedule.IsUnknown() {
-		var restrict_scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.RestrictSchedule.ValueString()), &restrict_scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse restrict_schedule: %s", err))
-			return
-		}
-		params["restrict_schedule"] = restrict_scheduleObj
-	}
-	if !data.OnlyMatchingSchedule.IsNull() && !data.OnlyMatchingSchedule.IsUnknown() {
-		params["only_matching_schedule"] = data.OnlyMatchingSchedule.ValueBool()
-	}
-	if !data.AllowFromScratch.IsNull() && !data.AllowFromScratch.IsUnknown() {
-		params["allow_from_scratch"] = data.AllowFromScratch.ValueBool()
-	}
-	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
-		params["readonly"] = data.Readonly.ValueString()
-	}
-	if !data.HoldPendingSnapshots.IsNull() && !data.HoldPendingSnapshots.IsUnknown() {
-		params["hold_pending_snapshots"] = data.HoldPendingSnapshots.ValueBool()
-	}
-	if !data.RetentionPolicy.IsNull() && !data.RetentionPolicy.IsUnknown() {
-		params["retention_policy"] = data.RetentionPolicy.ValueString()
-	}
-	if !data.LifetimeValue.IsNull() && !data.LifetimeValue.IsUnknown() {
-		params["lifetime_value"] = data.LifetimeValue.ValueInt64()
-	}
-	if !data.LifetimeUnit.IsNull() && !data.LifetimeUnit.IsUnknown() {
-		params["lifetime_unit"] = data.LifetimeUnit.ValueString()
-	}
-	if !data.Lifetimes.IsNull() && !data.Lifetimes.IsUnknown() {
-		var lifetimesList []string
-		data.Lifetimes.ElementsAs(ctx, &lifetimesList, false)
-		var lifetimesObjs []map[string]interface{}
-		for _, jsonStr := range lifetimesList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse lifetimes item: %s", err))
-				return
-			}
-			lifetimesObjs = append(lifetimesObjs, obj)
-		}
-		params["lifetimes"] = lifetimesObjs
-	}
-	if !data.Compression.IsNull() && !data.Compression.IsUnknown() {
-		params["compression"] = data.Compression.ValueString()
-	}
-	if !data.SpeedLimit.IsNull() && !data.SpeedLimit.IsUnknown() {
-		params["speed_limit"] = data.SpeedLimit.ValueInt64()
-	}
-	if !data.LargeBlock.IsNull() && !data.LargeBlock.IsUnknown() {
-		params["large_block"] = data.LargeBlock.ValueBool()
-	}
-	if !data.Embed.IsNull() && !data.Embed.IsUnknown() {
-		params["embed"] = data.Embed.ValueBool()
-	}
-	if !data.Compressed.IsNull() && !data.Compressed.IsUnknown() {
-		params["compressed"] = data.Compressed.ValueBool()
-	}
-	if !data.Retries.IsNull() && !data.Retries.IsUnknown() {
-		params["retries"] = data.Retries.ValueInt64()
-	}
-	if !data.LoggingLevel.IsNull() && !data.LoggingLevel.IsUnknown() {
-		params["logging_level"] = data.LoggingLevel.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
+	params, err := buildReplicationUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("replication.update", []interface{}{id, params})
@@ -2015,36 +2326,10 @@ func (r *ReplicationResource) Update(ctx context.Context, req resource.UpdateReq
 		}
 	}
 	if v, ok := resultMap["schedule"]; ok {
-		if v == nil {
-			data.Schedule = types.StringNull()
-		} else {
-			switch val := v.(type) {
-			case string:
-				data.Schedule = types.StringValue(val)
-			case map[string]interface{}:
-				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.Schedule = types.StringValue(fmt.Sprintf("%v", strVal))
-				}
-			default:
-				data.Schedule = types.StringValue(fmt.Sprintf("%v", v))
-			}
-		}
+		data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
 	}
 	if v, ok := resultMap["restrict_schedule"]; ok {
-		if v == nil {
-			data.RestrictSchedule = types.StringNull()
-		} else {
-			switch val := v.(type) {
-			case string:
-				data.RestrictSchedule = types.StringValue(val)
-			case map[string]interface{}:
-				if strVal, ok := val["value"]; ok && strVal != nil {
-					data.RestrictSchedule = types.StringValue(fmt.Sprintf("%v", strVal))
-				}
-			default:
-				data.RestrictSchedule = types.StringValue(fmt.Sprintf("%v", v))
-			}
-		}
+		data.RestrictSchedule = jsonKeepPriorIfSubset(data.RestrictSchedule, v)
 	}
 	if v, ok := resultMap["retention_policy"]; ok {
 		switch val := v.(type) {
@@ -2135,6 +2420,182 @@ func (r *ReplicationResource) Update(ctx context.Context, req resource.UpdateReq
 				}
 			default:
 				data.LoggingLevel = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Sudo.IsNull() && !data.Sudo.IsUnknown() {
+		if v, ok := resultMap["sudo"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Sudo = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		if v, ok := resultMap["exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Exclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Properties.IsNull() && !data.Properties.IsUnknown() {
+		if v, ok := resultMap["properties"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Properties = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.PropertiesExclude.IsNull() && !data.PropertiesExclude.IsUnknown() {
+		if v, ok := resultMap["properties_exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.PropertiesExclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.PropertiesOverride.IsNull() && !data.PropertiesOverride.IsUnknown() {
+		if v, ok := resultMap["properties_override"]; ok {
+			data.PropertiesOverride = jsonKeepPriorIfSubset(data.PropertiesOverride, v)
+		}
+	}
+	if !data.Replicate.IsNull() && !data.Replicate.IsUnknown() {
+		if v, ok := resultMap["replicate"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Replicate = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
+		if v, ok := resultMap["encryption"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Encryption = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.PeriodicSnapshotTasks.IsNull() && !data.PeriodicSnapshotTasks.IsUnknown() {
+		if v, ok := resultMap["periodic_snapshot_tasks"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.PeriodicSnapshotTasks, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.NamingSchema.IsNull() && !data.NamingSchema.IsUnknown() {
+		if v, ok := resultMap["naming_schema"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.NamingSchema, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.AlsoIncludeNamingSchema.IsNull() && !data.AlsoIncludeNamingSchema.IsUnknown() {
+		if v, ok := resultMap["also_include_naming_schema"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.AlsoIncludeNamingSchema, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.OnlyMatchingSchedule.IsNull() && !data.OnlyMatchingSchedule.IsUnknown() {
+		if v, ok := resultMap["only_matching_schedule"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.OnlyMatchingSchedule = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.AllowFromScratch.IsNull() && !data.AllowFromScratch.IsUnknown() {
+		if v, ok := resultMap["allow_from_scratch"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowFromScratch = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Readonly.IsNull() && !data.Readonly.IsUnknown() {
+		if v, ok := resultMap["readonly"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Readonly = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Readonly = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Readonly = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.HoldPendingSnapshots.IsNull() && !data.HoldPendingSnapshots.IsUnknown() {
+		if v, ok := resultMap["hold_pending_snapshots"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.HoldPendingSnapshots = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Lifetimes.IsNull() && !data.Lifetimes.IsUnknown() {
+		if v, ok := resultMap["lifetimes"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Lifetimes, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.LargeBlock.IsNull() && !data.LargeBlock.IsUnknown() {
+		if v, ok := resultMap["large_block"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.LargeBlock = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Embed.IsNull() && !data.Embed.IsUnknown() {
+		if v, ok := resultMap["embed"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Embed = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Compressed.IsNull() && !data.Compressed.IsUnknown() {
+		if v, ok := resultMap["compressed"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Compressed = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Retries.IsNull() && !data.Retries.IsUnknown() {
+		if v, ok := resultMap["retries"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Retries = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Retries = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
 			}
 		}
 	}

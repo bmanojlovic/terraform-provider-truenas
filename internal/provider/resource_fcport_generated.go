@@ -24,6 +24,28 @@ type FcportResourceModel struct {
 	TargetId types.Int64  `tfsdk:"target_id"`
 }
 
+func buildFcportCreateParams(ctx context.Context, data *FcportResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Port.IsNull() && !data.Port.IsUnknown() {
+		params["port"] = data.Port.ValueString()
+	}
+	if !data.TargetId.IsNull() && !data.TargetId.IsUnknown() {
+		params["target_id"] = data.TargetId.ValueInt64()
+	}
+	return params, nil
+}
+
+func buildFcportUpdateParams(ctx context.Context, data *FcportResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Port.IsNull() && !data.Port.IsUnknown() {
+		params["port"] = data.Port.ValueString()
+	}
+	if !data.TargetId.IsNull() && !data.TargetId.IsUnknown() {
+		params["target_id"] = data.TargetId.ValueInt64()
+	}
+	return params, nil
+}
+
 func NewFcportResource() resource.Resource {
 	return &FcportResource{}
 }
@@ -74,12 +96,10 @@ func (r *FcportResource) Create(ctx context.Context, req resource.CreateRequest,
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Port.IsNull() && !data.Port.IsUnknown() {
-		params["port"] = data.Port.ValueString()
-	}
-	if !data.TargetId.IsNull() && !data.TargetId.IsUnknown() {
-		params["target_id"] = data.TargetId.ValueInt64()
+	params, err := buildFcportCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("fcport.create", params)
@@ -234,12 +254,10 @@ func (r *FcportResource) Update(ctx context.Context, req resource.UpdateRequest,
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Port.IsNull() && !data.Port.IsUnknown() {
-		params["port"] = data.Port.ValueString()
-	}
-	if !data.TargetId.IsNull() && !data.TargetId.IsUnknown() {
-		params["target_id"] = data.TargetId.ValueInt64()
+	params, err := buildFcportUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("fcport.update", []interface{}{id, params})

@@ -23,6 +23,22 @@ type CloudsyncCredentialsResourceModel struct {
 	Name types.String `tfsdk:"name"`
 }
 
+func buildCloudsyncCredentialsCreateParams(ctx context.Context, data *CloudsyncCredentialsResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	return params, nil
+}
+
+func buildCloudsyncCredentialsUpdateParams(ctx context.Context, data *CloudsyncCredentialsResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	return params, nil
+}
+
 func NewCloudsyncCredentialsResource() resource.Resource {
 	return &CloudsyncCredentialsResource{}
 }
@@ -68,9 +84,10 @@ func (r *CloudsyncCredentialsResource) Create(ctx context.Context, req resource.
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
+	params, err := buildCloudsyncCredentialsCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("cloudsync.credentials.create", params)
@@ -201,9 +218,10 @@ func (r *CloudsyncCredentialsResource) Update(ctx context.Context, req resource.
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
+	params, err := buildCloudsyncCredentialsUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("cloudsync.credentials.update", []interface{}{id, params})

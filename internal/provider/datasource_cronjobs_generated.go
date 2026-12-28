@@ -139,7 +139,7 @@ func (d *CronjobsDataSource) Read(ctx context.Context, req datasource.ReadReques
 			}
 		}
 		if v, ok := resultMap["schedule"]; ok && v != nil {
-			itemModel.Schedule = types.StringValue(fmt.Sprintf("%v", v))
+			itemModel.Schedule = jsonKeepPriorIfSubset(types.StringNull(), v)
 		}
 		if v, ok := resultMap["command"]; ok && v != nil {
 			itemModel.Command = types.StringValue(fmt.Sprintf("%v", v))

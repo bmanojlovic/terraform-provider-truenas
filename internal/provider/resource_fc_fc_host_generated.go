@@ -26,6 +26,40 @@ type FcFcHostResourceModel struct {
 	Npiv  types.Int64  `tfsdk:"npiv"`
 }
 
+func buildFcFcHostCreateParams(ctx context.Context, data *FcFcHostResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Alias.IsNull() && !data.Alias.IsUnknown() {
+		params["alias"] = data.Alias.ValueString()
+	}
+	if !data.Wwpn.IsNull() && !data.Wwpn.IsUnknown() {
+		params["wwpn"] = data.Wwpn.ValueString()
+	}
+	if !data.WwpnB.IsNull() && !data.WwpnB.IsUnknown() {
+		params["wwpn_b"] = data.WwpnB.ValueString()
+	}
+	if !data.Npiv.IsNull() && !data.Npiv.IsUnknown() {
+		params["npiv"] = data.Npiv.ValueInt64()
+	}
+	return params, nil
+}
+
+func buildFcFcHostUpdateParams(ctx context.Context, data *FcFcHostResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Alias.IsNull() && !data.Alias.IsUnknown() {
+		params["alias"] = data.Alias.ValueString()
+	}
+	if !data.Wwpn.IsNull() && !data.Wwpn.IsUnknown() {
+		params["wwpn"] = data.Wwpn.ValueString()
+	}
+	if !data.WwpnB.IsNull() && !data.WwpnB.IsUnknown() {
+		params["wwpn_b"] = data.WwpnB.ValueString()
+	}
+	if !data.Npiv.IsNull() && !data.Npiv.IsUnknown() {
+		params["npiv"] = data.Npiv.ValueInt64()
+	}
+	return params, nil
+}
+
 func NewFcFcHostResource() resource.Resource {
 	return &FcFcHostResource{}
 }
@@ -86,18 +120,10 @@ func (r *FcFcHostResource) Create(ctx context.Context, req resource.CreateReques
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Alias.IsNull() && !data.Alias.IsUnknown() {
-		params["alias"] = data.Alias.ValueString()
-	}
-	if !data.Wwpn.IsNull() && !data.Wwpn.IsUnknown() {
-		params["wwpn"] = data.Wwpn.ValueString()
-	}
-	if !data.WwpnB.IsNull() && !data.WwpnB.IsUnknown() {
-		params["wwpn_b"] = data.WwpnB.ValueString()
-	}
-	if !data.Npiv.IsNull() && !data.Npiv.IsUnknown() {
-		params["npiv"] = data.Npiv.ValueInt64()
+	params, err := buildFcFcHostCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("fc.fc_host.create", params)
@@ -183,6 +209,20 @@ func (r *FcFcHostResource) Create(ctx context.Context, req resource.CreateReques
 			}
 		}
 	}
+	if !data.Npiv.IsNull() && !data.Npiv.IsUnknown() {
+		if v, ok := resultMap["npiv"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Npiv = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Npiv = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
 	if data.Wwpn.IsUnknown() {
 		data.Wwpn = types.StringNull()
 	}
@@ -232,6 +272,7 @@ func (r *FcFcHostResource) Read(ctx context.Context, req resource.ReadRequest, r
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Alias.IsNull() && data.Wwpn.IsNull() && data.WwpnB.IsNull() && data.Npiv.IsNull()
 	if v, ok := resultMap["alias"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -276,6 +317,20 @@ func (r *FcFcHostResource) Read(ctx context.Context, req resource.ReadRequest, r
 			}
 		}
 	}
+	if (!data.Npiv.IsNull() && !data.Npiv.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["npiv"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Npiv = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Npiv = types.Int64Value(int64(fv))
+					}
+				}
+			}
+		}
+	}
 	if data.Wwpn.IsUnknown() {
 		data.Wwpn = types.StringNull()
 	}
@@ -310,18 +365,10 @@ func (r *FcFcHostResource) Update(ctx context.Context, req resource.UpdateReques
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Alias.IsNull() && !data.Alias.IsUnknown() {
-		params["alias"] = data.Alias.ValueString()
-	}
-	if !data.Wwpn.IsNull() && !data.Wwpn.IsUnknown() {
-		params["wwpn"] = data.Wwpn.ValueString()
-	}
-	if !data.WwpnB.IsNull() && !data.WwpnB.IsUnknown() {
-		params["wwpn_b"] = data.WwpnB.ValueString()
-	}
-	if !data.Npiv.IsNull() && !data.Npiv.IsUnknown() {
-		params["npiv"] = data.Npiv.ValueInt64()
+	params, err := buildFcFcHostUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("fc.fc_host.update", []interface{}{id, params})
@@ -388,6 +435,20 @@ func (r *FcFcHostResource) Update(ctx context.Context, req resource.UpdateReques
 				}
 			default:
 				data.WwpnB = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Npiv.IsNull() && !data.Npiv.IsUnknown() {
+		if v, ok := resultMap["npiv"]; ok {
+			switch val := v.(type) {
+			case float64:
+				data.Npiv = types.Int64Value(int64(val))
+			case map[string]interface{}:
+				if parsed, ok := val["parsed"]; ok && parsed != nil {
+					if fv, ok := parsed.(float64); ok {
+						data.Npiv = types.Int64Value(int64(fv))
+					}
+				}
 			}
 		}
 	}

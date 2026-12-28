@@ -46,6 +46,192 @@ type CloudsyncResourceModel struct {
 	FollowSymlinks     types.Bool   `tfsdk:"follow_symlinks"`
 }
 
+func buildCloudsyncCreateParams(ctx context.Context, data *CloudsyncResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.Path.IsNull() && !data.Path.IsUnknown() {
+		params["path"] = data.Path.ValueString()
+	}
+	if !data.Credentials.IsNull() && !data.Credentials.IsUnknown() {
+		params["credentials"] = data.Credentials.ValueInt64()
+	}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.PreScript.IsNull() && !data.PreScript.IsUnknown() {
+		params["pre_script"] = data.PreScript.ValueString()
+	}
+	if !data.PostScript.IsNull() && !data.PostScript.IsUnknown() {
+		params["post_script"] = data.PostScript.ValueString()
+	}
+	if !data.Snapshot.IsNull() && !data.Snapshot.IsUnknown() {
+		params["snapshot"] = data.Snapshot.ValueBool()
+	}
+	if !data.Include.IsNull() && !data.Include.IsUnknown() {
+		var includeList []string
+		data.Include.ElementsAs(ctx, &includeList, false)
+		params["include"] = includeList
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		var excludeList []string
+		data.Exclude.ElementsAs(ctx, &excludeList, false)
+		params["exclude"] = excludeList
+	}
+	if !data.Args.IsNull() && !data.Args.IsUnknown() {
+		params["args"] = data.Args.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Bwlimit.IsNull() && !data.Bwlimit.IsUnknown() {
+		var bwlimitList []string
+		data.Bwlimit.ElementsAs(ctx, &bwlimitList, false)
+		var bwlimitObjs []map[string]interface{}
+		for _, jsonStr := range bwlimitList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse bwlimit item: %s", err)
+			}
+			bwlimitObjs = append(bwlimitObjs, obj)
+		}
+		params["bwlimit"] = bwlimitObjs
+	}
+	if !data.Transfers.IsNull() && !data.Transfers.IsUnknown() {
+		params["transfers"] = data.Transfers.ValueInt64()
+	}
+	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
+		params["direction"] = data.Direction.ValueString()
+	}
+	if !data.TransferMode.IsNull() && !data.TransferMode.IsUnknown() {
+		params["transfer_mode"] = data.TransferMode.ValueString()
+	}
+	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
+		params["encryption"] = data.Encryption.ValueBool()
+	}
+	if !data.FilenameEncryption.IsNull() && !data.FilenameEncryption.IsUnknown() {
+		params["filename_encryption"] = data.FilenameEncryption.ValueBool()
+	}
+	if !data.EncryptionPassword.IsNull() && !data.EncryptionPassword.IsUnknown() {
+		params["encryption_password"] = data.EncryptionPassword.ValueString()
+	}
+	if !data.EncryptionSalt.IsNull() && !data.EncryptionSalt.IsUnknown() {
+		params["encryption_salt"] = data.EncryptionSalt.ValueString()
+	}
+	if !data.CreateEmptySrcDirs.IsNull() && !data.CreateEmptySrcDirs.IsUnknown() {
+		params["create_empty_src_dirs"] = data.CreateEmptySrcDirs.ValueBool()
+	}
+	if !data.FollowSymlinks.IsNull() && !data.FollowSymlinks.IsUnknown() {
+		params["follow_symlinks"] = data.FollowSymlinks.ValueBool()
+	}
+	return params, nil
+}
+
+func buildCloudsyncUpdateParams(ctx context.Context, data *CloudsyncResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		params["description"] = data.Description.ValueString()
+	}
+	if !data.Path.IsNull() && !data.Path.IsUnknown() {
+		params["path"] = data.Path.ValueString()
+	}
+	if !data.Credentials.IsNull() && !data.Credentials.IsUnknown() {
+		params["credentials"] = data.Credentials.ValueInt64()
+	}
+	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
+		var attributesObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
+			return nil, fmt.Errorf("failed to parse attributes: %s", err)
+		}
+		params["attributes"] = attributesObj
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		var scheduleObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
+			return nil, fmt.Errorf("failed to parse schedule: %s", err)
+		}
+		params["schedule"] = scheduleObj
+	}
+	if !data.PreScript.IsNull() && !data.PreScript.IsUnknown() {
+		params["pre_script"] = data.PreScript.ValueString()
+	}
+	if !data.PostScript.IsNull() && !data.PostScript.IsUnknown() {
+		params["post_script"] = data.PostScript.ValueString()
+	}
+	if !data.Snapshot.IsNull() && !data.Snapshot.IsUnknown() {
+		params["snapshot"] = data.Snapshot.ValueBool()
+	}
+	if !data.Include.IsNull() && !data.Include.IsUnknown() {
+		var includeList []string
+		data.Include.ElementsAs(ctx, &includeList, false)
+		params["include"] = includeList
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		var excludeList []string
+		data.Exclude.ElementsAs(ctx, &excludeList, false)
+		params["exclude"] = excludeList
+	}
+	if !data.Args.IsNull() && !data.Args.IsUnknown() {
+		params["args"] = data.Args.ValueString()
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		params["enabled"] = data.Enabled.ValueBool()
+	}
+	if !data.Bwlimit.IsNull() && !data.Bwlimit.IsUnknown() {
+		var bwlimitList []string
+		data.Bwlimit.ElementsAs(ctx, &bwlimitList, false)
+		var bwlimitObjs []map[string]interface{}
+		for _, jsonStr := range bwlimitList {
+			var obj map[string]interface{}
+			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
+				return nil, fmt.Errorf("failed to parse bwlimit item: %s", err)
+			}
+			bwlimitObjs = append(bwlimitObjs, obj)
+		}
+		params["bwlimit"] = bwlimitObjs
+	}
+	if !data.Transfers.IsNull() && !data.Transfers.IsUnknown() {
+		params["transfers"] = data.Transfers.ValueInt64()
+	}
+	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
+		params["direction"] = data.Direction.ValueString()
+	}
+	if !data.TransferMode.IsNull() && !data.TransferMode.IsUnknown() {
+		params["transfer_mode"] = data.TransferMode.ValueString()
+	}
+	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
+		params["encryption"] = data.Encryption.ValueBool()
+	}
+	if !data.FilenameEncryption.IsNull() && !data.FilenameEncryption.IsUnknown() {
+		params["filename_encryption"] = data.FilenameEncryption.ValueBool()
+	}
+	if !data.EncryptionPassword.IsNull() && !data.EncryptionPassword.IsUnknown() {
+		params["encryption_password"] = data.EncryptionPassword.ValueString()
+	}
+	if !data.EncryptionSalt.IsNull() && !data.EncryptionSalt.IsUnknown() {
+		params["encryption_salt"] = data.EncryptionSalt.ValueString()
+	}
+	if !data.CreateEmptySrcDirs.IsNull() && !data.CreateEmptySrcDirs.IsUnknown() {
+		params["create_empty_src_dirs"] = data.CreateEmptySrcDirs.ValueBool()
+	}
+	if !data.FollowSymlinks.IsNull() && !data.FollowSymlinks.IsUnknown() {
+		params["follow_symlinks"] = data.FollowSymlinks.ValueBool()
+	}
+	return params, nil
+}
+
 func NewCloudsyncResource() resource.Resource {
 	return &CloudsyncResource{}
 }
@@ -199,97 +385,10 @@ func (r *CloudsyncResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.Path.IsNull() && !data.Path.IsUnknown() {
-		params["path"] = data.Path.ValueString()
-	}
-	if !data.Credentials.IsNull() && !data.Credentials.IsUnknown() {
-		params["credentials"] = data.Credentials.ValueInt64()
-	}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.PreScript.IsNull() && !data.PreScript.IsUnknown() {
-		params["pre_script"] = data.PreScript.ValueString()
-	}
-	if !data.PostScript.IsNull() && !data.PostScript.IsUnknown() {
-		params["post_script"] = data.PostScript.ValueString()
-	}
-	if !data.Snapshot.IsNull() && !data.Snapshot.IsUnknown() {
-		params["snapshot"] = data.Snapshot.ValueBool()
-	}
-	if !data.Include.IsNull() && !data.Include.IsUnknown() {
-		var includeList []string
-		data.Include.ElementsAs(ctx, &includeList, false)
-		params["include"] = includeList
-	}
-	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
-		var excludeList []string
-		data.Exclude.ElementsAs(ctx, &excludeList, false)
-		params["exclude"] = excludeList
-	}
-	if !data.Args.IsNull() && !data.Args.IsUnknown() {
-		params["args"] = data.Args.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Bwlimit.IsNull() && !data.Bwlimit.IsUnknown() {
-		var bwlimitList []string
-		data.Bwlimit.ElementsAs(ctx, &bwlimitList, false)
-		var bwlimitObjs []map[string]interface{}
-		for _, jsonStr := range bwlimitList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse bwlimit item: %s", err))
-				return
-			}
-			bwlimitObjs = append(bwlimitObjs, obj)
-		}
-		params["bwlimit"] = bwlimitObjs
-	}
-	if !data.Transfers.IsNull() && !data.Transfers.IsUnknown() {
-		params["transfers"] = data.Transfers.ValueInt64()
-	}
-	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
-		params["direction"] = data.Direction.ValueString()
-	}
-	if !data.TransferMode.IsNull() && !data.TransferMode.IsUnknown() {
-		params["transfer_mode"] = data.TransferMode.ValueString()
-	}
-	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
-		params["encryption"] = data.Encryption.ValueBool()
-	}
-	if !data.FilenameEncryption.IsNull() && !data.FilenameEncryption.IsUnknown() {
-		params["filename_encryption"] = data.FilenameEncryption.ValueBool()
-	}
-	if !data.EncryptionPassword.IsNull() && !data.EncryptionPassword.IsUnknown() {
-		params["encryption_password"] = data.EncryptionPassword.ValueString()
-	}
-	if !data.EncryptionSalt.IsNull() && !data.EncryptionSalt.IsUnknown() {
-		params["encryption_salt"] = data.EncryptionSalt.ValueString()
-	}
-	if !data.CreateEmptySrcDirs.IsNull() && !data.CreateEmptySrcDirs.IsUnknown() {
-		params["create_empty_src_dirs"] = data.CreateEmptySrcDirs.ValueBool()
-	}
-	if !data.FollowSymlinks.IsNull() && !data.FollowSymlinks.IsUnknown() {
-		params["follow_symlinks"] = data.FollowSymlinks.ValueBool()
+	params, err := buildCloudsyncCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("cloudsync.create", params)
@@ -356,16 +455,7 @@ func (r *CloudsyncResource) Create(ctx context.Context, req resource.CreateReque
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v)
 	}
 	if v, ok := resultMap["transfers"]; ok {
 		if v == nil {
@@ -405,6 +495,170 @@ func (r *CloudsyncResource) Create(ctx context.Context, req resource.CreateReque
 			}
 		default:
 			data.TransferMode = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if !data.PreScript.IsNull() && !data.PreScript.IsUnknown() {
+		if v, ok := resultMap["pre_script"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.PreScript = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.PreScript = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.PreScript = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.PostScript.IsNull() && !data.PostScript.IsUnknown() {
+		if v, ok := resultMap["post_script"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.PostScript = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.PostScript = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.PostScript = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Snapshot.IsNull() && !data.Snapshot.IsUnknown() {
+		if v, ok := resultMap["snapshot"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Snapshot = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Include.IsNull() && !data.Include.IsUnknown() {
+		if v, ok := resultMap["include"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Include, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		if v, ok := resultMap["exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Exclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Args.IsNull() && !data.Args.IsUnknown() {
+		if v, ok := resultMap["args"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Args = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Args = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Args = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Bwlimit.IsNull() && !data.Bwlimit.IsUnknown() {
+		if v, ok := resultMap["bwlimit"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Bwlimit, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
+		if v, ok := resultMap["encryption"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Encryption = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.FilenameEncryption.IsNull() && !data.FilenameEncryption.IsUnknown() {
+		if v, ok := resultMap["filename_encryption"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.FilenameEncryption = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.EncryptionPassword.IsNull() && !data.EncryptionPassword.IsUnknown() {
+		if v, ok := resultMap["encryption_password"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.EncryptionPassword = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.EncryptionPassword = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.EncryptionPassword = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.EncryptionSalt.IsNull() && !data.EncryptionSalt.IsUnknown() {
+		if v, ok := resultMap["encryption_salt"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.EncryptionSalt = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.EncryptionSalt = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.EncryptionSalt = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.CreateEmptySrcDirs.IsNull() && !data.CreateEmptySrcDirs.IsUnknown() {
+		if v, ok := resultMap["create_empty_src_dirs"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.CreateEmptySrcDirs = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.FollowSymlinks.IsNull() && !data.FollowSymlinks.IsUnknown() {
+		if v, ok := resultMap["follow_symlinks"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.FollowSymlinks = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Description.IsUnknown() {
@@ -498,6 +752,7 @@ func (r *CloudsyncResource) Read(ctx context.Context, req resource.ReadRequest, 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Description.IsNull() && data.Path.IsNull() && data.Credentials.IsNull() && data.Attributes.IsNull() && data.Schedule.IsNull() && data.PreScript.IsNull() && data.PostScript.IsNull() && data.Snapshot.IsNull() && data.Include.IsNull() && data.Exclude.IsNull() && data.Args.IsNull() && data.Enabled.IsNull() && data.Bwlimit.IsNull() && data.Transfers.IsNull() && data.Direction.IsNull() && data.TransferMode.IsNull() && data.Encryption.IsNull() && data.FilenameEncryption.IsNull() && data.EncryptionPassword.IsNull() && data.EncryptionSalt.IsNull() && data.CreateEmptySrcDirs.IsNull() && data.FollowSymlinks.IsNull()
 	if v, ok := resultMap["path"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -523,16 +778,7 @@ func (r *CloudsyncResource) Read(ctx context.Context, req resource.ReadRequest, 
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v)
 	}
 	if v, ok := resultMap["transfers"]; ok {
 		if v == nil {
@@ -572,6 +818,170 @@ func (r *CloudsyncResource) Read(ctx context.Context, req resource.ReadRequest, 
 			}
 		default:
 			data.TransferMode = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.Description.IsNull() && !data.Description.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Schedule.IsNull() && !data.Schedule.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if (!data.PreScript.IsNull() && !data.PreScript.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["pre_script"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.PreScript = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.PreScript = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.PreScript = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.PostScript.IsNull() && !data.PostScript.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["post_script"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.PostScript = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.PostScript = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.PostScript = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Snapshot.IsNull() && !data.Snapshot.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["snapshot"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Snapshot = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Include.IsNull() && !data.Include.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["include"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Include, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Exclude.IsNull() && !data.Exclude.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Exclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Args.IsNull() && !data.Args.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["args"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Args = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Args = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Args = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.Enabled.IsNull() && !data.Enabled.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.Bwlimit.IsNull() && !data.Bwlimit.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["bwlimit"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Bwlimit, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Encryption.IsNull() && !data.Encryption.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["encryption"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Encryption = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.FilenameEncryption.IsNull() && !data.FilenameEncryption.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["filename_encryption"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.FilenameEncryption = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.EncryptionPassword.IsNull() && !data.EncryptionPassword.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["encryption_password"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.EncryptionPassword = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.EncryptionPassword = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.EncryptionPassword = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.EncryptionSalt.IsNull() && !data.EncryptionSalt.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["encryption_salt"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.EncryptionSalt = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.EncryptionSalt = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.EncryptionSalt = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if (!data.CreateEmptySrcDirs.IsNull() && !data.CreateEmptySrcDirs.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["create_empty_src_dirs"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.CreateEmptySrcDirs = types.BoolValue(bv)
+			}
+		}
+	}
+	if (!data.FollowSymlinks.IsNull() && !data.FollowSymlinks.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["follow_symlinks"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.FollowSymlinks = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Description.IsUnknown() {
@@ -650,97 +1060,10 @@ func (r *CloudsyncResource) Update(ctx context.Context, req resource.UpdateReque
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Description.IsNull() && !data.Description.IsUnknown() {
-		params["description"] = data.Description.ValueString()
-	}
-	if !data.Path.IsNull() && !data.Path.IsUnknown() {
-		params["path"] = data.Path.ValueString()
-	}
-	if !data.Credentials.IsNull() && !data.Credentials.IsUnknown() {
-		params["credentials"] = data.Credentials.ValueInt64()
-	}
-	if !data.Attributes.IsNull() && !data.Attributes.IsUnknown() {
-		var attributesObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Attributes.ValueString()), &attributesObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse attributes: %s", err))
-			return
-		}
-		params["attributes"] = attributesObj
-	}
-	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
-		var scheduleObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Schedule.ValueString()), &scheduleObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse schedule: %s", err))
-			return
-		}
-		params["schedule"] = scheduleObj
-	}
-	if !data.PreScript.IsNull() && !data.PreScript.IsUnknown() {
-		params["pre_script"] = data.PreScript.ValueString()
-	}
-	if !data.PostScript.IsNull() && !data.PostScript.IsUnknown() {
-		params["post_script"] = data.PostScript.ValueString()
-	}
-	if !data.Snapshot.IsNull() && !data.Snapshot.IsUnknown() {
-		params["snapshot"] = data.Snapshot.ValueBool()
-	}
-	if !data.Include.IsNull() && !data.Include.IsUnknown() {
-		var includeList []string
-		data.Include.ElementsAs(ctx, &includeList, false)
-		params["include"] = includeList
-	}
-	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
-		var excludeList []string
-		data.Exclude.ElementsAs(ctx, &excludeList, false)
-		params["exclude"] = excludeList
-	}
-	if !data.Args.IsNull() && !data.Args.IsUnknown() {
-		params["args"] = data.Args.ValueString()
-	}
-	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
-		params["enabled"] = data.Enabled.ValueBool()
-	}
-	if !data.Bwlimit.IsNull() && !data.Bwlimit.IsUnknown() {
-		var bwlimitList []string
-		data.Bwlimit.ElementsAs(ctx, &bwlimitList, false)
-		var bwlimitObjs []map[string]interface{}
-		for _, jsonStr := range bwlimitList {
-			var obj map[string]interface{}
-			if err := json.Unmarshal([]byte(jsonStr), &obj); err != nil {
-				resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse bwlimit item: %s", err))
-				return
-			}
-			bwlimitObjs = append(bwlimitObjs, obj)
-		}
-		params["bwlimit"] = bwlimitObjs
-	}
-	if !data.Transfers.IsNull() && !data.Transfers.IsUnknown() {
-		params["transfers"] = data.Transfers.ValueInt64()
-	}
-	if !data.Direction.IsNull() && !data.Direction.IsUnknown() {
-		params["direction"] = data.Direction.ValueString()
-	}
-	if !data.TransferMode.IsNull() && !data.TransferMode.IsUnknown() {
-		params["transfer_mode"] = data.TransferMode.ValueString()
-	}
-	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
-		params["encryption"] = data.Encryption.ValueBool()
-	}
-	if !data.FilenameEncryption.IsNull() && !data.FilenameEncryption.IsUnknown() {
-		params["filename_encryption"] = data.FilenameEncryption.ValueBool()
-	}
-	if !data.EncryptionPassword.IsNull() && !data.EncryptionPassword.IsUnknown() {
-		params["encryption_password"] = data.EncryptionPassword.ValueString()
-	}
-	if !data.EncryptionSalt.IsNull() && !data.EncryptionSalt.IsUnknown() {
-		params["encryption_salt"] = data.EncryptionSalt.ValueString()
-	}
-	if !data.CreateEmptySrcDirs.IsNull() && !data.CreateEmptySrcDirs.IsUnknown() {
-		params["create_empty_src_dirs"] = data.CreateEmptySrcDirs.ValueBool()
-	}
-	if !data.FollowSymlinks.IsNull() && !data.FollowSymlinks.IsUnknown() {
-		params["follow_symlinks"] = data.FollowSymlinks.ValueBool()
+	params, err := buildCloudsyncUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("cloudsync.update", []interface{}{id, params})
@@ -791,16 +1114,7 @@ func (r *CloudsyncResource) Update(ctx context.Context, req resource.UpdateReque
 		}
 	}
 	if v, ok := resultMap["attributes"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Attributes = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Attributes = types.StringValue(fmt.Sprintf("%v", strVal))
-			}
-		default:
-			data.Attributes = types.StringValue(fmt.Sprintf("%v", v))
-		}
+		data.Attributes = jsonKeepPriorIfSubset(data.Attributes, v)
 	}
 	if v, ok := resultMap["transfers"]; ok {
 		if v == nil {
@@ -840,6 +1154,170 @@ func (r *CloudsyncResource) Update(ctx context.Context, req resource.UpdateReque
 			}
 		default:
 			data.TransferMode = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.Description.IsNull() && !data.Description.IsUnknown() {
+		if v, ok := resultMap["description"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Description = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Description = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Description = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Schedule.IsNull() && !data.Schedule.IsUnknown() {
+		if v, ok := resultMap["schedule"]; ok {
+			data.Schedule = jsonKeepPriorIfSubset(data.Schedule, v)
+		}
+	}
+	if !data.PreScript.IsNull() && !data.PreScript.IsUnknown() {
+		if v, ok := resultMap["pre_script"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.PreScript = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.PreScript = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.PreScript = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.PostScript.IsNull() && !data.PostScript.IsUnknown() {
+		if v, ok := resultMap["post_script"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.PostScript = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.PostScript = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.PostScript = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Snapshot.IsNull() && !data.Snapshot.IsUnknown() {
+		if v, ok := resultMap["snapshot"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Snapshot = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Include.IsNull() && !data.Include.IsUnknown() {
+		if v, ok := resultMap["include"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Include, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Exclude.IsNull() && !data.Exclude.IsUnknown() {
+		if v, ok := resultMap["exclude"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Exclude, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Args.IsNull() && !data.Args.IsUnknown() {
+		if v, ok := resultMap["args"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Args = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Args = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Args = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.Enabled.IsNull() && !data.Enabled.IsUnknown() {
+		if v, ok := resultMap["enabled"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Enabled = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.Bwlimit.IsNull() && !data.Bwlimit.IsUnknown() {
+		if v, ok := resultMap["bwlimit"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Bwlimit, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
+		if v, ok := resultMap["encryption"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.Encryption = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.FilenameEncryption.IsNull() && !data.FilenameEncryption.IsUnknown() {
+		if v, ok := resultMap["filename_encryption"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.FilenameEncryption = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.EncryptionPassword.IsNull() && !data.EncryptionPassword.IsUnknown() {
+		if v, ok := resultMap["encryption_password"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.EncryptionPassword = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.EncryptionPassword = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.EncryptionPassword = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.EncryptionSalt.IsNull() && !data.EncryptionSalt.IsUnknown() {
+		if v, ok := resultMap["encryption_salt"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.EncryptionSalt = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.EncryptionSalt = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.EncryptionSalt = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
+	if !data.CreateEmptySrcDirs.IsNull() && !data.CreateEmptySrcDirs.IsUnknown() {
+		if v, ok := resultMap["create_empty_src_dirs"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.CreateEmptySrcDirs = types.BoolValue(bv)
+			}
+		}
+	}
+	if !data.FollowSymlinks.IsNull() && !data.FollowSymlinks.IsUnknown() {
+		if v, ok := resultMap["follow_symlinks"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.FollowSymlinks = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Description.IsUnknown() {

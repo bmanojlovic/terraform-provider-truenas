@@ -23,6 +23,32 @@ type IscsiInitiatorResourceModel struct {
 	Comment    types.String `tfsdk:"comment"`
 }
 
+func buildIscsiInitiatorCreateParams(ctx context.Context, data *IscsiInitiatorResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Initiators.IsNull() && !data.Initiators.IsUnknown() {
+		var initiatorsList []string
+		data.Initiators.ElementsAs(ctx, &initiatorsList, false)
+		params["initiators"] = initiatorsList
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	return params, nil
+}
+
+func buildIscsiInitiatorUpdateParams(ctx context.Context, data *IscsiInitiatorResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Initiators.IsNull() && !data.Initiators.IsUnknown() {
+		var initiatorsList []string
+		data.Initiators.ElementsAs(ctx, &initiatorsList, false)
+		params["initiators"] = initiatorsList
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		params["comment"] = data.Comment.ValueString()
+	}
+	return params, nil
+}
+
 func NewIscsiInitiatorResource() resource.Resource {
 	return &IscsiInitiatorResource{}
 }
@@ -72,14 +98,10 @@ func (r *IscsiInitiatorResource) Create(ctx context.Context, req resource.Create
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Initiators.IsNull() && !data.Initiators.IsUnknown() {
-		var initiatorsList []string
-		data.Initiators.ElementsAs(ctx, &initiatorsList, false)
-		params["initiators"] = initiatorsList
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
+	params, err := buildIscsiInitiatorCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.Call("iscsi.initiator.create", params)
@@ -120,6 +142,31 @@ func (r *IscsiInitiatorResource) Create(ctx context.Context, req resource.Create
 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
+	}
+	if !data.Initiators.IsNull() && !data.Initiators.IsUnknown() {
+		if v, ok := resultMap["initiators"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Initiators, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
 	}
 	if data.Initiators.IsUnknown() {
 		data.Initiators, _ = types.ListValue(types.StringType, []attr.Value{})
@@ -167,6 +214,32 @@ func (r *IscsiInitiatorResource) Read(ctx context.Context, req resource.ReadRequ
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Initiators.IsNull() && data.Comment.IsNull()
+	if (!data.Initiators.IsNull() && !data.Initiators.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["initiators"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Initiators, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if (!data.Comment.IsNull() && !data.Comment.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
+	}
 	if data.Initiators.IsUnknown() {
 		data.Initiators, _ = types.ListValue(types.StringType, []attr.Value{})
 	}
@@ -198,14 +271,10 @@ func (r *IscsiInitiatorResource) Update(ctx context.Context, req resource.Update
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Initiators.IsNull() && !data.Initiators.IsUnknown() {
-		var initiatorsList []string
-		data.Initiators.ElementsAs(ctx, &initiatorsList, false)
-		params["initiators"] = initiatorsList
-	}
-	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
-		params["comment"] = data.Comment.ValueString()
+	params, err := buildIscsiInitiatorUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.Call("iscsi.initiator.update", []interface{}{id, params})
@@ -230,6 +299,31 @@ func (r *IscsiInitiatorResource) Update(ctx context.Context, req resource.Update
 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
+	}
+	if !data.Initiators.IsNull() && !data.Initiators.IsUnknown() {
+		if v, ok := resultMap["initiators"]; ok {
+			if arr, ok := v.([]interface{}); ok {
+				strVals := make([]attr.Value, len(arr))
+				for i, item := range arr {
+					strVals[i] = types.StringValue(fmt.Sprintf("%v", item))
+				}
+				data.Initiators, _ = types.ListValue(types.StringType, strVals)
+			}
+		}
+	}
+	if !data.Comment.IsNull() && !data.Comment.IsUnknown() {
+		if v, ok := resultMap["comment"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.Comment = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.Comment = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.Comment = types.StringValue(fmt.Sprintf("%v", v))
+			}
+		}
 	}
 	if data.Initiators.IsUnknown() {
 		data.Initiators, _ = types.ListValue(types.StringType, []attr.Value{})

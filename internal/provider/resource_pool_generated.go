@@ -34,6 +34,73 @@ type PoolResourceModel struct {
 	Autotrim              types.String `tfsdk:"autotrim"`
 }
 
+func buildPoolCreateParams(ctx context.Context, data *PoolResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.Name.IsNull() && !data.Name.IsUnknown() {
+		params["name"] = data.Name.ValueString()
+	}
+	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
+		params["encryption"] = data.Encryption.ValueBool()
+	}
+	if !data.DedupTableQuota.IsNull() && !data.DedupTableQuota.IsUnknown() {
+		params["dedup_table_quota"] = data.DedupTableQuota.ValueString()
+	}
+	if !data.DedupTableQuotaValue.IsNull() && !data.DedupTableQuotaValue.IsUnknown() {
+		params["dedup_table_quota_value"] = data.DedupTableQuotaValue.ValueInt64()
+	}
+	if !data.Deduplication.IsNull() && !data.Deduplication.IsUnknown() {
+		params["deduplication"] = data.Deduplication.ValueString()
+	}
+	if !data.Checksum.IsNull() && !data.Checksum.IsUnknown() {
+		params["checksum"] = data.Checksum.ValueString()
+	}
+	if !data.EncryptionOptions.IsNull() && !data.EncryptionOptions.IsUnknown() {
+		var encryption_optionsObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.EncryptionOptions.ValueString()), &encryption_optionsObj); err != nil {
+			return nil, fmt.Errorf("failed to parse encryption_options: %s", err)
+		}
+		params["encryption_options"] = encryption_optionsObj
+	}
+	if !data.Topology.IsNull() && !data.Topology.IsUnknown() {
+		var topologyObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Topology.ValueString()), &topologyObj); err != nil {
+			return nil, fmt.Errorf("failed to parse topology: %s", err)
+		}
+		params["topology"] = topologyObj
+	}
+	if !data.AllowDuplicateSerials.IsNull() && !data.AllowDuplicateSerials.IsUnknown() {
+		params["allow_duplicate_serials"] = data.AllowDuplicateSerials.ValueBool()
+	}
+	if !data.Autotrim.IsNull() && !data.Autotrim.IsUnknown() {
+		params["autotrim"] = data.Autotrim.ValueString()
+	}
+	return params, nil
+}
+
+func buildPoolUpdateParams(ctx context.Context, data *PoolResourceModel) (map[string]interface{}, error) {
+	params := map[string]interface{}{}
+	if !data.DedupTableQuota.IsNull() && !data.DedupTableQuota.IsUnknown() {
+		params["dedup_table_quota"] = data.DedupTableQuota.ValueString()
+	}
+	if !data.DedupTableQuotaValue.IsNull() && !data.DedupTableQuotaValue.IsUnknown() {
+		params["dedup_table_quota_value"] = data.DedupTableQuotaValue.ValueInt64()
+	}
+	if !data.Topology.IsNull() && !data.Topology.IsUnknown() {
+		var topologyObj map[string]interface{}
+		if err := json.Unmarshal([]byte(data.Topology.ValueString()), &topologyObj); err != nil {
+			return nil, fmt.Errorf("failed to parse topology: %s", err)
+		}
+		params["topology"] = topologyObj
+	}
+	if !data.AllowDuplicateSerials.IsNull() && !data.AllowDuplicateSerials.IsUnknown() {
+		params["allow_duplicate_serials"] = data.AllowDuplicateSerials.ValueBool()
+	}
+	if !data.Autotrim.IsNull() && !data.Autotrim.IsUnknown() {
+		params["autotrim"] = data.Autotrim.ValueString()
+	}
+	return params, nil
+}
+
 func NewPoolResource() resource.Resource {
 	return &PoolResource{}
 }
@@ -128,46 +195,10 @@ func (r *PoolResource) Create(ctx context.Context, req resource.CreateRequest, r
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.Name.IsNull() && !data.Name.IsUnknown() {
-		params["name"] = data.Name.ValueString()
-	}
-	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
-		params["encryption"] = data.Encryption.ValueBool()
-	}
-	if !data.DedupTableQuota.IsNull() && !data.DedupTableQuota.IsUnknown() {
-		params["dedup_table_quota"] = data.DedupTableQuota.ValueString()
-	}
-	if !data.DedupTableQuotaValue.IsNull() && !data.DedupTableQuotaValue.IsUnknown() {
-		params["dedup_table_quota_value"] = data.DedupTableQuotaValue.ValueInt64()
-	}
-	if !data.Deduplication.IsNull() && !data.Deduplication.IsUnknown() {
-		params["deduplication"] = data.Deduplication.ValueString()
-	}
-	if !data.Checksum.IsNull() && !data.Checksum.IsUnknown() {
-		params["checksum"] = data.Checksum.ValueString()
-	}
-	if !data.EncryptionOptions.IsNull() && !data.EncryptionOptions.IsUnknown() {
-		var encryption_optionsObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.EncryptionOptions.ValueString()), &encryption_optionsObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse encryption_options: %s", err))
-			return
-		}
-		params["encryption_options"] = encryption_optionsObj
-	}
-	if !data.Topology.IsNull() && !data.Topology.IsUnknown() {
-		var topologyObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Topology.ValueString()), &topologyObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse topology: %s", err))
-			return
-		}
-		params["topology"] = topologyObj
-	}
-	if !data.AllowDuplicateSerials.IsNull() && !data.AllowDuplicateSerials.IsUnknown() {
-		params["allow_duplicate_serials"] = data.AllowDuplicateSerials.ValueBool()
-	}
-	if !data.Autotrim.IsNull() && !data.Autotrim.IsUnknown() {
-		params["autotrim"] = data.Autotrim.ValueString()
+	params, err := buildPoolCreateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	result, err := r.client.CallWithJob("pool.create", params)
@@ -238,15 +269,27 @@ func (r *PoolResource) Create(ctx context.Context, req resource.CreateRequest, r
 		}
 	}
 	if v, ok := resultMap["topology"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Topology = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Topology = types.StringValue(fmt.Sprintf("%v", strVal))
+		data.Topology = jsonKeepPriorIfSubset(data.Topology, v)
+	}
+	if !data.DedupTableQuota.IsNull() && !data.DedupTableQuota.IsUnknown() {
+		if v, ok := resultMap["dedup_table_quota"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.DedupTableQuota = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.DedupTableQuota = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.DedupTableQuota = types.StringValue(fmt.Sprintf("%v", v))
 			}
-		default:
-			data.Topology = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.AllowDuplicateSerials.IsNull() && !data.AllowDuplicateSerials.IsUnknown() {
+		if v, ok := resultMap["allow_duplicate_serials"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowDuplicateSerials = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Encryption.IsUnknown() {
@@ -310,6 +353,7 @@ func (r *PoolResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 	if v, ok := resultMap["id"]; ok && v != nil {
 		data.ID = types.StringValue(fmt.Sprintf("%v", v))
 	}
+	isImportRead := data.Name.IsNull() && data.Encryption.IsNull() && data.DedupTableQuota.IsNull() && data.DedupTableQuotaValue.IsNull() && data.Deduplication.IsNull() && data.Checksum.IsNull() && data.EncryptionOptions.IsNull() && data.Topology.IsNull() && data.AllowDuplicateSerials.IsNull()
 	if v, ok := resultMap["name"]; ok {
 		switch val := v.(type) {
 		case string:
@@ -339,15 +383,27 @@ func (r *PoolResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		}
 	}
 	if v, ok := resultMap["topology"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Topology = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Topology = types.StringValue(fmt.Sprintf("%v", strVal))
+		data.Topology = jsonKeepPriorIfSubset(data.Topology, v)
+	}
+	if (!data.DedupTableQuota.IsNull() && !data.DedupTableQuota.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["dedup_table_quota"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.DedupTableQuota = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.DedupTableQuota = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.DedupTableQuota = types.StringValue(fmt.Sprintf("%v", v))
 			}
-		default:
-			data.Topology = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if (!data.AllowDuplicateSerials.IsNull() && !data.AllowDuplicateSerials.IsUnknown()) || isImportRead {
+		if v, ok := resultMap["allow_duplicate_serials"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowDuplicateSerials = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Encryption.IsUnknown() {
@@ -396,26 +452,10 @@ func (r *PoolResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		return
 	}
 
-	params := map[string]interface{}{}
-	if !data.DedupTableQuota.IsNull() && !data.DedupTableQuota.IsUnknown() {
-		params["dedup_table_quota"] = data.DedupTableQuota.ValueString()
-	}
-	if !data.DedupTableQuotaValue.IsNull() && !data.DedupTableQuotaValue.IsUnknown() {
-		params["dedup_table_quota_value"] = data.DedupTableQuotaValue.ValueInt64()
-	}
-	if !data.Topology.IsNull() && !data.Topology.IsUnknown() {
-		var topologyObj map[string]interface{}
-		if err := json.Unmarshal([]byte(data.Topology.ValueString()), &topologyObj); err != nil {
-			resp.Diagnostics.AddError("JSON Parse Error", fmt.Sprintf("Failed to parse topology: %s", err))
-			return
-		}
-		params["topology"] = topologyObj
-	}
-	if !data.AllowDuplicateSerials.IsNull() && !data.AllowDuplicateSerials.IsUnknown() {
-		params["allow_duplicate_serials"] = data.AllowDuplicateSerials.ValueBool()
-	}
-	if !data.Autotrim.IsNull() && !data.Autotrim.IsUnknown() {
-		params["autotrim"] = data.Autotrim.ValueString()
+	params, err := buildPoolUpdateParams(ctx, &data)
+	if err != nil {
+		resp.Diagnostics.AddError("Params Error", err.Error())
+		return
 	}
 
 	_, err = r.client.CallWithJob("pool.update", []interface{}{id, params})
@@ -470,15 +510,27 @@ func (r *PoolResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		}
 	}
 	if v, ok := resultMap["topology"]; ok {
-		switch val := v.(type) {
-		case string:
-			data.Topology = types.StringValue(val)
-		case map[string]interface{}:
-			if strVal, ok := val["value"]; ok && strVal != nil {
-				data.Topology = types.StringValue(fmt.Sprintf("%v", strVal))
+		data.Topology = jsonKeepPriorIfSubset(data.Topology, v)
+	}
+	if !data.DedupTableQuota.IsNull() && !data.DedupTableQuota.IsUnknown() {
+		if v, ok := resultMap["dedup_table_quota"]; ok {
+			switch val := v.(type) {
+			case string:
+				data.DedupTableQuota = types.StringValue(val)
+			case map[string]interface{}:
+				if strVal, ok := val["value"]; ok && strVal != nil {
+					data.DedupTableQuota = types.StringValue(fmt.Sprintf("%v", strVal))
+				}
+			default:
+				data.DedupTableQuota = types.StringValue(fmt.Sprintf("%v", v))
 			}
-		default:
-			data.Topology = types.StringValue(fmt.Sprintf("%v", v))
+		}
+	}
+	if !data.AllowDuplicateSerials.IsNull() && !data.AllowDuplicateSerials.IsUnknown() {
+		if v, ok := resultMap["allow_duplicate_serials"]; ok {
+			if bv, ok := v.(bool); ok {
+				data.AllowDuplicateSerials = types.BoolValue(bv)
+			}
 		}
 	}
 	if data.Encryption.IsUnknown() {
